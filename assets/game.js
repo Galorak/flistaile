@@ -125,7 +125,7 @@
     { id: 'pressa', icon: '📜', name: 'Pergaminho da Pressa', desc: 'Habilidades recarregam 4% mais rápido.', cost: (l) => 2 + l * 2, max: 15 },
     { id: 'ferreiro', icon: '🔨', name: 'Bênção do Ferreiro', desc: 'Forjar escudos fica 4% mais barato.', cost: (l) => 2 + l * 2, max: 15 },
     { id: 'tesouro', icon: '🗝️', name: 'Faro de Tesouro', desc: '+1% de chance de aparecer um Baú Vivo.', cost: (l) => 3 + l, max: 10 },
-    { id: 'marcha', icon: '🥾', name: 'Botas da Marcha', desc: 'Precisa derrotar 1 criatura a menos para liberar a próxima zona (mínimo 5).', cost: (l) => 1e4 * Math.pow(60, l), max: 5 },
+    { id: 'marcha', icon: '🥾', name: 'Botas da Marcha', desc: 'Precisa derrotar 1 criatura a menos para liberar a próxima zona (mínimo 5).', cost: (l) => 2500 * Math.pow(18, l), max: 5 },
   ];
 
   // Escudeiros (auto clickers): comprados com gemas, ficam após renascer
@@ -192,7 +192,7 @@
   // Parâmetros de balanceamento (ajustados com tools/sim.html)
   const BAL = {
     hpGrowth: 1.55, hpLateGrowth: 1.0, hpLateStart: 100, goldDiv: 5.5, bossHp: 7, finalHp: 10,
-    soulsBase: 10, soulsGrowth: 1.2175, soulsStep: 5, ms25: 2, ms100: 1, shieldMult: 1.6, shieldCost: 10,
+    soulsBase: 10, soulsGrowth: 1.216, soulsStep: 5, ms25: 2, ms100: 1, shieldMult: 1.6, shieldCost: 10,
   };
 
   // ======================================================================
@@ -337,6 +337,9 @@
     Sfx.skill();
     if (id === 'sismo') {
       shakeT = 0.6;
+      // onda de choque no chão
+      for (let i = 0; i < 3; i++) parts.push({ x: MX - 60, y: GROUND - 2, vx: 0, vy: 0, g: 0, life: -i * 0.12, max: 0.7, type: 'quake', color: '#ffcf8a', r0: 20, r1: 360 });
+      puff(MX - 60, GROUND - 10, 8);
       if (M && !M.dying) {
         const d = (baseDps() * 60 + baseClick() * 100) * buffAll();
         addFloat(MX, GROUND - 170, fmt(d), '#ffb14a', 34);
@@ -345,6 +348,9 @@
       }
     }
     if (id === 'eco') {
+      // anel azul de "voltar no tempo" em volta do herói
+      parts.push({ x: hero.x, y: GROUND - 80, vx: 0, vy: 0, g: 0, life: 0, max: 0.6, type: 'ring', color: '#8fd0ff', r0: 160, r1: 20 });
+      parts.push({ x: hero.x, y: GROUND - 80, vx: 0, vy: 0, g: 0, life: -0.15, max: 0.6, type: 'ring', color: '#cfe8ff', r0: 120, r1: 10 });
       for (const o of SKILLS) if (o.id !== 'eco' && S.skills[o.id]) S.skills[o.id].ready = now;
     }
     if (!silent) toast(`${sk.icon} ${sk.name}!`);
@@ -578,7 +584,8 @@
   // ======================================================================
   // Efeitos visuais
   // ======================================================================
-  const hero = { pos: 0, vel: 0, step: 0, bashL: 0, bashR: 0, dashT: 0, pendingBash: null, x: HX };
+  let coinRainT = 0;
+  const hero = { pos: 0, vel: 0, step: 0, bashL: 0, bashR: 0, throwT: 0, dashT: 0, pendingBash: null, x: HX };
   // side: 'L' (escudo esquerdo), 'R' (escudo direito) ou 'B' (os dois, no crítico)
   function heroBash(side, v) {
     if (side !== 'R') hero.bashL = Math.max(hero.bashL, v);
@@ -600,6 +607,7 @@
     if (Math.abs(v) > 0.01) hero.step += dt * 16;
     hero.bashL = Math.max(0, hero.bashL - dt * 5);
     hero.bashR = Math.max(0, hero.bashR - dt * 5);
+    hero.throwT = Math.max(0, hero.throwT - dt * 4);
     if (hero.pendingBash && hero.pos >= 0.9) {
       heroBash(hero.pendingBash, 1);
       hero.pendingBash = null;
@@ -1156,13 +1164,15 @@
     ctx.restore();
 
     // braço da frente + escudo da mão direita: avança reto contra o monstro na escudada
-    const push = bR * 32 - bL * 14;
-    const fy = -66 - bR * 4 + bL * 6;
+    // arremesso do escudo espectral: o braço sobe e lança para a frente (só fora da escudada)
+    const th = hero.throwT > 0 && bash < 0.15 ? Math.sin((1 - hero.throwT) * Math.PI) : 0;
+    const push = bR * 32 - bL * 14 + th * 12;
+    const fy = -66 - bR * 4 + bL * 6 - th * 26;
     limb(14, -92 + br, 34 + push * 0.6, fy - 6, '#2f6fb3', 12);
     ctx.fillStyle = steel(28 + push * 0.6, fy - 14, 40 + push * 0.6, fy); ellipse(34 + push * 0.6, fy - 7, 7, 6);
     ctx.save();
     ctx.translate(44 + push, fy);
-    ctx.rotate(0.08 + run * 0.12 - bR * 0.1);
+    ctx.rotate(0.08 + run * 0.12 - bR * 0.1 - th * 0.55);
     const sc = 1 + bR * 0.08;
     ctx.scale(sc, sc);
     drawShield(S.shields.right, 60, 74, t, false);
@@ -1638,6 +1648,11 @@
       } else if (p.type === 'ring') {
         ctx.strokeStyle = p.color; ctx.lineWidth = 5 * a + 1;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * (1 - a * a), 0, Math.PI * 2); ctx.stroke();
+      } else if (p.type === 'quake') {
+        if (p.life < 0) continue;
+        const k = 1 - a, rx = p.r0 + (p.r1 - p.r0) * k;
+        ctx.strokeStyle = p.color; ctx.lineWidth = 4 * a + 1;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, rx * 0.16, 0, 0, Math.PI * 2); ctx.stroke();
       } else if (p.type === 'star') {
         ctx.fillStyle = p.color; starPath(p.x, p.y, p.size * (1.4 - a * 0.6)); ctx.fill();
       } else if (p.type === 'smoke') {
@@ -1657,6 +1672,80 @@
       ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
     }
     ctx.globalAlpha = 1;
+  }
+
+  // ---- efeitos visuais das habilidades (sutis) ----
+  function drawSkillFx(t, back) {
+    const hx = hero.x, msz = M ? M.size : 1, my = GROUND - 70 * msz;
+    ctx.save();
+    if (back) {
+      if (skillActive('ascensao')) { // aura dourada e raios de luz sobre o herói
+        const p = 0.8 + 0.2 * Math.sin(t * 4);
+        const g = ctx.createRadialGradient(hx, GROUND - 80, 10, hx, GROUND - 80, 120 * p);
+        g.addColorStop(0, 'rgba(255,230,140,.45)'); g.addColorStop(1, 'rgba(255,230,140,0)');
+        ctx.fillStyle = g; ctx.fillRect(hx - 140, GROUND - 220, 280, 240);
+        ctx.globalAlpha = 0.18;
+        for (let i = 0; i < 5; i++) {
+          const x = hx - 60 + i * 30 + Math.sin(t + i) * 6;
+          const rg = ctx.createLinearGradient(0, GROUND - 320, 0, GROUND);
+          rg.addColorStop(0, 'rgba(255,240,180,0)'); rg.addColorStop(1, 'rgba(255,240,180,1)');
+          ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(x - 4, GROUND - 320); ctx.lineTo(x + 4, GROUND - 320); ctx.lineTo(x + 14, GROUND); ctx.lineTo(x - 14, GROUND); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (skillActive('furia')) { // chamas subindo em volta do herói
+        for (let i = 0; i < 9; i++) {
+          const ph = (t * 1.3 + i / 9) % 1;
+          const x = hx - 40 + i * 10 + Math.sin(t * 3 + i) * 5, y = GROUND - 8 - ph * 130;
+          ctx.fillStyle = `rgba(255,${120 + Math.round(ph * 80)},40,${(1 - ph) * 0.55})`;
+          ellipse(x, y, 6 * (1 - ph) + 1, 9 * (1 - ph) + 1);
+        }
+      }
+    } else {
+      if (skillActive('rajada')) { // riscos de velocidade perto do monstro
+        ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round'; ctx.lineWidth = 3;
+        for (let i = 0; i < 5; i++) {
+          const ph = (t * 4 + i / 5) % 1, y = GROUND - 30 - i * 26, x = MX - 170 + ph * 70;
+          ctx.globalAlpha = (1 - ph) * 0.45; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 46, y); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (skillActive('falcao') && M) { // mira dourada girando no monstro
+        const r = 62 * msz + 18;
+        ctx.save();
+        ctx.translate(MX, my); ctx.rotate(t * 0.8);
+        ctx.strokeStyle = 'rgba(255,214,90,.6)'; ctx.lineWidth = 2.5; ctx.setLineDash([10, 8]);
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(r - 8, 0); ctx.lineTo(r + 10, 0); ctx.stroke(); }
+        ctx.restore();
+      }
+      if (skillActive('grito')) { // ondas de som saindo do herói
+        ctx.lineWidth = 3; ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i++) {
+          const ph = (t * 1.4 + i / 3) % 1;
+          ctx.strokeStyle = `rgba(255,230,150,${(1 - ph) * 0.6})`;
+          ctx.beginPath(); ctx.arc(hx + 24, GROUND - 124, 20 + ph * 170, -0.45, 0.45); ctx.stroke();
+        }
+      }
+      if (skillActive('ima') && M) { // brilhos dourados puxados para o monstro
+        for (let i = 0; i < 10; i++) {
+          const ph = (t * 0.6 + i / 10) % 1, a = i * 0.63 + t * 0.3, r = 240 * (1 - ph) + 16;
+          ctx.fillStyle = `rgba(255,214,90,${ph * 0.8})`;
+          ellipse(MX + Math.cos(a) * r, my + Math.sin(a) * r * 0.55, 3 + ph * 2, 3 + ph * 2);
+        }
+      }
+      if (skillActive('muralha')) { // gelo nas bordas e cristais em volta do monstro
+        const { ox, oy, vw, vh } = cam;
+        const g = ctx.createRadialGradient(ox + vw / 2, oy + vh / 2, Math.min(vw, vh) * 0.35, ox + vw / 2, oy + vh / 2, Math.max(vw, vh) * 0.75);
+        g.addColorStop(0, 'rgba(160,220,255,0)'); g.addColorStop(1, 'rgba(160,220,255,.28)');
+        ctx.fillStyle = g; ctx.fillRect(ox, oy, vw, vh);
+        for (let i = 0; i < 6; i++) {
+          const a = i * 1.05 + t * 0.5, x = MX + Math.cos(a) * (80 * msz + 20), y = my + Math.sin(a) * 50;
+          ctx.fillStyle = 'rgba(220,245,255,.75)'; starPath(x, y, 6 + Math.sin(t * 3 + i) * 2); ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
   }
 
   // ---- Escudeiros na arena: ajudantes visíveis golpeando o monstro ----
@@ -1723,9 +1812,11 @@
     for (const c of corpses) drawMonster(t, c);
     drawMonster(t, M);
     drawSquires(t);
+    drawSkillFx(t, true);
     drawHero(t);
     drawProjectiles(t);
     drawParticles();
+    drawSkillFx(t, false);
     if (!vignette) buildVignette();
     ctx.drawImage(vignette, ox, oy, vw, vh);
   }
@@ -1795,7 +1886,12 @@
       dpsAcc = 0; dpsTimer = 0;
     }
     projTimer += dt;
-    if (rawDps() > 0 && projTimer > 0.8) { projTimer = 0; projs.push({ t: 0 }); }
+    if (rawDps() > 0 && projTimer > 0.8) { projTimer = 0; projs.push({ t: 0 }); hero.throwT = 1; }
+    // Chuva de Ouro: moedas caindo do céu
+    if (skillActive('ouro')) {
+      coinRainT += dt;
+      if (coinRainT > 0.18) { coinRainT = 0; parts.push({ x: MX - 220 + Math.random() * 360, y: cam.oy + 20, vx: (Math.random() - 0.5) * 40, vy: 40, life: 0, max: 2.4, color: '#ffd24a', size: 5, g: 500, type: 'coin', floor: GROUND - 4 }); }
+    }
     for (const p of projs) {
       p.t += dt;
       if (p.t >= 0.45 && !p.done) { p.done = true; if (M && !M.dying) { M.hit = Math.max(M.hit, 0.5); sparks(MX - 30, GROUND - 80, '#bfe8ff', 4); parts.push({ x: MX - 30, y: GROUND - 80, vx: 0, vy: 0, g: 0, life: 0, max: 0.22, type: 'ring', color: '#bfe8ff', r0: 4, r1: 26 }); } }
@@ -1921,6 +2017,8 @@
     SKILLS.forEach((sk, i) => {
       const b = el('button', 'skill', `<span class="skey">${SKILL_KEYS[i]}</span><span class="sbadge"><span class="sicon">${sk.icon}</span><span class="scd"></span><span class="stime"></span></span><span class="sname">${sk.name}</span>`);
       b.addEventListener('click', () => useSkill(sk.id));
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; tipSkill = sk.id; showSkillTip(); });
+      b.addEventListener('pointerleave', hideSkillTip);
       b.dataset.ac = 'skill:' + sk.id;
       box.appendChild(b);
       skillEls[sk.id] = { b, cd: b.querySelector('.scd'), time: b.querySelector('.stime') };
@@ -1937,16 +2035,45 @@
       const cls = 'skill' + (locked ? ' locked' : active ? ' active' : ready ? ' ready' : '');
       if (r.b.className !== cls) r.b.className = cls;
       r.b.setAttribute('aria-disabled', String(locked || !ready));
-      r.b.title = locked ? `${sk.name} — desbloqueia na zona ${sk.unlock}` : `${sk.name}: ${sk.desc} Recarga: ${fmtTime(sk.cd * cdMult())}. Atalho: tecla ${SKILL_KEYS[SKILLS.indexOf(sk)]}`;
+      r.b.setAttribute('aria-label', locked ? `${sk.name} — desbloqueia na zona ${sk.unlock}` : `${sk.name}: ${sk.desc}`);
       if (locked) { r.cd.style.setProperty('--p', '0%'); setText(r.time, `Zona ${sk.unlock}`); continue; }
       if (active) { r.cd.style.setProperty('--p', '0%'); setText(r.time, Math.ceil((s.until - now) / 1000) + 's'); }
       else if (!ready) {
         const left = (s.ready - now) / 1000;
         r.cd.style.setProperty('--p', ((left / (sk.cd * cdMult())) * 100).toFixed(1) + '%');
-        setText(r.time, fmtTime(left));
+        setText(r.time, left >= 60 ? Math.ceil(left / 60) + "m" : Math.ceil(left) + "s");
       } else { r.cd.style.setProperty('--p', '0%'); setText(r.time, ''); }
     }
+    if (tipSkill) showSkillTip();
   }
+
+  // dica ao passar o mouse sobre uma habilidade
+  let tipSkill = null, tipEl = null;
+  function skillTipHTML(sk) {
+    const now = clock(), s = S.skills[sk.id], key = SKILL_KEYS[SKILLS.indexOf(sk)];
+    let state;
+    if (S.maxZone < sk.unlock) state = `<div class="tip-state lock">🔒 Desbloqueia na zona ${sk.unlock}</div>`;
+    else if (skillActive(sk.id)) state = `<div class="tip-state">Ativa: ${Math.ceil((s.until - now) / 1000)}s restantes</div>`;
+    else if (!skillReady(sk.id)) state = `<div class="tip-state wait">Recarregando: ${fmtTime((s.ready - now) / 1000)}</div>`;
+    else state = '<div class="tip-state">Pronta para usar</div>';
+    return `<b>${sk.icon} ${sk.name}</b>${sk.desc}<div class="tip-meta">Recarga: ${fmtTime(sk.cd * cdMult())}${sk.dur ? ` · Duração: ${sk.dur}s` : ''} · Tecla ${key}</div>${state}`;
+  }
+  function showSkillTip() {
+    const sk = SKILLS.find((x) => x.id === tipSkill);
+    if (!sk) return;
+    if (!tipEl) { tipEl = el('div', 'skill-tip'); document.body.appendChild(tipEl); }
+    const html = skillTipHTML(sk);
+    if (tipEl.dataset.v !== html) { tipEl.innerHTML = html; tipEl.dataset.v = html; }
+    const r = skillEls[sk.id].b.getBoundingClientRect();
+    const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    // ao lado da coluna (à esquerda, para não cobrir os menus); se não couber, embaixo
+    let x = r.left - w - 10, y = r.top + r.height / 2 - h / 2;
+    if (x < 8) { x = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)); y = r.bottom + 8; }
+    y = Math.max(8, Math.min(window.innerHeight - h - 8, y));
+    tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+    tipEl.classList.add('show');
+  }
+  function hideSkillTip() { tipSkill = null; if (tipEl) tipEl.classList.remove('show'); }
 
   // ---- loja ----
   function shieldSVG(level) {

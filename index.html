@@ -10,13 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=10">
+  <link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body>
   <div class="game">
     <!-- cenário: ocupa a maior parte da tela; zonas e informações ficam por cima dele -->
     <section class="arena framed" id="arena" data-ac="arena">
       <canvas id="cv" aria-label="Arena de batalha"></canvas>
+      <!-- no alto: zonas + avançar + informações da zona; logo abaixo, centralizado: o monstro -->
       <div class="scene-top">
         <div class="zone-bar">
           <button class="zbtn" id="zprev" aria-label="Zona anterior">&#9664;</button>
@@ -27,18 +28,16 @@
             <span class="track"><span class="thumb"></span></span>
             <span class="tlabel">Avançar</span>
           </label>
+          <div class="zone-info">
+            <div><b id="zoneTitle">Zona 1</b> <span id="biomeName"></span></div>
+            <div id="zoneProgress"></div>
+          </div>
         </div>
-      </div>
-      <div class="scene-left">
-      <div class="zone-info">
-        <div><b id="zoneTitle">Zona 1</b> <span id="biomeName"></span></div>
-        <div id="zoneProgress"></div>
-      </div>
-      <div class="monster-hud">
-        <div class="mname" id="mName"></div>
-        <div class="hpbar"><div class="hpghost" id="mHpGhost"></div><div class="hpfill" id="mHpFill"></div><span id="mHpText"></span></div>
-        <div class="bosstimer" id="bossTimer" hidden><div class="btfill" id="btFill"></div><span id="btText"></span></div>
-      </div>
+        <div class="monster-hud">
+          <div class="mname" id="mName"></div>
+          <div class="hpbar"><div class="hpghost" id="mHpGhost"></div><div class="hpfill" id="mHpFill"></div><span id="mHpText"></span></div>
+          <div class="bosstimer" id="bossTimer" hidden><div class="btfill" id="btFill"></div><span id="btText"></span></div>
+        </div>
       </div>
       <div class="arena-pins" id="arenaPins"></div>
       <div class="hint" id="hint">Clique na arena para golpear com o escudo!</div>
@@ -122,6 +121,6 @@
     </div>
   </div>
 
-  <script src="assets/game.js?v=10"></script>
+  <script src="assets/game.js?v=11"></script>
 </body>
 </html>

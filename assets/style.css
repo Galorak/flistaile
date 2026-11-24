@@ -457,7 +457,8 @@ body { overflow: hidden; min-height: 0; }
   .res-gold { flex: 1 1 auto; padding: 3px 8px 3px 5px; gap: 4px; }
   .res-gold b { font-size: 15px; }
   .res-gold .coin { width: 16px; height: 16px; }
-  .resources { display: flex; flex: 3 1 auto; gap: 4px; min-width: 0; }
+  .topbar { flex-wrap: wrap; row-gap: 5px; }
+  .resources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1 1 100%; gap: 4px; min-width: 0; }
   .resources .res { flex: 1 1 auto; min-width: 0; padding: 3px 5px 3px 4px; gap: 3px; }
   .resources .res b { font-size: 12px; }
   .ri { width: 14px; height: 14px; }
@@ -533,24 +534,59 @@ body { overflow: hidden; min-height: 0; }
 .gem-pack .gp-price { margin-top: 6px; font-size: 12px; font-weight: 900; padding: 3px 10px; border-radius: 99px; background: #0005; color: #c8c0e8; border: 1px dashed #4a4078; }
 .gem-tag { position: absolute; top: 6px; right: 6px; font-style: normal; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 99px; background: linear-gradient(180deg, #ffe58a, #d99a24); color: #2b1b00; }
 
-/* ---------- zona, vida e tempo do monstro empilhados à esquerda ---------- */
-.scene-left {
-  position: absolute; left: 12px; top: 86px; z-index: 5; pointer-events: none;
-  display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: min(340px, 46%);
+/* =====================================================================
+   HUD do cenário: barra de zonas com Avançar e a zona à direita;
+   logo abaixo, centralizado, o nome, a vida e o tempo do monstro
+   ===================================================================== */
+.scene-top {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6;
+  width: min(900px, calc(100% - 20px)); padding: 0; border: 0; background: none; box-shadow: none;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
 }
-.scene-left .zone-info, .scene-left .monster-hud { position: static; left: auto; right: auto; top: auto; width: auto; }
-.scene-left .zone-info { align-self: flex-start; }
-.scene-left .monster-hud {
-  padding: 7px 10px 8px; border-radius: 12px;
-  background: linear-gradient(180deg, #1a1430d8, #0e0a1cd8); border: 1px solid #c9a14a55; box-shadow: 0 4px 12px #0006;
+.scene-top .zone-bar {
+  pointer-events: auto; width: 100%; padding: 6px 8px; border-radius: 16px; gap: 8px;
+  background: linear-gradient(180deg, #1a1430d8, #0e0a1cd8); border: 1px solid #c9a14a55; box-shadow: 0 4px 14px #0007;
 }
-.scene-left .mname { text-align: left; }
+.scene-top .zone-info {
+  position: static; flex: none; padding: 4px 10px; border-radius: 10px; font-size: 12px; white-space: nowrap;
+  background: #0004; border: 1px solid #c9a14a33; box-shadow: none; pointer-events: none;
+}
+.scene-top .zone-info b { font-size: 15px; }
+.scene-top .monster-hud {
+  position: static; width: min(460px, 100%); padding: 7px 12px 9px; border-radius: 14px;
+  background: linear-gradient(180deg, #1a1430d0, #0e0a1cd0); border: 1px solid #c9a14a55; box-shadow: 0 4px 12px #0006;
+}
+.scene-top .mname { text-align: center; margin-bottom: 5px; }
+.hpbar { height: 20px; }
+.bosstimer { height: 18px; margin-top: 6px; }
+.hpbar span, .bosstimer span { font-size: 11.5px; line-height: 1; }
+
 @media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
-  .scene-left { top: 52px; left: 6px; gap: 4px; width: min(60%, 260px); }
-  .scene-left .zone-info { padding: 3px 7px; }
-  .scene-left .monster-hud { padding: 4px 7px 5px; border-radius: 9px; }
-  .scene-left .mname { font-size: 11px; margin-bottom: 2px; }
-  .scene-left .hpbar { height: 13px; }
-  .scene-left .bosstimer { height: 11px; margin-top: 3px; }
-  .scene-left .bosstimer span { font-size: 9px; }
+  .scene-top { top: 6px; width: calc(100% - 12px); gap: 5px; }
+  .scene-top .zone-bar { flex-wrap: wrap; justify-content: center; padding: 4px 6px; row-gap: 3px; border-radius: 12px; }
+  .scene-top .zone-list { flex: 1 1 0; }
+  .scene-top .tlabel { display: none; }
+  /* a zona vira uma linha fina embaixo dos botões */
+  .scene-top .zone-info { order: 9; flex-basis: 100%; display: flex; justify-content: center; gap: 8px; padding: 1px 6px; font-size: 10.5px; background: none; border: 0; }
+  .scene-top .zone-info b { font-size: 12px; }
+  .scene-top .zone-info #biomeName { display: none; }
+  .scene-top .zone-info #zoneProgress { margin: 0; }
+  .scene-top .monster-hud { width: min(78%, 300px); padding: 4px 8px 6px; border-radius: 10px; }
+  .scene-top .mname { font-size: 11.5px; margin-bottom: 3px; }
+  .hpbar { height: 15px; }
+  .bosstimer { height: 14px; margin-top: 3px; }
+  .hpbar span, .bosstimer span { font-size: 10px; }
 }
+
+/* dica das habilidades */
+.skill-tip {
+  position: fixed; z-index: 80; width: 230px; padding: 10px 12px; border-radius: 12px; pointer-events: none;
+  background: linear-gradient(180deg, #2a2148f8, #18122cf8); border: 1px solid var(--frame2); box-shadow: 0 10px 28px #000a;
+  font-size: 12.5px; color: #ddd5f8; line-height: 1.4; opacity: 0; transform: translateX(6px); transition: opacity .12s, transform .12s;
+}
+.skill-tip.show { opacity: 1; transform: none; }
+.skill-tip b { display: block; font-family: 'Cinzel', serif; color: #ffe9a8; font-size: 14px; margin-bottom: 3px; }
+.skill-tip .tip-meta { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+.skill-tip .tip-state { margin-top: 4px; font-weight: 800; color: #9fe8b0; }
+.skill-tip .tip-state.wait { color: #ffcf8a; }
+.skill-tip .tip-state.lock { color: #ff9aa8; }
