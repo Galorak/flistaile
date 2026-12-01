@@ -1537,18 +1537,6 @@
       ctx.restore();
     }
 
-    // a capa (e o escudo das costas do Flistaile) ficam na frente do escudo esquerdo
-    // capa
-    // presa atrás do ombro e caindo rente às costas (só balança um pouco)
-    const cg = ctx.createLinearGradient(-4, -106, -26, -32);
-    cg.addColorStop(0, HP.cape1); cg.addColorStop(1, HP.cape2);
-    ctx.fillStyle = cg;
-    ctx.beginPath(); ctx.moveTo(4, -106 + br);
-    ctx.quadraticCurveTo(-16 - wave * 0.3, -88, -24 - wave * 0.55, -36 + run * 4);
-    ctx.quadraticCurveTo(-18 - wave * 0.35, -30 + run * 3, -11, -36);
-    ctx.quadraticCurveTo(-8, -70, 8, -100 + br); ctx.closePath(); fillOL();
-    ctx.fillStyle = HP.cape3; noOL(() => { ctx.beginPath(); ctx.moveTo(1, -103 + br); ctx.quadraticCurveTo(-13 - wave * 0.25, -84, -19 - wave * 0.45, -40); ctx.lineTo(-15 - wave * 0.35, -40); ctx.quadraticCurveTo(-8, -76, 4, -101 + br); ctx.fill(); });
-
     // pernas (a de trás primeiro)
     drawLeg(-8, -0.55 * stride - bash * 0.35, Math.max(0, stride) * 0.7 + bash * 0.2);
     drawLeg(8, 0.55 * stride + bash * 0.45, Math.max(0, -stride) * 0.7);
@@ -1632,6 +1620,17 @@
     noOL(() => { ctx.fillStyle = HP.trim; ellipse(14, -97, 2, 2); });
     skinShoulder(t);
     ctx.restore();
+
+    // capa: desenhada na frente do corpo (só o braço e o escudo da frente ficam por cima)
+    // presa atrás do ombro e caindo rente às costas (só balança um pouco)
+    const cg = ctx.createLinearGradient(-4, -106, -26, -32);
+    cg.addColorStop(0, HP.cape1); cg.addColorStop(1, HP.cape2);
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.moveTo(4, -106 + br);
+    ctx.quadraticCurveTo(-16 - wave * 0.3, -88, -24 - wave * 0.55, -36 + run * 4);
+    ctx.quadraticCurveTo(-18 - wave * 0.35, -30 + run * 3, -11, -36);
+    ctx.quadraticCurveTo(-8, -70, 8, -100 + br); ctx.closePath(); fillOL();
+    ctx.fillStyle = HP.cape3; noOL(() => { ctx.beginPath(); ctx.moveTo(1, -103 + br); ctx.quadraticCurveTo(-13 - wave * 0.25, -84, -19 - wave * 0.45, -40); ctx.lineTo(-15 - wave * 0.35, -40); ctx.quadraticCurveTo(-8, -76, 4, -101 + br); ctx.fill(); });
 
     // braço da frente + escudo da mão direita: avança reto contra o monstro na escudada
     // arremesso do escudo espectral: o braço sobe e lança para a frente (só fora da escudada)
