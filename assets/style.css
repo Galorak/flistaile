@@ -632,3 +632,17 @@ body { overflow: hidden; min-height: 0; }
 /* cada caixa de recurso do tamanho do seu conteúdo (DPS e Golpe com rótulo) */
 .resources { display: flex; flex-wrap: wrap; }
 .resources .res { flex: 1 1 auto; }
+
+/* ---------- conquistas em quadrados ---------- */
+.ach-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+.ach-tile {
+  position: relative; aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; overflow: hidden; cursor: default;
+  background: #1d1934; border: 1px solid #3f3668; font-size: 21px; user-select: none;
+}
+.ach-tile span { filter: grayscale(1); opacity: .4; transition: transform .12s; }
+.ach-tile i { position: absolute; left: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #c8891c, #ffd24a); }
+.ach-tile.ok { background: radial-gradient(circle at 35% 30%, #5a4a20, #2a2048 75%); border-color: #c9a14a; box-shadow: inset 0 0 10px #ffcf4a33; }
+.ach-tile.ok span { filter: none; opacity: 1; }
+.ach-tile:hover { border-color: var(--frame2); }
+.ach-tile:hover span { transform: scale(1.12); }
+.skill-tip .ach-bar { margin-top: 6px; }

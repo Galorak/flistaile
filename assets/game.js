@@ -16,7 +16,6 @@
   const KILLS_PER_ZONE = 10;
   const BOSS_TIME = 30;
   const PRESTIGE_ZONE = 50;
-  const OFFLINE_CAP = 12 * 3600;
   const MAX_KILLS_PER_SEC = 4;
 
   // ======================================================================
@@ -202,7 +201,7 @@
   // Parâmetros de balanceamento (ajustados com tools/sim.html)
   const BAL = {
     hpGrowth: 1.55, hpLateGrowth: 1.0, hpLateStart: 100, goldDiv: 5.5, bossHp: 7, finalHp: 10,
-    soulsBase: 22, soulsGrowth: 1.209, soulsStep: 5, ms25: 2, ms100: 1, shieldMult: 1.6, shieldCost: 10,
+    soulsBase: 22, soulsGrowth: 1.2155, soulsStep: 5, ms25: 2, ms100: 1, shieldMult: 1.6, shieldCost: 10,
   };
 
   // ======================================================================
@@ -295,7 +294,7 @@
   const shieldMult = (l) => Math.pow(BAL.shieldMult, l);
   const harmony = () => 1 + 0.15 * Math.min(S.shields.left, S.shields.right);
   const achCount = () => { let n = 0; for (const k in S.achievements) if (S.achievements[k]) n++; return n; };
-  const achMult = () => 1 + 0.03 * achCount();
+  const achMult = () => 1 + 0.01 * achCount();
   const globalMult = () => (1 + 0.1 * S.souls) * (1 + 0.25 * rl('egide')) * harmony() * achMult();
   const trainPower = (t, l) => t.per * l * milestone(l);
   const boostOn = (k) => !!S.boosts && S.boosts[k] > clock();
@@ -312,6 +311,10 @@
   const THROW = { base: 1000, growth: 7, max: 20, per: 0.1 };
   const throwMult = () => 1 + THROW.per * lvl('ritmo');
   const throwCost = () => THROW.base * Math.pow(THROW.growth, lvl('ritmo'));
+  // Vigília dos Escudos (aba Escudos): +1h de ganhos com o jogo fechado por nível (12h → 24h)
+  const VIGIL = { base: 5000, growth: 10, max: 12 };
+  const offlineCap = () => (12 + lvl('vigilia')) * 3600;
+  const vigilCost = () => VIGIL.base * Math.pow(VIGIL.growth, lvl('vigilia'));
   function baseDps() { return rawDps() * shieldMult(S.shields.right) * globalMult() * throwMult(); }
   function dps() { return baseDps() * (skillActive('furia') ? 2 : 1) * buffAll(); }
   function baseClick() {
@@ -1922,7 +1925,7 @@
     lastTick = now;
     if (dt <= 0) return;
     if (dt > 5) {
-      const r = bulkGains(Math.min(dt, OFFLINE_CAP));
+      const r = bulkGains(Math.min(dt, offlineCap()));
       if (r.gold > 0) toast(T('Em segundo plano: +{g} de ouro ({k} criaturas)', { g: fmt(r.gold), k: fmt(r.kills) }), 'gold');
       dt = 0.05;
     }
@@ -2266,6 +2269,18 @@
       label: () => T('Melhorar'),
       buy() { S.trainings.ritmo = lvl('ritmo') + 1; },
     });
+    ITEMS.push({
+      panel: 'escudos', currency: 'gold', key: 'vigilia', unlocked: () => true, level: () => lvl('vigilia'), max: VIGIL.max,
+      icon: () => '🌙', title: () => T('Vigília dos Escudos'),
+      desc: () => T('Os escudos espectrais trabalham por mais tempo com o jogo fechado: +1h de ganhos offline por nível.'),
+      effect: () => {
+        const h = offlineCap() / 3600;
+        return lvl('vigilia') >= VIGIL.max ? `${T('Tempo offline')}: ${h}h` : `${T('Tempo offline')}: ${h}h → <span class="ms">${h + 1}h</span>`;
+      },
+      info: () => (lvl('vigilia') >= VIGIL.max ? { n: 0, cost: Infinity, maxed: true } : { n: 1, cost: vigilCost() }),
+      label: () => T('Melhorar'),
+      buy() { S.trainings.vigilia = lvl('vigilia') + 1; },
+    });
     for (const r of RELICS) {
       ITEMS.push({
         panel: 'reliquias', currency: 'souls', key: 'relic-' + r.id, unlocked: () => S.stats.prestiges > 0 || S.souls > 0, level: () => rl(r.id), max: r.max || Infinity,
@@ -2462,7 +2477,7 @@
 
   // ---- guia do jogo (janela) ----
   function guideHTML() {
-    const k = KILLS_PER_ZONE, p = PRESTIGE_ZONE, cap = FREE_GEM_CAP;
+    const k = KILLS_PER_ZONE, p = PRESTIGE_ZONE;
     if (LANG === 'en') return `
       <h3>⚔️ Combat</h3>
       <p>Click the arena to strike. The <b>left mouse button</b> uses the left shield and the <b>right button</b> uses the right shield; on a <b>critical hit</b> Flistaile strikes with both. Meanwhile, spectral shields are thrown on their own and deal your <b>DPS</b> (damage per second).</p>
@@ -2475,9 +2490,9 @@
       <h3>🏺 Rebirth and relics</h3>
       <p>From zone ${p} you can be <b>reborn</b>: you start over, losing gold, training and shields, but you earn <b>Aegises</b>. Each Aegis you keep gives +10% damage, and they buy permanent <b>Relics</b> — such as the Marching Boots (fewer creatures per zone) and the Shortcut Compass (be reborn further ahead).</p>
       <h3>💎 Gems and Squires</h3>
-      <p><b>Achievements</b> give gems (${cap} in total, enough for 10 Squires) and +3% damage each. Every 10 to 30 minutes a <b>shield falls from the sky</b> and gets stuck in the ground: click it to get 1 to 3 extra gems — a new one only falls after you pick it up. With gems you hire <b>Squires</b> (auto clickers): drag each one onto the monster, a skill or a buy button. Gems can also be spent in the <b>Shop</b>.</p>
+      <p><b>Achievements</b> give gems and +1% damage each. Every 10 to 30 minutes a <b>shield falls from the sky</b> and gets stuck in the ground: click it to get 1 to 3 extra gems — a new one only falls after you pick it up. With gems you hire <b>Squires</b> (auto clickers): drag each one onto the monster, a skill or a buy button. Gems can also be spent in the <b>Shop</b>.</p>
       <h3>💤 Offline</h3>
-      <p>The game keeps earning gold while closed (up to 12h) and saves automatically. Use Export/Import in Options to move your save.</p>`;
+      <p>The game keeps earning gold while closed (12h, up to 24h with the Shield Vigil upgrade in Shields) and saves automatically. Use Export/Import in Options to move your save.</p>`;
     return `
       <h3>⚔️ Combate</h3>
       <p>Clique na arena para golpear. O <b>botão esquerdo</b> do mouse usa o escudo esquerdo e o <b>direito</b> usa o escudo direito; no <b>crítico</b>, Flistaile golpeia com os dois. Enquanto isso, escudos espectrais são arremessados sozinhos e causam o seu <b>DPS</b> (dano por segundo).</p>
@@ -2490,9 +2505,9 @@
       <h3>🏺 Renascer e relíquias</h3>
       <p>A partir da zona ${p} você pode <b>renascer</b>: recomeça perdendo ouro, treinos e escudos, mas ganha <b>Égides</b>. Cada Égide guardada dá +10% de dano, e elas compram <b>Relíquias</b> permanentes — como as Botas da Marcha (menos criaturas por zona) e a Bússola do Atalho (renascer mais à frente).</p>
       <h3>💎 Gemas e Escudeiros</h3>
-      <p>As <b>conquistas</b> dão gemas (${cap} no total, o suficiente para 10 Escudeiros) e +3% de dano cada. A cada 10 a 30 minutos <b>um escudo cai do céu</b> e fica preso no chão: clique nele para ganhar de 1 a 3 gemas extras — um novo só cai depois que você pegar o anterior. Com gemas você contrata <b>Escudeiros</b> (auto clickers): arraste cada um até o monstro, uma habilidade ou um botão de compra. As gemas também podem ser gastas na <b>Loja</b>.</p>
+      <p>As <b>conquistas</b> dão gemas e +1% de dano cada. A cada 10 a 30 minutos <b>um escudo cai do céu</b> e fica preso no chão: clique nele para ganhar de 1 a 3 gemas extras — um novo só cai depois que você pegar o anterior. Com gemas você contrata <b>Escudeiros</b> (auto clickers): arraste cada um até o monstro, uma habilidade ou um botão de compra. As gemas também podem ser gastas na <b>Loja</b>.</p>
       <h3>💤 Fora do jogo</h3>
-      <p>O jogo continua rendendo ouro fechado (até 12h) e salva sozinho. Use Exportar/Importar nas Opções para levar seu save.</p>`;
+      <p>O jogo continua rendendo ouro fechado (12h, até 24h com a Vigília dos Escudos, na aba Escudos) e salva sozinho. Use Exportar/Importar nas Opções para levar seu save.</p>`;
   }
   function openGuide() {
     modal(T('📖 Guia do jogo'), `<div class="guide">${guideHTML()}</div>`, [{ label: T('Fechar'), cls: 'primary' }], { wide: true, id: 'guide' });
@@ -2641,21 +2656,44 @@
     const one = n > 0 && n < 2;
     return `falta${one ? '' : 'm'} ${fmt(n)} ${one ? unit : PLURAL[unit] || unit}`;
   }
+  // conquistas em quadrados; a dica mostra o que fazer e o progresso
+  let achTipId = null;
+  function achTipHTML(a) {
+    const ok = !!S.achievements[a.id];
+    let prog;
+    if (ok) prog = `<div class="tip-state">✓ ${T('Concluída')}</div>`;
+    else {
+      const cur = Math.max(0, Math.min(a.cur(), a.goal)), p = Math.min(100, (cur / a.goal) * 100);
+      prog = `<div class="ach-bar"><i style="width:${p.toFixed(1)}%"></i></div><div class="tip-meta">${fmt(cur)} / ${fmt(a.goal)} · ${achLeft(a.goal - cur, a.unit)}</div>`;
+    }
+    return `<b>${a.icon} ${a.name}</b>${a.desc}<div class="tip-meta">+1% ${T('de dano')}${a.gems ? ` · 💎 ${a.gems}` : ''}</div>${prog}`;
+  }
+  function showAchTip() {
+    const a = ACH.find((x) => x.id === achTipId);
+    const tile = a && $('panel-conquistas').querySelector(`[data-ach="${a.id}"]`);
+    if (!tile) { hideAchTip(); return; }
+    if (!tipEl) { tipEl = el('div', 'skill-tip'); document.body.appendChild(tipEl); }
+    const html = achTipHTML(a);
+    if (tipEl.dataset.v !== html) { tipEl.innerHTML = html; tipEl.dataset.v = html; }
+    const r = tile.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    let x = r.left - w - 10, y = r.top + r.height / 2 - h / 2;
+    if (x < 8) { x = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)); y = r.top - h - 8; if (y < 8) y = r.bottom + 8; }
+    y = Math.max(8, Math.min(window.innerHeight - h - 8, y));
+    tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+    tipEl.classList.add('show');
+  }
+  function hideAchTip() { achTipId = null; if (tipEl && !tipSkill) tipEl.classList.remove('show'); }
   function renderAch() {
     const n = achCount();
-    const html = `<div class="card"><p>${T('<b>{n}/{t}</b> conquistas. Cada uma dá +3% de todo o dano — bônus atual <b class="hl-gold">+{b}%</b>.', { n, t: ACH.length, b: n * 3 })}</p></div><div class="ach-grid">` +
+    const html = `<div class="card"><p>${T('<b>{n}/{t}</b> conquistas. Cada uma dá +1% de todo o dano — bônus atual <b class="hl-gold">+{b}%</b>.', { n, t: ACH.length, b: n })}</p></div><div class="ach-tiles">` +
       ACH.map((a) => {
         const ok = !!S.achievements[a.id];
-        let prog = '';
-        if (!ok) {
-          const cur = Math.max(0, Math.min(a.cur(), a.goal));
-          const p = Math.min(100, (cur / a.goal) * 100);
-          prog = `<div class="ach-bar"><i style="width:${p.toFixed(1)}%"></i></div><small class="ach-left">${fmt(cur)} / ${fmt(a.goal)} · ${achLeft(a.goal - cur, a.unit)}</small>`;
-        }
-        return `<div class="ach${ok ? ' ok' : ''}"><span class="ach-i">${ok ? a.icon : '🔒'}</span><div class="ach-body"><b>${a.name}</b><small>${a.desc}${a.gems ? ` · 💎 ${a.gems}` : ''}</small>${prog}</div></div>`;
+        const p = ok ? 100 : Math.min(100, (Math.max(0, a.cur()) / a.goal) * 100);
+        return `<div class="ach-tile${ok ? ' ok' : ''}" data-ach="${a.id}" aria-label="${a.name}"><span>${a.icon}</span>${ok ? '' : `<i style="width:${p.toFixed(0)}%"></i>`}</div>`;
       }).join('') + '</div>';
     const p = $('panel-conquistas');
     if (p.dataset.v !== html) { p.innerHTML = html; p.dataset.v = html; }
+    if (achTipId) showAchTip();
   }
 
   // ---- loja de gemas ----
@@ -2775,6 +2813,7 @@
   // ---- abas e modo de compra ----
   let activeTab = 'treinos';
   function setTab(tab) {
+    hideAchTip();
     if (tab === 'loja') { openGemShop(); return; }
     activeTab = tab;
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
@@ -2853,6 +2892,11 @@
   function start() {
     load();
     applyStaticLang();
+    // dica das conquistas: passar o mouse (ou tocar, no celular)
+    const achPanel = $('panel-conquistas');
+    achPanel.addEventListener('pointerover', (e) => { const t = e.target.closest('[data-ach]'); if (!t || e.pointerType === 'touch') return; achTipId = t.dataset.ach; showAchTip(); });
+    achPanel.addEventListener('pointerout', (e) => { const t = e.target.closest('[data-ach]'); if (t && !t.contains(e.relatedTarget) && e.pointerType !== 'touch') hideAchTip(); });
+    achPanel.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const t = e.target.closest('[data-ach]'); if (!t) { hideAchTip(); return; } if (achTipId === t.dataset.ach) hideAchTip(); else { achTipId = t.dataset.ach; showAchTip(); } });
     buildItems();
     buildShopUI();
     buildSkills();
@@ -2869,10 +2913,10 @@
     // progresso offline
     const away = (Date.now() - (S.lastSave || Date.now())) / 1000;
     if (S.seenIntro && away > 60) {
-      const secs = Math.min(away, OFFLINE_CAP);
+      const secs = Math.min(away, offlineCap());
       const r = bulkGains(secs);
       if (r.gold > 0) {
-        modal(T('Bem-vindo de volta!'), T('<p>Você ficou fora por <b>{t}</b>{cap}.</p><p>Enquanto isso, os escudos espectrais de Flistaile derrotaram <b>{k}</b> criaturas e coletaram <span class="hl-gold">{g} de ouro</span>.</p>', { t: fmtTime(away), cap: away > OFFLINE_CAP ? T(' (máximo de 12h contado)') : '', k: fmt(r.kills), g: fmt(r.gold) }), [{ label: T('Continuar'), cls: 'primary' }]);
+        modal(T('Bem-vindo de volta!'), T('<p>Você ficou fora por <b>{t}</b>{cap}.</p><p>Enquanto isso, os escudos espectrais de Flistaile derrotaram <b>{k}</b> criaturas e coletaram <span class="hl-gold">{g} de ouro</span>.</p>', { t: fmtTime(away), cap: away > offlineCap() ? T(' (máximo de {h}h contado)', { h: offlineCap() / 3600 }) : '', k: fmt(r.kills), g: fmt(r.gold) }), [{ label: T('Continuar'), cls: 'primary' }]);
       }
     }
     if (!S.seenIntro) {
