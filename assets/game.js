@@ -224,6 +224,8 @@
       achievements: {},
       skills: {},
       boosts: { goldUntil: 0, dmgUntil: 0 },
+      perks: { dmg2: false, gold2: false },
+      skins: { owned: {}, current: 'padrao' },
       unlocks: {},
       sky: { nextAt: Date.now() + skyDelay(), x: null, tilt: 0 },
       buyMode: 1,
@@ -261,6 +263,9 @@
     for (let i = 0; i < S.ac.owned; i++) if (typeof S.ac.assign[i] !== 'string') S.ac.assign[i] = null;
     if (![1, 10, 25, 'max'].includes(S.buyMode)) S.buyMode = 1;
     if (!S.boosts || typeof S.boosts !== 'object') S.boosts = { goldUntil: 0, dmgUntil: 0 };
+    if (!S.perks || typeof S.perks !== 'object') S.perks = { dmg2: false, gold2: false };
+    if (!S.skins || typeof S.skins !== 'object') S.skins = { owned: {}, current: 'padrao' };
+    if (!S.skins.owned) S.skins.owned = {};
     if (!S.unlocks || typeof S.unlocks !== 'object') S.unlocks = {};
     if (!S.sky || typeof S.sky !== 'object') S.sky = { nextAt: Date.now() + skyDelay(), x: null, tilt: 0 };
     // saves antigos: gemas já ganhas contam no limite das grátis
@@ -297,8 +302,9 @@
   const achMult = () => 1 + 0.01 * achCount();
   const globalMult = () => (1 + 0.1 * S.souls) * (1 + 0.25 * rl('egide')) * harmony() * achMult();
   const trainPower = (t, l) => t.per * l * milestone(l);
-  const boostOn = (k) => !!S.boosts && S.boosts[k] > clock();
-  const buffAll = () => (skillActive('ascensao') ? 5 : 1) * (boostOn('dmgUntil') ? 2 : 1);
+  // compras permanentes da loja de gemas
+  const perk = (k) => !!(S.perks && S.perks[k]);
+  const buffAll = () => (skillActive('ascensao') ? 5 : 1) * (perk('dmg2') ? 2 : 1);
 
   function monsterHP(z) {
     return Math.ceil(10 * Math.pow(BAL.hpGrowth, z - 1) * (z > BAL.hpLateStart ? Math.pow(BAL.hpLateGrowth, z - BAL.hpLateStart) : 1));
@@ -323,7 +329,7 @@
   function clickDmg() { return baseClick() * (skillActive('grito') ? 3 : 1) * buffAll(); }
   function critChance() { return Math.min(0.5, 0.01 * lvl('precisao')) + (skillActive('falcao') ? 0.5 : 0); }
   function critMult() { return 3 + 0.5 * lvl('impacto'); }
-  function goldMult(withBuff = true) { return Math.pow(1.15, lvl('ganancia')) * (1 + 0.2 * rl('bolsa')) * (withBuff && skillActive('ouro') ? 3 : 1) * (boostOn('goldUntil') ? 2 : 1); }
+  function goldMult(withBuff = true) { return Math.pow(1.15, lvl('ganancia')) * (1 + 0.2 * rl('bolsa')) * (withBuff && skillActive('ouro') ? 3 : 1) * (perk('gold2') ? 2 : 1); }
   function autoClicks() { return skillActive('rajada') ? 10 : 0; }
   function acRate() { return AC_BASE_RATE * (1 + 0.2 * rl('mao')); }
   function acOn(target) { let n = 0; for (let i = 0; i < S.ac.owned; i++) if (S.ac.assign[i] === target) n++; return n; }
@@ -442,6 +448,7 @@
       if (a.gems) addGems(a.gems);
       shopDirty = true;
     }
+    if (achCount() >= ACH.length && !S.skins.goldNotified) { S.skins.goldNotified = true; toast(T('👑 Todas as conquistas! Skin Lenda Dourada liberada nas Opções.'), 'gold'); }
   }
 
   // ======================================================================
@@ -612,7 +619,7 @@
     if (gain <= 0) return;
     const keep = {
       souls: S.souls + gain, relics: S.relics, settings: S.settings, seenIntro: true, buyMode: S.buyMode,
-      gems: S.gems, ac: S.ac, achievements: S.achievements, boosts: S.boosts, sky: S.sky,
+      gems: S.gems, ac: S.ac, achievements: S.achievements, boosts: S.boosts, perks: S.perks, skins: S.skins, sky: S.sky,
       stats: Object.assign({}, S.stats, { prestiges: S.stats.prestiges + 1, soulsTotal: S.stats.soulsTotal + gain }),
     };
     S = Object.assign(defaultState(), keep);
@@ -711,7 +718,7 @@
   // Canvas e desenho
   // ======================================================================
   const cv = document.getElementById('cv') || document.createElement('canvas');
-  const ctx = cv.getContext('2d');
+  let ctx = cv.getContext('2d'); // "let": as prévias de skin desenham o herói em outro canvas
   // Câmera: o cenário ocupa qualquer formato de tela. A área da ação (herói, monstro, escudeiros)
   // sempre cabe inteira; o que sobrar vira mais céu (em cima) ou mais paisagem (dos lados).
   const FOCUS = { x0: 140, x1: 905, y0: 40, y1: H };
@@ -1127,6 +1134,22 @@
     g.addColorStop(0, '#f4f7fb'); g.addColorStop(0.45, '#b4bfcc'); g.addColorStop(1, '#5f6b7e');
     return g;
   }
+  // ---- skins do herói: só mudam as cores ----
+  const SKINS = [
+    { id: 'padrao', name: T('Guardião de Égide'), cost: 0, pal: { cape1: '#e8503f', cape2: '#7a1a16', cape3: '#a8261e', sleeve: '#24507f', tunic: '#2f6fb3', tunicDark: '#1f4f88', trim: '#ffd24a', emblem: '#d99a24', belt: '#5a3a22', plume1: '#ff7a54', plume2: '#a8221a', legs: '#34395a', boot1: '#8a5a34', boot2: '#4e3018', band: '#8e99a8', metal: ['#f4f7fb', '#b4bfcc', '#5f6b7e'], chest: ['#ffffff', '#c9d2de', '#5f6b7e'] } },
+    { id: 'floresta', name: T('Guardião da Floresta'), cost: 300, pal: { cape1: '#6fc24a', cape2: '#24501a', cape3: '#3f8a2a', sleeve: '#3a5a2a', tunic: '#4f8a36', tunicDark: '#2f5a22', trim: '#e8c860', emblem: '#8a6a2a', belt: '#5a3a1e', plume1: '#ffd24a', plume2: '#b08a1a', legs: '#3a3424', boot1: '#7a5a2e', boot2: '#3e2a14', band: '#b07a3a', metal: ['#ffe8c0', '#c88a4a', '#6a3a1a'], chest: ['#fff3d8', '#d09a5a', '#6a3a1a'] } },
+    { id: 'gelo', name: T('Sentinela do Gelo'), cost: 300, pal: { cape1: '#eaf6ff', cape2: '#6aa0c8', cape3: '#b0d4f0', sleeve: '#3a6a9a', tunic: '#5aa0d8', tunicDark: '#3a78b0', trim: '#bff4ff', emblem: '#7fd6ff', belt: '#2a4a6a', plume1: '#dff8ff', plume2: '#5a9ad0', legs: '#2a3a5a', boot1: '#8ab0d0', boot2: '#3a5a7a', band: '#9fd0f0', metal: ['#ffffff', '#cfe8ff', '#6a8aa8'], chest: ['#ffffff', '#dff2ff', '#7a9ab8'] } },
+    { id: 'sombra', name: T('Cavaleiro Sombrio'), cost: 300, pal: { cape1: '#8a4ac8', cape2: '#24083a', cape3: '#4a1a6a', sleeve: '#1e1a2a', tunic: '#2e2840', tunicDark: '#18141f', trim: '#c86bff', emblem: '#9a4ae0', belt: '#1a1420', plume1: '#c08aff', plume2: '#4a1a6a', legs: '#1a1726', boot1: '#3a3040', boot2: '#141018', band: '#4a4e60', metal: ['#a8aec0', '#4a4e60', '#1a1c28'], chest: ['#c8ccd8', '#5a5e70', '#1e2028'] } },
+    { id: 'ouro', name: T('Lenda Dourada'), cost: 0, achievement: true, pal: { cape1: '#ffffff', cape2: '#bfae8a', cape3: '#e8e0d0', sleeve: '#8a6a1a', tunic: '#c8962a', tunicDark: '#8a6418', trim: '#fff3c0', emblem: '#ffffff', belt: '#6a4a12', plume1: '#ffffff', plume2: '#d8c8a0', legs: '#5a4420', boot1: '#d8aa4a', boot2: '#6a4a12', band: '#ffe08a', metal: ['#fff8d0', '#ffcf4a', '#a8700f'], chest: ['#fffbe8', '#ffd65e', '#a8700f'] } },
+  ];
+  let HP = SKINS[0].pal;
+  function skinOwned(sk) { return sk.id === 'padrao' || (sk.achievement ? achCount() >= ACH.length : !!S.skins.owned[sk.id]); }
+  function currentSkin() { const sk = SKINS.find((x) => x.id === S.skins.current); return sk && skinOwned(sk) ? sk : SKINS[0]; }
+  function hsteel(x0, y0, x1, y1) {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, HP.metal[0]); g.addColorStop(0.45, HP.metal[1]); g.addColorStop(1, HP.metal[2]);
+    return g;
+  }
   // posição de contato: na frente do monstro, com o escudo encostando nele
   function heroContactX() { return M ? MX - 78 - 58 * M.size : MX - 150; }
   const easeIO = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
@@ -1135,17 +1158,17 @@
   function drawLeg(hipX, ang, bend) {
     ctx.save(); ctx.translate(hipX, -46); ctx.rotate(ang);
     // coxa e canela
-    ctx.fillStyle = '#34395a'; rrect(-6.5, -2, 13, 26, 5);
+    ctx.fillStyle = HP.legs; rrect(-6.5, -2, 13, 26, 5);
     ctx.save(); ctx.translate(0, 22); ctx.rotate(bend);
-    ctx.fillStyle = '#34395a'; rrect(-6, -2, 12, 14, 4);
+    ctx.fillStyle = HP.legs; rrect(-6, -2, 12, 14, 4);
     // bota com bico para a frente
-    const bg = ctx.createLinearGradient(0, 8, 0, 24); bg.addColorStop(0, '#8a5a34'); bg.addColorStop(1, '#4e3018');
+    const bg = ctx.createLinearGradient(0, 8, 0, 24); bg.addColorStop(0, HP.boot1); bg.addColorStop(1, HP.boot2);
     ctx.fillStyle = bg;
     ctx.beginPath(); ctx.moveTo(-8, 8); ctx.lineTo(7, 8); ctx.quadraticCurveTo(9, 16, 17, 17); ctx.quadraticCurveTo(21, 19, 19, 24); ctx.lineTo(-8, 24); ctx.closePath(); fillOL();
-    ctx.fillStyle = '#ffd24a'; noOL(() => rrect(-7, 10, 13, 3, 1.5));
+    ctx.fillStyle = HP.trim; noOL(() => rrect(-7, 10, 13, 3, 1.5));
     ctx.restore();
     // joelheira
-    ctx.fillStyle = steel(-7, 16, 7, 28); ellipse(0.5, 22, 8, 6.5);
+    ctx.fillStyle = hsteel(-7, 16, 7, 28); ellipse(0.5, 22, 8, 6.5);
     ctx.restore();
   }
 
@@ -1170,20 +1193,20 @@
 
     // capa
     const cg = ctx.createLinearGradient(-8, -104, -52, -24);
-    cg.addColorStop(0, '#e8503f'); cg.addColorStop(1, '#7a1a16');
+    cg.addColorStop(0, HP.cape1); cg.addColorStop(1, HP.cape2);
     ctx.fillStyle = cg;
     ctx.beginPath(); ctx.moveTo(-6, -102 + br);
     ctx.quadraticCurveTo(-34 - wave, -72, -50 - wave * 1.2, -26 + run * 6);
     ctx.quadraticCurveTo(-40 - wave * 0.8, -20 + run * 4, -30 - wave * 0.4, -28);
     ctx.quadraticCurveTo(-26, -34, -22, -24);
     ctx.quadraticCurveTo(-18, -60, -2, -96 + br); ctx.closePath(); fillOL();
-    ctx.fillStyle = '#a8261e'; noOL(() => { ctx.beginPath(); ctx.moveTo(-8, -100 + br); ctx.quadraticCurveTo(-26 - wave * 0.6, -70, -36 - wave, -30); ctx.lineTo(-30 - wave * 0.8, -30); ctx.quadraticCurveTo(-20 - wave * 0.4, -66, -6, -98 + br); ctx.fill(); });
+    ctx.fillStyle = HP.cape3; noOL(() => { ctx.beginPath(); ctx.moveTo(-8, -100 + br); ctx.quadraticCurveTo(-26 - wave * 0.6, -70, -36 - wave, -30); ctx.lineTo(-30 - wave * 0.8, -30); ctx.quadraticCurveTo(-20 - wave * 0.4, -66, -6, -98 + br); ctx.fill(); });
 
     // Flistaile olha para a direita: o braço de trás é o ESQUERDO e o da frente é o DIREITO.
     // braço e escudo de trás (mão esquerda): sempre atrás do corpo; na escudada avança por trás do tronco
     {
       const lx = -36 + bL * 112, ly = -82 - bR * 8 - bL * 14 + br;
-      limb(-4, -92 + br, -22 + bL * 86, -84 - bR * 6 - bL * 12, '#24507f', 11);
+      limb(-4, -92 + br, -22 + bL * 86, -84 - bR * 6 - bL * 12, HP.sleeve, 11);
       ctx.save(); ctx.translate(lx, ly); ctx.rotate(-0.16 - bR * 0.2 - run * 0.15 * (1 - bL) + bL * 0.38);
       const ls = 1 + bL * 0.1; ctx.scale(ls, ls);
       drawShield(S.shields.left, 48, 60, t, bL < 0.35);
@@ -1196,29 +1219,29 @@
 
     ctx.save(); ctx.translate(0, br * 0.8);
     // saiote de placas
-    ctx.fillStyle = '#2f6fb3';
+    ctx.fillStyle = HP.tunic;
     ctx.beginPath(); ctx.moveTo(-20, -60); ctx.lineTo(22, -60); ctx.quadraticCurveTo(28, -48, 24, -38); ctx.quadraticCurveTo(2, -32, -22, -38); ctx.quadraticCurveTo(-25, -48, -20, -60); ctx.closePath(); fillOL();
     noOL(() => {
-      ctx.strokeStyle = '#1f4f88'; ctx.lineWidth = 2;
+      ctx.strokeStyle = HP.tunicDark; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(-6, -58); ctx.lineTo(-8, -36); ctx.moveTo(9, -58); ctx.lineTo(10, -35); ctx.stroke();
-      ctx.fillStyle = '#ffd24a'; ctx.fillRect(-21, -41, 45, 2.5);
+      ctx.fillStyle = HP.trim; ctx.fillRect(-21, -41, 45, 2.5);
     });
     // peitoral arredondado
     const pg2 = ctx.createRadialGradient(10, -92, 4, 2, -82, 34);
-    pg2.addColorStop(0, '#ffffff'); pg2.addColorStop(0.35, '#c9d2de'); pg2.addColorStop(1, '#5f6b7e');
+    pg2.addColorStop(0, HP.chest[0]); pg2.addColorStop(0.35, HP.chest[1]); pg2.addColorStop(1, HP.chest[2]);
     ctx.fillStyle = pg2;
     ctx.beginPath(); ctx.moveTo(-17, -104); ctx.quadraticCurveTo(2, -110, 21, -104); ctx.quadraticCurveTo(28, -84, 21, -60); ctx.lineTo(-18, -60); ctx.quadraticCurveTo(-24, -84, -17, -104); ctx.closePath(); fillOL();
     noOL(() => {
       ctx.strokeStyle = 'rgba(70,80,100,.55)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(4, -106); ctx.quadraticCurveTo(7, -84, 3, -62); ctx.stroke();
       // emblema: duas divisas douradas
-      ctx.strokeStyle = '#d99a24'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = HP.emblem; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(-3, -92); ctx.lineTo(5, -85); ctx.lineTo(13, -92); ctx.moveTo(-3, -84); ctx.lineTo(5, -77); ctx.lineTo(13, -84); ctx.stroke();
     });
     // cinto
-    ctx.fillStyle = '#5a3a22'; rrect(-20, -64, 44, 9, 3);
-    ctx.fillStyle = '#ffd24a'; rrect(1, -65.5, 11, 12, 2.5);
-    noOL(() => { ctx.fillStyle = '#5a3a22'; ctx.fillRect(4, -62, 5, 6); });
+    ctx.fillStyle = HP.belt; rrect(-20, -64, 44, 9, 3);
+    ctx.fillStyle = HP.trim; rrect(1, -65.5, 11, 12, 2.5);
+    noOL(() => { ctx.fillStyle = HP.belt; ctx.fillRect(4, -62, 5, 6); });
 
     // cabeça (mais redonda e um pouco maior)
     ctx.save(); ctx.translate(4, -128); ctx.rotate(-lean * 0.4);
@@ -1244,28 +1267,28 @@
       else { ctx.beginPath(); ctx.moveTo(11, 14.5); ctx.quadraticCurveTo(15, 17, 18.5, 13.5); ctx.stroke(); }
     });
     // elmo de viseira aberta: cobre o topo e a nuca, deixa o rosto à mostra
-    ctx.fillStyle = steel(-16, -22, 20, 10);
+    ctx.fillStyle = hsteel(-16, -22, 20, 10);
     ctx.beginPath();
     ctx.moveTo(22, -8); ctx.quadraticCurveTo(20, -25, 2, -25); ctx.quadraticCurveTo(-21, -25, -20, -2);
     ctx.lineTo(-19, 15); ctx.quadraticCurveTo(-11, 20, -3, 16); ctx.lineTo(-2, -2); ctx.quadraticCurveTo(7, -9, 22, -8);
     ctx.closePath(); fillOL();
     noOL(() => {
       ctx.fillStyle = 'rgba(255,255,255,.75)'; ellipse(-7, -16, 8, 3.2, -0.35);
-      ctx.fillStyle = '#8e99a8'; ctx.fillRect(-18, -3, 16, 3);
-      ctx.fillStyle = '#ffd24a'; ellipse(-13, 6, 1.8, 1.8); ellipse(-8, 10, 1.8, 1.8);
+      ctx.fillStyle = HP.band; ctx.fillRect(-18, -3, 16, 3);
+      ctx.fillStyle = HP.trim; ellipse(-13, 6, 1.8, 1.8); ellipse(-8, 10, 1.8, 1.8);
     });
     // aba do elmo (testeira)
-    ctx.fillStyle = steel(-4, -14, 24, -8); rrect(-3, -14, 27, 6, 3);
+    ctx.fillStyle = hsteel(-4, -14, 24, -8); rrect(-3, -14, 27, 6, 3);
     // penacho
     const plg = ctx.createLinearGradient(2, -40, -34, -8);
-    plg.addColorStop(0, '#ff7a54'); plg.addColorStop(1, '#a8221a');
+    plg.addColorStop(0, HP.plume1); plg.addColorStop(1, HP.plume2);
     ctx.fillStyle = plg;
     ctx.beginPath(); ctx.moveTo(4, -21); ctx.quadraticCurveTo(-8, -46, -36 - wave * 0.7, -26 + run * 6); ctx.quadraticCurveTo(-24, -26, -16, -18); ctx.quadraticCurveTo(-6, -28, 0, -20); ctx.closePath(); fillOL();
     ctx.restore();
 
     // ombreira da frente
-    ctx.fillStyle = steel(4, -106, 26, -88); ellipse(14, -97, 13, 9.5, -0.25);
-    noOL(() => { ctx.fillStyle = '#ffd24a'; ellipse(14, -97, 2, 2); });
+    ctx.fillStyle = hsteel(4, -106, 26, -88); ellipse(14, -97, 13, 9.5, -0.25);
+    noOL(() => { ctx.fillStyle = HP.trim; ellipse(14, -97, 2, 2); });
     ctx.restore();
 
     // braço da frente + escudo da mão direita: avança reto contra o monstro na escudada
@@ -1273,8 +1296,8 @@
     const th = hero.throwT > 0 && bash < 0.15 ? Math.sin((1 - hero.throwT) * Math.PI) : 0;
     const push = bR * 32 - bL * 22 + th * 12;
     const fy = -66 - bR * 4 + bL * 6 - th * 26;
-    limb(14, -92 + br, 34 + push * 0.6, fy - 6, '#2f6fb3', 12);
-    ctx.fillStyle = steel(28 + push * 0.6, fy - 14, 40 + push * 0.6, fy); ellipse(34 + push * 0.6, fy - 7, 7, 6);
+    limb(14, -92 + br, 34 + push * 0.6, fy - 6, HP.tunic, 12);
+    ctx.fillStyle = hsteel(28 + push * 0.6, fy - 14, 40 + push * 0.6, fy); ellipse(34 + push * 0.6, fy - 7, 7, 6);
     ctx.save();
     ctx.translate(44 + push, fy);
     ctx.rotate(0.08 + run * 0.12 - bR * 0.1 - th * 0.55);
@@ -1956,6 +1979,7 @@
     drawMonster(t, M);
     drawSquires(t);
     drawSkillFx(t, true);
+    HP = currentSkin().pal;
     drawHero(t);
     drawProjectiles(t);
     drawParticles();
@@ -2525,6 +2549,61 @@
     if (p.dataset.v !== html) { p.innerHTML = html; p.dataset.v = html; }
   }
 
+  // ---- skins: prévia, compra e seleção ----
+  // desenha o herói parado com a skin num canvas pequeno (reaproveita o desenho do jogo)
+  function drawSkinPreview(canvasEl, sk) {
+    const pc = canvasEl.getContext('2d');
+    const w = canvasEl.width, h = canvasEl.height, sc = h / 205;
+    const saved = { ctx, HP, pos: hero.pos, vel: hero.vel, bashL: hero.bashL, bashR: hero.bashR, throwT: hero.throwT, step: hero.step, x: hero.x };
+    pc.setTransform(1, 0, 0, 1, 0, 0); pc.clearRect(0, 0, w, h);
+    pc.setTransform(sc, 0, 0, sc, w / 2 - (HX + 6) * sc, h - 12 * sc - GROUND * sc);
+    ctx = pc; HP = sk.pal;
+    Object.assign(hero, { pos: 0, vel: 0, bashL: 0, bashR: 0, throwT: 0, step: 0 });
+    try { drawHero(1.3); } finally {
+      ctx = saved.ctx; HP = saved.HP;
+      Object.assign(hero, { pos: saved.pos, vel: saved.vel, bashL: saved.bashL, bashR: saved.bashR, throwT: saved.throwT, step: saved.step, x: saved.x });
+    }
+  }
+  // card de uma skin; mode 'shop' (comprar) ou 'pick' (escolher)
+  function skinCard(sk, mode, onChange) {
+    const owned = skinOwned(sk), using = currentSkin().id === sk.id;
+    const card = el('div', 'skin-card' + (using ? ' using' : '') + (owned ? '' : ' locked'));
+    const cvs = document.createElement('canvas'); cvs.width = 180; cvs.height = 180; cvs.className = 'skin-prev';
+    card.appendChild(cvs);
+    card.appendChild(el('b', 'skin-name', sk.name));
+    let btn;
+    if (using) btn = el('button', 'btn skin-btn', '✓ ' + T('Em uso'));
+    else if (owned) btn = el('button', 'btn primary skin-btn', T('Usar'));
+    else if (sk.achievement) btn = el('button', 'btn skin-btn', `🏆 ${achCount()}/${ACH.length}`);
+    else if (mode === 'shop') btn = el('button', 'buy gem skin-btn', `<span class="bc">💎 ${fmt(sk.cost)}</span>`);
+    else btn = el('button', 'btn skin-btn', `💎 ${fmt(sk.cost)} · ${T('na Loja')}`);
+    if (using || (!owned && (sk.achievement || mode !== 'shop'))) btn.disabled = true;
+    if (!owned && mode === 'shop' && S.gems < sk.cost) btn.disabled = true;
+    btn.title = sk.achievement && !owned ? T('Complete todas as conquistas para liberar.') : '';
+    btn.addEventListener('click', () => {
+      if (!owned) {
+        if (S.gems < sk.cost) return;
+        S.gems -= sk.cost; S.skins.owned[sk.id] = true;
+        toast(T('🎨 Nova skin: {s}!', { s: sk.name }), 'gold');
+        Sfx.init(); Sfx.buy();
+      }
+      S.skins.current = sk.id; save();
+      onChange();
+    });
+    card.appendChild(btn);
+    requestAnimationFrame(() => drawSkinPreview(cvs, sk));
+    return card;
+  }
+  function openSkinPicker() {
+    modal(T('🎨 Skins'), '<div class="skin-grid" id="skinGrid"></div>', [{ label: T('Fechar'), cls: 'primary' }], { wide: true, id: 'skins' });
+    const fill = () => {
+      const grid = $('skinGrid'); if (!grid) return;
+      grid.innerHTML = '';
+      for (const sk of SKINS) grid.appendChild(skinCard(sk, 'pick', fill));
+    };
+    fill();
+  }
+
   // ---- guia do jogo (janela) ----
   function guideHTML() {
     const k = KILLS_PER_ZONE, p = PRESTIGE_ZONE;
@@ -2568,6 +2647,7 @@
     const p = $('panel-opcoes');
     p.innerHTML = `
       <div class="card"><div class="opt"><span>📖 ${T('Guia do jogo')}</span><button class="btn primary" id="optGuide">${T('Abrir')}</button></div></div>
+      <div class="card"><div class="opt"><span>🎨 ${T('Skin do herói')}</span><button class="btn primary" id="optSkin">${T('Escolher')}</button></div></div>
       <div class="card"><div class="opt"><span>🌐 ${T('Idioma')}</span><select id="optLang" class="opt-select"><option value="pt">Português</option><option value="en">English</option></select></div></div>
       <div class="card"><div class="opt"><span>${T('Sons')}</span><label class="toggle"><input type="checkbox" id="optSound"><span class="track"><span class="thumb"></span></span></label></div></div>
       <div class="card"><div class="opt"><span>${T('Números de dano')}</span><label class="toggle"><input type="checkbox" id="optNumbers"><span class="track"><span class="thumb"></span></span></label></div></div>
@@ -2576,6 +2656,7 @@
       <div class="card"><p>${T('Apaga todo o progresso, incluindo Égides e relíquias.')}</p><button class="btn danger" id="optReset">${T('Apagar progresso')}</button></div>`;
     p.querySelectorAll('input').forEach((i) => i.setAttribute('autocomplete', 'off'));
     $('optGuide').addEventListener('click', openGuide);
+    $('optSkin').addEventListener('click', openSkinPicker);
     $('optLang').value = LANG;
     $('optLang').addEventListener('change', (e) => { S.settings.lang = e.target.value; save(); location.reload(); });
     $('optSound').checked = S.settings.sound;
@@ -2763,21 +2844,23 @@
       buy: () => { const r = bulkGains(24 * HOUR); toast('🕰️ ' + T('+{g} de ouro ({k} criaturas)', { g: fmt(r.gold), k: fmt(r.kills) }), 'gold'); } },
     { id: 'escudeiro', icon: '🧤', name: T('Escudeiro'), cost: () => acNextCost(),
       desc: T('Mais um auto clicker para arrastar até o monstro, uma habilidade ou um item.'),
-      effect: () => T('Você tem {n}', { n: S.ac.owned }),
+      effect: () => (S.ac.owned === 1 ? T('Você possui 1 Escudeiro') : T('Você possui {n} Escudeiros', { n: S.ac.owned })),
       buy: () => { S.gems += acNextCost(); buyAutoclicker(); } },
     { id: 'recarga', icon: '🔄', name: T('Recarga Instantânea'), cost: 10,
       desc: T('Todas as habilidades ficam prontas para usar de novo.'),
       effect: () => { const n = SKILLS.filter((s) => S.maxZone >= s.unlock && !skillReady(s.id)).length; return n ? T('{n} em recarga', { n }) : T('Nenhuma em recarga'); },
       can: () => SKILLS.some((s) => S.maxZone >= s.unlock && !skillReady(s.id)),
       buy: () => { const now = clock(); for (const s of SKILLS) if (S.skills[s.id]) S.skills[s.id].ready = now; toast(T('🔄 Habilidades recarregadas!')); } },
-    { id: 'ouro2', icon: '💰', name: T('Bênção do Ouro'), cost: 30,
-      desc: T('Todo o ouro ×2 por 1 hora (acumula tempo se comprar de novo).'),
-      effect: () => (boostOn('goldUntil') ? `${T('Ativa')}: ${fmtTime((S.boosts.goldUntil - clock()) / 1000)}` : T('Inativa')),
-      buy: () => { S.boosts.goldUntil = Math.max(clock(), S.boosts.goldUntil || 0) + HOUR * 1000; toast(T('💰 Ouro ×2 por 1 hora!'), 'gold'); } },
-    { id: 'dano2', icon: '⚔️', name: T('Fúria dos Escudos'), cost: 40,
-      desc: T('Todo o dano ×2 por 1 hora (acumula tempo se comprar de novo).'),
-      effect: () => (boostOn('dmgUntil') ? `${T('Ativa')}: ${fmtTime((S.boosts.dmgUntil - clock()) / 1000)}` : T('Inativa')),
-      buy: () => { S.boosts.dmgUntil = Math.max(clock(), S.boosts.dmgUntil || 0) + HOUR * 1000; toast(T('⚔️ Dano ×2 por 1 hora!'), 'gold'); } },
+    { id: 'ouro2', icon: '💰', name: T('Bênção do Ouro'), cost: 500,
+      desc: T('Todo o ouro ×2 para sempre (continua depois de renascer).'),
+      effect: () => (perk('gold2') ? '✓ ' + T('Adquirida') : T('Compra única e permanente')),
+      can: () => !perk('gold2'),
+      buy: () => { S.perks.gold2 = true; shopDirty = true; toast(T('💰 Ouro ×2 para sempre!'), 'gold'); } },
+    { id: 'dano2', icon: '⚔️', name: T('Fúria dos Escudos'), cost: 500,
+      desc: T('Todo o dano ×2 para sempre (continua depois de renascer).'),
+      effect: () => (perk('dmg2') ? '✓ ' + T('Adquirida') : T('Compra única e permanente')),
+      can: () => !perk('dmg2'),
+      buy: () => { S.perks.dmg2 = true; shopDirty = true; toast(T('⚔️ Dano ×2 para sempre!'), 'gold'); } },
     { id: 'colheita', icon: '🏺', name: T('Colheita de Égides'), cost: 100,
       desc: T('Recebe agora as Égides que você ganharia ao renascer, sem recomeçar a jornada.'),
       effect: () => { const g = soulsFor(S.maxZone); return g > 0 ? T('+{n} Égides agora', { n: fmt(g) }) : T('Disponível a partir da zona {p}', { p: PRESTIGE_ZONE }); },
@@ -2786,10 +2869,10 @@
   ];
   // pacotes de gemas por dinheiro real: o pagamento será ligado à loja da plataforma (Steam / Google Play / App Store)
   const GEM_PACKS = [
-    { id: 'pack1', gems: 100, icon: '💎' },
-    { id: 'pack2', gems: 300, icon: '💎', tag: '+20%' },
-    { id: 'pack3', gems: 700, icon: '💰', tag: '+40%' },
-    { id: 'pack4', gems: 1600, icon: '👑', tag: '+60%' },
+    { id: 'pack1', gems: 500, icon: '💎' },
+    { id: 'pack2', gems: 1000, icon: '💎' },
+    { id: 'pack3', gems: 2000, icon: '💰' },
+    { id: 'pack4', gems: 4000, icon: '👑' },
   ];
   function purchaseGemPack(pack) {
     // ponto de integração: quando houver loja da plataforma, confirmar o pagamento e chamar grantPaidGems(pack.gems)
@@ -2837,6 +2920,12 @@
       });
       gemShopEls[it.id] = { root, btn, effect, bc: btn.querySelector('.bc') };
     }
+    // skins compráveis com gemas
+    p.appendChild(el('div', 'section-title gs-wide', T('Skins')));
+    const sg = el('div', 'skin-grid gs-wide');
+    p.appendChild(sg);
+    const fillSkins = () => { sg.innerHTML = ''; for (const sk of SKINS.filter((x) => x.cost > 0)) sg.appendChild(skinCard(sk, 'shop', fillSkins)); };
+    fillSkins();
     p.appendChild(el('div', 'section-title gs-wide', T('Comprar gemas')));
     const packs = el('div', 'gem-packs gs-wide');
     for (const pk of GEM_PACKS) {

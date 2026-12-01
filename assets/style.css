@@ -648,3 +648,16 @@ body { overflow: hidden; min-height: 0; }
 .skill-tip .ach-bar { margin-top: 6px; }
 .ach-tile .ach-gem { position: absolute; right: 2px; bottom: 5px; font-size: 10px; line-height: 1; filter: drop-shadow(0 1px 1px #000); }
 .ach-tile.ok .ach-gem { opacity: .55; }
+
+/* ---------- skins ---------- */
+.skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 9px; }
+.skin-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; border-radius: 13px;
+  background: radial-gradient(160px 110px at 50% 30%, #4a4078aa, transparent), linear-gradient(180deg, #2c2650, #1d1934);
+  border: 1px solid #3f3668; box-shadow: inset 0 1px 0 #ffffff10, 0 3px 10px #0005;
+}
+.skin-card.using { border-color: var(--gold); box-shadow: 0 0 0 1px #1b1426, 0 0 14px #ffcf4a55; }
+.skin-card.locked .skin-prev { opacity: .9; }
+.skin-prev { width: 110px; height: 110px; }
+.skin-name { font-size: 13px; text-align: center; color: #fff; }
+.skin-btn { width: 100%; font-size: 12.5px; padding: 6px 8px; flex-direction: row; justify-content: center; min-width: 0; }
