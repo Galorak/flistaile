@@ -448,7 +448,9 @@
       if (a.gems) addGems(a.gems);
       shopDirty = true;
     }
-    if (achCount() >= ACH.length && !S.skins.goldNotified) { S.skins.goldNotified = true; toast(T('👑 Todas as conquistas! Skin Lenda Dourada liberada nas Opções.'), 'gold'); }
+    // skins liberadas por conquistas
+    if (!S.skins.notified) S.skins.notified = {};
+    for (const sk of SKINS) if (sk.ach && !S.skins.notified[sk.id] && achCount() >= skinNeed(sk)) { S.skins.notified[sk.id] = true; toast(T('🎨 Skin {s} liberada nas Opções!', { s: sk.name }), 'gold'); }
   }
 
   // ======================================================================
@@ -1140,10 +1142,14 @@
     { id: 'floresta', name: T('Guardião da Floresta'), cost: 300, pal: { cape1: '#6fc24a', cape2: '#24501a', cape3: '#3f8a2a', sleeve: '#3a5a2a', tunic: '#4f8a36', tunicDark: '#2f5a22', trim: '#e8c860', emblem: '#8a6a2a', belt: '#5a3a1e', plume1: '#ffd24a', plume2: '#b08a1a', legs: '#3a3424', boot1: '#7a5a2e', boot2: '#3e2a14', band: '#b07a3a', metal: ['#ffe8c0', '#c88a4a', '#6a3a1a'], chest: ['#fff3d8', '#d09a5a', '#6a3a1a'] } },
     { id: 'gelo', name: T('Sentinela do Gelo'), cost: 300, pal: { cape1: '#eaf6ff', cape2: '#6aa0c8', cape3: '#b0d4f0', sleeve: '#3a6a9a', tunic: '#5aa0d8', tunicDark: '#3a78b0', trim: '#bff4ff', emblem: '#7fd6ff', belt: '#2a4a6a', plume1: '#dff8ff', plume2: '#5a9ad0', legs: '#2a3a5a', boot1: '#8ab0d0', boot2: '#3a5a7a', band: '#9fd0f0', metal: ['#ffffff', '#cfe8ff', '#6a8aa8'], chest: ['#ffffff', '#dff2ff', '#7a9ab8'] } },
     { id: 'sombra', name: T('Cavaleiro Sombrio'), cost: 300, pal: { cape1: '#8a4ac8', cape2: '#24083a', cape3: '#4a1a6a', sleeve: '#1e1a2a', tunic: '#2e2840', tunicDark: '#18141f', trim: '#c86bff', emblem: '#9a4ae0', belt: '#1a1420', plume1: '#c08aff', plume2: '#4a1a6a', legs: '#1a1726', boot1: '#3a3040', boot2: '#141018', band: '#4a4e60', metal: ['#a8aec0', '#4a4e60', '#1a1c28'], chest: ['#c8ccd8', '#5a5e70', '#1e2028'] } },
-    { id: 'ouro', name: T('Lenda Dourada'), cost: 0, achievement: true, pal: { cape1: '#ffffff', cape2: '#bfae8a', cape3: '#e8e0d0', sleeve: '#8a6a1a', tunic: '#c8962a', tunicDark: '#8a6418', trim: '#fff3c0', emblem: '#ffffff', belt: '#6a4a12', plume1: '#ffffff', plume2: '#d8c8a0', legs: '#5a4420', boot1: '#d8aa4a', boot2: '#6a4a12', band: '#ffe08a', metal: ['#fff8d0', '#ffcf4a', '#a8700f'], chest: ['#fffbe8', '#ffd65e', '#a8700f'] } },
+    { id: 'vulcao', name: T('Cavaleiro Vulcânico'), cost: 300, pal: { cape1: '#2a1010', cape2: '#0a0404', cape3: '#ff5a1a', sleeve: '#3a1414', tunic: '#5a1a14', tunicDark: '#2a0c08', trim: '#ff8a2a', emblem: '#ffb03a', belt: '#1a0a08', plume1: '#ff8a2a', plume2: '#a8221a', legs: '#2a1410', boot1: '#4a2018', boot2: '#1a0808', band: '#ff6a1a', metal: ['#ff9a7a', '#c02818', '#4a0a06'], chest: ['#ffb08a', '#c8301e', '#3a0806'] } },
+    { id: 'prata', name: T('Lenda Prateada'), cost: 0, ach: 50, pal: { cape1: '#ffffff', cape2: '#9aa8c0', cape3: '#dfe6f2', sleeve: '#5a6a88', tunic: '#8a9ab8', tunicDark: '#5a6a88', trim: '#ffffff', emblem: '#cfe0ff', belt: '#3a4458', plume1: '#ffffff', plume2: '#aab8d0', legs: '#3a4458', boot1: '#aab4c8', boot2: '#4a5468', band: '#e8f0ff', metal: ['#ffffff', '#d6deea', '#7a869a'], chest: ['#ffffff', '#e6ecf6', '#7a869a'] } },
+    { id: 'ouro', name: T('Lenda Dourada'), cost: 0, ach: 70, pal: { cape1: '#ffffff', cape2: '#bfae8a', cape3: '#e8e0d0', sleeve: '#8a6a1a', tunic: '#c8962a', tunicDark: '#8a6418', trim: '#fff3c0', emblem: '#ffffff', belt: '#6a4a12', plume1: '#ffffff', plume2: '#d8c8a0', legs: '#5a4420', boot1: '#d8aa4a', boot2: '#6a4a12', band: '#ffe08a', metal: ['#fff8d0', '#ffcf4a', '#a8700f'], chest: ['#fffbe8', '#ffd65e', '#a8700f'] } },
+    { id: 'flistaile', name: 'Flistaile', cost: 0, ach: 'all', pal: { cape1: '#3a5ae8', cape2: '#14206a', cape3: '#ffd24a', sleeve: '#1e2f8a', tunic: '#2a44c0', tunicDark: '#1a2c8a', trim: '#ffd24a', emblem: '#ffd24a', belt: '#4a2a10', plume1: '#ffe68a', plume2: '#d99a24', legs: '#1a2058', boot1: '#9a6a34', boot2: '#4e3018', band: '#ffd24a', metal: ['#ffffff', '#e4eaf4', '#8a96aa'], chest: ['#ffffff', '#eef2f8', '#8a96aa'] } },
   ];
   let HP = SKINS[0].pal;
-  function skinOwned(sk) { return sk.id === 'padrao' || (sk.achievement ? achCount() >= ACH.length : !!S.skins.owned[sk.id]); }
+  const skinNeed = (sk) => (sk.ach === 'all' ? ACH.length : sk.ach || 0);
+  function skinOwned(sk) { return sk.id === 'padrao' || (sk.ach ? achCount() >= skinNeed(sk) : !!S.skins.owned[sk.id]); }
   function currentSkin() { const sk = SKINS.find((x) => x.id === S.skins.current); return sk && skinOwned(sk) ? sk : SKINS[0]; }
   function hsteel(x0, y0, x1, y1) {
     const g = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -1192,10 +1198,10 @@
   }
   const iceSpike = (x, y, a, l, w2) => spike(x, y, a, l, w2, '#9fd8ff', '#ffffff');
   const shadowSpike = (x, y, a, l, w2) => spike(x, y, a, l, w2, '#2a1a3a', '#9a6ad8');
-  function sparkleAt(x, y, r, a) {
+  function sparkleAt(x, y, r, a, col) {
     if (a <= 0.02) return;
     ctx.save(); ctx.globalAlpha *= a; ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = '#fff6c8'; starPath(x, y, r); ctx.fill();
+    ctx.fillStyle = col || '#fff6c8'; starPath(x, y, r); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, r * 0.22, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
@@ -1256,13 +1262,16 @@
       ctx.beginPath(); ctx.moveTo(-w * 0.16, -h * 0.08); ctx.quadraticCurveTo(0, -h * 0.22, w * 0.16, -h * 0.08); ctx.quadraticCurveTo(0, h * 0.06, -w * 0.16, -h * 0.08); ctx.stroke();
       ctx.fillStyle = '#e6c8ff'; ellipse(0, -h * 0.08, 2.6, 2.6);
       ctx.shadowBlur = 0;
-    } else if (HSKIN === 'ouro') {
+    } else if (HSKIN === 'ouro' || HSKIN === 'prata') {
+      const C = HSKIN === 'ouro'
+        ? { glow: '#ffe27a', stops: ['#fffbe0', '#ffd84a', '#c8891c', '#ffe68a', '#a8700f'], rim: '#fff3c0', inner: '#a8700f', gem: '#ffcf4a', spark: '#fff6c8' }
+        : { glow: '#dfeaff', stops: ['#ffffff', '#e2e8f2', '#8e9ab0', '#f4f8ff', '#5e687c'], rim: '#ffffff', inner: '#5e687c', gem: '#cfe0ff', spark: '#ffffff' };
       if (ol) { shieldPath(w, h); ctx.lineWidth = 9; ctx.strokeStyle = OLC; ctx.lineJoin = 'round'; ctx.stroke(); }
       OL = false;
-      ctx.shadowColor = '#ffe27a'; ctx.shadowBlur = 16 + Math.sin(t * 3) * 6;
+      ctx.shadowColor = C.glow; ctx.shadowBlur = 16 + Math.sin(t * 3) * 6;
       shieldPath(w, h);
       const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-      g.addColorStop(0, '#fffbe0'); g.addColorStop(0.3, '#ffd84a'); g.addColorStop(0.55, '#c8891c'); g.addColorStop(0.8, '#ffe68a'); g.addColorStop(1, '#a8700f');
+      C.stops.forEach((c, i) => g.addColorStop([0, 0.3, 0.55, 0.8, 1][i], c));
       ctx.fillStyle = g; ctx.fill();
       ctx.shadowBlur = 0;
       ctx.save(); shieldPath(w, h); ctx.clip();
@@ -1271,16 +1280,73 @@
       sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,.85)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = sg; ctx.fillRect(-w / 2, -h / 2, w, h);
       ctx.restore();
-      ctx.strokeStyle = '#fff3c0'; ctx.lineWidth = 4.5; shieldPath(w, h); ctx.stroke();
-      ctx.save(); ctx.scale(0.82, 0.84); ctx.strokeStyle = '#a8700f'; ctx.lineWidth = 2; shieldPath(w, h); ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = C.rim; ctx.lineWidth = 4.5; shieldPath(w, h); ctx.stroke();
+      ctx.save(); ctx.scale(0.82, 0.84); ctx.strokeStyle = C.inner; ctx.lineWidth = 2; shieldPath(w, h); ctx.stroke(); ctx.restore();
       const gg = ctx.createRadialGradient(-2, -h * 0.13, 1, 0, -h * 0.1, w * 0.16);
-      gg.addColorStop(0, '#ffffff'); gg.addColorStop(1, '#ffcf4a');
+      gg.addColorStop(0, '#ffffff'); gg.addColorStop(1, C.gem);
       ctx.fillStyle = gg; ellipse(0, -h * 0.1, w * 0.13, w * 0.13);
-      sparkleAt(-w * 0.22, -h * 0.28, 7, Math.max(0, Math.sin(t * 2.3)));
-      sparkleAt(w * 0.2, h * 0.12, 6, Math.max(0, Math.sin(t * 2.3 + 2)));
+      sparkleAt(-w * 0.22, -h * 0.28, 7, Math.max(0, Math.sin(t * 2.3)), C.spark);
+      sparkleAt(w * 0.2, h * 0.12, 6, Math.max(0, Math.sin(t * 2.3 + 2)), C.spark);
+    } else if (HSKIN === 'vulcao') {
+      if (ol) { shieldPath(w, h); ctx.lineWidth = 9; ctx.strokeStyle = OLC; ctx.lineJoin = 'round'; ctx.stroke(); }
+      OL = false;
+      shieldPath(w, h);
+      const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+      g.addColorStop(0, '#4a2a26'); g.addColorStop(0.5, '#1e1210'); g.addColorStop(1, '#0a0606');
+      ctx.fillStyle = g; ctx.fill();
+      // fendas de lava pulsando
+      const p = 0.65 + 0.35 * Math.sin(t * 3.4);
+      ctx.save(); shieldPath(w, h); ctx.clip();
+      ctx.shadowColor = '#ff6a1a'; ctx.shadowBlur = 8 + p * 8;
+      ctx.strokeStyle = `rgba(255,${140 + Math.round(p * 60)},60,${0.75 + 0.25 * p})`; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.1, -h / 2); ctx.lineTo(-w * 0.02, -h * 0.25); ctx.lineTo(-w * 0.18, -h * 0.05); ctx.lineTo(-w * 0.05, h * 0.18); ctx.lineTo(-w * 0.12, h / 2);
+      ctx.moveTo(-w * 0.02, -h * 0.25); ctx.lineTo(w * 0.2, -h * 0.18); ctx.lineTo(w * 0.32, -h * 0.32);
+      ctx.moveTo(-w * 0.05, h * 0.18); ctx.lineTo(w * 0.18, h * 0.12); ctx.lineTo(w * 0.28, h * 0.3);
+      ctx.moveTo(-w * 0.18, -h * 0.05); ctx.lineTo(-w * 0.4, -h * 0.1);
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = '#3a1a14'; ctx.lineWidth = 5; shieldPath(w, h); ctx.stroke();
+      ctx.save(); ctx.scale(0.86, 0.88); ctx.strokeStyle = '#c02818'; ctx.lineWidth = 1.5; shieldPath(w, h); ctx.stroke(); ctx.restore();
+      ctx.shadowColor = '#ff8a2a'; ctx.shadowBlur = 10;
+      const cg = ctx.createRadialGradient(-1, -h * 0.12, 1, 0, -h * 0.1, w * 0.12);
+      cg.addColorStop(0, '#fff0b0'); cg.addColorStop(1, '#ff5a1a');
+      ctx.fillStyle = cg; ellipse(0, -h * 0.1, w * 0.1, w * 0.1);
+      ctx.shadowBlur = 0;
+    } else if (HSKIN === 'flistaile') {
+      drawRoyalShield(w, h, t, ol);
     }
     OL = ol;
     ctx.restore();
+  }
+  // escudo real do Flistaile: campo azul, borda de ouro e estrela branca
+  function drawRoyalShield(w, h, t, ol) {
+    if (ol) { shieldPath(w, h); ctx.lineWidth = 9; ctx.strokeStyle = OLC; ctx.lineJoin = 'round'; ctx.stroke(); }
+    const was = OL; OL = false;
+    ctx.save();
+    ctx.shadowColor = '#ffe68a'; ctx.shadowBlur = 10 + Math.sin(t * 2.5) * 4;
+    shieldPath(w, h);
+    const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+    g.addColorStop(0, '#5a7aff'); g.addColorStop(0.5, '#2a44c0'); g.addColorStop(1, '#101c66');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.save(); shieldPath(w, h); ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(-w / 2, -h / 2, w / 2, h);
+    const sw = ((t * 0.5) % 1.6) - 0.3;
+    const sg = ctx.createLinearGradient(-w / 2 + sw * w * 1.4 - 12, -h / 2, -w / 2 + sw * w * 1.4 + 12, h / 2);
+    sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,.4)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sg; ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.restore();
+    const rg = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+    rg.addColorStop(0, '#fff3c0'); rg.addColorStop(0.5, '#ffd24a'); rg.addColorStop(1, '#b07a1a');
+    ctx.strokeStyle = rg; ctx.lineWidth = Math.max(4, w * 0.08); shieldPath(w, h); ctx.stroke();
+    ctx.save(); ctx.scale(0.8, 0.82); ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 1.6; shieldPath(w, h); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 6;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? w * 0.09 : w * 0.22; ctx.lineTo(Math.cos(a) * r, -h * 0.1 + Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    OL = was;
   }
   // aura em volta do herói (atrás = antes do corpo; frente = depois)
   function skinAura(t, behind) {
@@ -1305,23 +1371,45 @@
         ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
-    } else if (HSKIN === 'ouro') {
+    } else if (HSKIN === 'vulcao') {
+      if (behind) {
+        const gl = ctx.createRadialGradient(0, -60, 10, 0, -60, 100);
+        gl.addColorStop(0, 'rgba(255,90,20,.3)'); gl.addColorStop(1, 'rgba(255,90,20,0)');
+        ctx.fillStyle = gl; ctx.fillRect(-110, -170, 220, 190);
+      }
+      // brasas subindo
+      for (let i = 0; i < (behind ? 8 : 4); i++) {
+        const ph = (t * 0.5 + i / (behind ? 8 : 4) + (behind ? 0 : 0.13)) % 1;
+        const x = Math.sin(i * 2.4 + t) * 34, y = -6 - ph * 150;
+        ctx.fillStyle = `rgba(255,${150 + Math.round((1 - ph) * 90)},60,${0.85 * (1 - ph)})`;
+        ctx.beginPath(); ctx.arc(x, y, 2.6 * (1 - ph) + 1, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (HSKIN === 'ouro' || HSKIN === 'prata' || HSKIN === 'flistaile') {
+      const AC = HSKIN === 'prata' ? '210,225,255' : HSKIN === 'flistaile' ? '255,236,170' : '255,224,110';
+      const SP = HSKIN === 'prata' ? '#ffffff' : '#fff6c8';
       if (behind) {
         const p = 0.8 + 0.2 * Math.sin(t * 2.5);
         const gl = ctx.createRadialGradient(0, -80, 10, 0, -80, 110 * p);
-        gl.addColorStop(0, 'rgba(255,224,110,.38)'); gl.addColorStop(1, 'rgba(255,224,110,0)');
+        gl.addColorStop(0, `rgba(${AC},${HSKIN === 'flistaile' ? 0.26 : 0.38})`); gl.addColorStop(1, `rgba(${AC},0)`);
         ctx.fillStyle = gl; ctx.fillRect(-120, -200, 240, 220);
       } else {
         // cintilações pela armadura
-        sparkleAt(12, -96, 8, Math.max(0, Math.sin(t * 2.1)));
-        sparkleAt(-6, -150, 7, Math.max(0, Math.sin(t * 2.1 + 1.6)));
-        sparkleAt(20, -100, 6, Math.max(0, Math.sin(t * 2.1 + 3.1)));
-        sparkleAt(-14, -70, 6, Math.max(0, Math.sin(t * 2.1 + 4.4)));
+        sparkleAt(12, -96, 8, Math.max(0, Math.sin(t * 2.1)), SP);
+        sparkleAt(-6, -150, 7, Math.max(0, Math.sin(t * 2.1 + 1.6)), SP);
+        sparkleAt(20, -100, 6, Math.max(0, Math.sin(t * 2.1 + 3.1)), SP);
+        sparkleAt(-14, -70, 6, Math.max(0, Math.sin(t * 2.1 + 4.4)), SP);
       }
     }
   }
   // detalhes no peitoral
   function skinChest(t) {
+    if (HSKIN === 'vulcao') {
+      ctx.save(); ctx.shadowColor = '#ff6a1a'; ctx.shadowBlur = 8;
+      ctx.strokeStyle = `rgba(255,170,70,${0.6 + 0.35 * Math.sin(t * 3.4)})`; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-10, -100); ctx.lineTo(-4, -90); ctx.lineTo(-12, -80); ctx.lineTo(-6, -68); ctx.moveTo(-4, -90); ctx.lineTo(10, -94); ctx.moveTo(-12, -80); ctx.lineTo(4, -76); ctx.lineTo(14, -66); ctx.stroke();
+      ctx.restore();
+      return;
+    }
     if (HSKIN === 'floresta') {
       curveOL('#6a4422', 3.5, () => { ctx.moveTo(-17, -100); ctx.quadraticCurveTo(-2, -86, 20, -66); });
       curveOL('#6a4422', 2.5, () => { ctx.moveTo(-14, -72); ctx.quadraticCurveTo(-4, -80, 4, -96); });
@@ -1355,6 +1443,30 @@
   }
   // enfeite no lugar do penacho (cabeça, coordenadas do elmo)
   function skinCrest(t, wave, run) {
+    if (HSKIN === 'vulcao') {
+      const bone1 = '#5a1a10', bone2 = '#f0d6a8';
+      // chifres curvados para trás
+      spike(-8, -22, -2.55, 30, 5, bone1, bone2); spike(3, -24, -2.05, 26, 4.5, bone1, bone2);
+      // crista de espinhos na nuca
+      spike(-18, -14, -2.95, 13, 3.6, '#8a1a10', '#ff6a3a'); spike(-21, -2, 3.08, 12, 3.4, '#8a1a10', '#ff6a3a'); spike(-18, 10, 2.75, 10, 3, '#8a1a10', '#ff6a3a');
+      // escamas no topo do elmo
+      noOL(() => { ctx.strokeStyle = 'rgba(60,6,4,.5)'; ctx.lineWidth = 1.4; for (const [sx, sy] of [[-12, -16], [-4, -20], [-14, -6], [-6, -11]]) { ctx.beginPath(); ctx.arc(sx, sy, 4, 0.2, Math.PI - 0.2); ctx.stroke(); } });
+      // focinho do dragão (mandíbula de cima, por cima da testa)
+      const sg = ctx.createLinearGradient(0, -18, 0, -4);
+      sg.addColorStop(0, '#e8483a'); sg.addColorStop(1, '#8a1a10');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.moveTo(-3, -15); ctx.lineTo(22, -16); ctx.quadraticCurveTo(34, -14, 36, -8); ctx.lineTo(31, -4); ctx.lineTo(-3, -5); ctx.closePath(); fillOL();
+      noOL(() => {
+        ctx.fillStyle = '#2a0604'; ellipse(32, -10, 1.6, 1.1);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); for (const x of [6, 13, 20, 27]) { ctx.moveTo(x, -5); ctx.lineTo(x + 2, 0); ctx.lineTo(x + 4, -5); } ctx.fill();
+      });
+      // olho de dragão no elmo
+      ctx.save(); ctx.shadowColor = '#ffb030'; ctx.shadowBlur = 8;
+      noOL(() => { ctx.fillStyle = '#ffd23a'; ellipse(8, -20, 4.2, 2.6, -0.15); ctx.fillStyle = '#1a0604'; ellipse(8.5, -20, 1, 2.3); });
+      ctx.restore();
+      return true;
+    }
     if (HSKIN === 'floresta') {
       const wood = '#7a4e26';
       curveOL(wood, 4.2, () => { ctx.moveTo(-6, -22); ctx.lineTo(-13, -38); ctx.lineTo(-24, -50); });
@@ -1376,6 +1488,7 @@
     if (HSKIN === 'floresta') { leaf(8, -105, -0.9, 7); leaf(19, -106, 0.2, 7, '#4f9a36'); }
     else if (HSKIN === 'gelo') { iceSpike(8, -104, -2.0, 15, 4); iceSpike(16, -106, -1.45, 13, 3.6); iceSpike(23, -100, -0.7, 10, 3); }
     else if (HSKIN === 'sombra') { shadowSpike(8, -104, -2.0, 14, 4); shadowSpike(17, -106, -1.4, 12, 3.5); }
+    else if (HSKIN === 'vulcao') { spike(8, -104, -2.0, 15, 4, '#5a0a06', '#ff6a3a'); spike(17, -106, -1.4, 13, 3.6, '#5a0a06', '#ff6a3a'); spike(24, -99, -0.75, 10, 3, '#5a0a06', '#ff6a3a'); }
   }
 
   function drawHero(t) {
@@ -1408,6 +1521,7 @@
     ctx.quadraticCurveTo(-26, -34, -22, -24);
     ctx.quadraticCurveTo(-18, -60, -2, -96 + br); ctx.closePath(); fillOL();
     ctx.fillStyle = HP.cape3; noOL(() => { ctx.beginPath(); ctx.moveTo(-8, -100 + br); ctx.quadraticCurveTo(-26 - wave * 0.6, -70, -36 - wave, -30); ctx.lineTo(-30 - wave * 0.8, -30); ctx.quadraticCurveTo(-20 - wave * 0.4, -66, -6, -98 + br); ctx.fill(); });
+    if (HSKIN === 'flistaile') { ctx.save(); ctx.translate(-12, -104 + br); ctx.rotate(-0.32); drawRoyalShield(80, 100, t, OL); ctx.restore(); }
 
     // Flistaile olha para a direita: o braço de trás é o ESQUERDO e o da frente é o DIREITO.
     // braço e escudo de trás (mão esquerda): sempre atrás do corpo; na escudada avança por trás do tronco
@@ -2788,12 +2902,12 @@
     let btn;
     if (using) btn = el('button', 'btn skin-btn', '✓ ' + T('Em uso'));
     else if (owned) btn = el('button', 'btn primary skin-btn', T('Usar'));
-    else if (sk.achievement) btn = el('button', 'btn skin-btn', `🏆 ${achCount()}/${ACH.length}`);
+    else if (sk.ach) btn = el('button', 'btn skin-btn', `🏆 ${Math.min(achCount(), skinNeed(sk))}/${skinNeed(sk)}`);
     else if (mode === 'shop') btn = el('button', 'buy gem skin-btn', `<span class="bc">💎 ${fmt(sk.cost)}</span>`);
     else btn = el('button', 'btn skin-btn', `💎 ${fmt(sk.cost)} · ${T('na Loja')}`);
-    if (using || (!owned && (sk.achievement || mode !== 'shop'))) btn.disabled = true;
+    if (using || (!owned && (sk.ach || mode !== 'shop'))) btn.disabled = true;
     if (!owned && mode === 'shop' && S.gems < sk.cost) btn.disabled = true;
-    btn.title = sk.achievement && !owned ? T('Complete todas as conquistas para liberar.') : '';
+    btn.title = sk.ach && !owned ? (sk.ach === 'all' ? T('Complete todas as conquistas para liberar.') : T('Complete {n} conquistas para liberar.', { n: skinNeed(sk) })) : '';
     btn.addEventListener('click', () => {
       if (!owned) {
         if (S.gems < sk.cost) return;
@@ -2860,8 +2974,8 @@
   function buildOptions() {
     const p = $('panel-opcoes');
     p.innerHTML = `
-      <div class="card"><div class="opt"><span>📖 ${T('Guia do jogo')}</span><button class="btn primary" id="optGuide">${T('Abrir')}</button></div></div>
       <div class="card"><div class="opt"><span>🎨 ${T('Skin do herói')}</span><button class="btn primary" id="optSkin">${T('Escolher')}</button></div></div>
+      <div class="card"><div class="opt"><span>📖 ${T('Guia do jogo')}</span><button class="btn primary" id="optGuide">${T('Abrir')}</button></div></div>
       <div class="card"><div class="opt"><span>🌐 ${T('Idioma')}</span><select id="optLang" class="opt-select"><option value="pt">Português</option><option value="en">English</option></select></div></div>
       <div class="card"><div class="opt"><span>${T('Sons')}</span><label class="toggle"><input type="checkbox" id="optSound"><span class="track"><span class="thumb"></span></span></label></div></div>
       <div class="card"><div class="opt"><span>${T('Números de dano')}</span><label class="toggle"><input type="checkbox" id="optNumbers"><span class="track"><span class="thumb"></span></span></label></div></div>

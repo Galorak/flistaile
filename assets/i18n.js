@@ -216,6 +216,7 @@
     'Em uso': 'Equipped', 'Usar': 'Use', 'na Loja': 'in the Shop', 'Complete todas as conquistas para liberar.': 'Complete every achievement to unlock.',
     '🎨 Nova skin: {s}!': '🎨 New skin: {s}!', '🎨 Skins': '🎨 Skins', 'Skins': 'Skins', 'Skin do herói': 'Hero skin', 'Escolher': 'Choose',
     '👑 Todas as conquistas! Skin Lenda Dourada liberada nas Opções.': '👑 Every achievement! Golden Legend skin unlocked in Options.',
+    'Cavaleiro Vulcânico': 'Volcanic Knight', 'Lenda Prateada': 'Silver Legend', 'Complete {n} conquistas para liberar.': 'Complete {n} achievements to unlock.', '🎨 Skin {s} liberada nas Opções!': '🎨 Skin {s} unlocked in Options!',
     'Colheita de Égides': 'Aegis Harvest', 'Recebe agora as Égides que você ganharia ao renascer, sem recomeçar a jornada.': 'Receive now the Aegises you would earn by being reborn, without restarting your journey.',
     '+{n} Égides agora': '+{n} Aegises now', 'Disponível a partir da zona {p}': 'Available from zone {p}', '🏺 +{n} Égides colhidas!': '🏺 +{n} Aegises harvested!',
     '🛡️ Escudo do céu! +{n} gemas': '🛡️ Sky shield! +{n} gems', '🛡️ Escudo do céu! +1 gema': '🛡️ Sky shield! +1 gem', 'Gemas de escudos do céu': 'Gems from sky shields',
