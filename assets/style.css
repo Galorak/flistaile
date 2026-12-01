@@ -601,3 +601,34 @@ body { overflow: hidden; min-height: 0; }
 .guide h3 { font-family: 'Cinzel', serif; color: #ffe9a8; font-size: 16px; margin: 14px 0 4px; }
 .guide h3:first-child { margin-top: 0; }
 .guide p { margin: 0 0 6px; font-size: 14px; }
+
+/* ---------- loja de gemas em grade (3 colunas) ---------- */
+.modal-box.wide { width: min(780px, 100%); }
+.gem-shop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.gs-wide { grid-column: 1 / -1; }
+.gem-card2 {
+  display: flex; flex-direction: column; gap: 5px; padding: 10px; border-radius: 13px; text-align: left;
+  background: radial-gradient(220px 90px at 50% 0%, #2aa89826, transparent), linear-gradient(180deg, #2c2650, #221d3d);
+  border: 1px solid #2f6b70; box-shadow: inset 0 1px 0 #ffffff10, 0 3px 10px #0005;
+}
+.gem-card2 .gc-head { display: flex; align-items: center; gap: 8px; }
+.gem-card2 .gc-icon { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; font-size: 19px; background: radial-gradient(circle at 35% 30%, #3aa8a0, #133a40 75%); border: 2px solid #5fe0d0; }
+.gem-card2 .tname { font-size: 13.5px; line-height: 1.2; color: #fff; }
+.gem-card2 .item-desc { font-size: 11.5px; flex: 1; }
+.gem-card2 .item-effect { font-size: 11.5px; min-height: 1.2em; }
+.gem-card2 .buy { min-width: 0; width: 100%; flex-direction: row; justify-content: center; gap: 6px; padding: 6px; }
+.gem-shop .gem-packs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+  .gem-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gem-shop .gem-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- topo: DPS e Golpe com rótulo visível ---------- */
+.resources .res-dps small, .resources .res-hit small { display: inline; font-size: 10px; letter-spacing: .4px; }
+.gem-card2 .gc-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.gem-card2 .gc-btns .buy { flex-direction: column; gap: 0; padding: 4px 2px; }
+.gem-card2 .gc-btns .buy .bl { font-size: 11px; opacity: .85; }
+.gem-card2 .gc-btns .buy .bc { font-size: 12.5px; }
+/* cada caixa de recurso do tamanho do seu conteúdo (DPS e Golpe com rótulo) */
+.resources { display: flex; flex-wrap: wrap; }
+.resources .res { flex: 1 1 auto; }

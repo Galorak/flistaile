@@ -193,12 +193,16 @@
     add('ac10', '🎖️', T('Exército de Escudeiros'), T('Tenha 10 Escudeiros.'), () => S.ac.owned, 10, 0, 'escudeiro');
     add('skills', '📖', T('Mestre das Técnicas'), T('Use cada uma das 10 habilidades.'), () => Object.keys(S.stats.skillUses || {}).length, SKILLS.length, 2, 'habilidade');
     add('lenda', '🏋️', T('Lenda do Treino'), T('Leve um treino ao nível 1000.'), () => Math.max(0, ...Object.values(S.trainings)), 1000, 2, 'nível');
+    // metas de nível para cada treino (dão +3% de dano, mas não dão gemas)
+    for (const tdef of TRAININGS) {
+      [25, 50, 100, 500, 1000].forEach((n, i) => add(`tr_${tdef.id}_${n}`, tdef.icon, `${tdef.name} ${roman(i + 1)}`, T('Leve {t} ao nível {n}.', { t: tdef.name, n }), () => lvl(tdef.id), n, 0, 'nível'));
+    }
   }
 
   // Parâmetros de balanceamento (ajustados com tools/sim.html)
   const BAL = {
     hpGrowth: 1.55, hpLateGrowth: 1.0, hpLateStart: 100, goldDiv: 5.5, bossHp: 7, finalHp: 10,
-    soulsBase: 22, soulsGrowth: 1.2145, soulsStep: 5, ms25: 2, ms100: 1, shieldMult: 1.6, shieldCost: 10,
+    soulsBase: 22, soulsGrowth: 1.209, soulsStep: 5, ms25: 2, ms100: 1, shieldMult: 1.6, shieldCost: 10,
   };
 
   // ======================================================================
@@ -2498,13 +2502,13 @@
   function buildOptions() {
     const p = $('panel-opcoes');
     p.innerHTML = `
+      <div class="card"><div class="opt"><span>📖 ${T('Guia do jogo')}</span><button class="btn primary" id="optGuide">${T('Abrir')}</button></div></div>
       <div class="card"><div class="opt"><span>🌐 ${T('Idioma')}</span><select id="optLang" class="opt-select"><option value="pt">Português</option><option value="en">English</option></select></div></div>
       <div class="card"><div class="opt"><span>${T('Sons')}</span><label class="toggle"><input type="checkbox" id="optSound"><span class="track"><span class="thumb"></span></span></label></div></div>
       <div class="card"><div class="opt"><span>${T('Números de dano')}</span><label class="toggle"><input type="checkbox" id="optNumbers"><span class="track"><span class="thumb"></span></span></label></div></div>
       <div class="card"><p>${T('O progresso é salvo automaticamente neste navegador a cada 10 segundos. Use exportar/importar para levar seu save para outro aparelho.')}</p>
         <div class="btn-row"><button class="btn primary" id="optSave">${T('Salvar agora')}</button><button class="btn" id="optExport">${T('Exportar')}</button><button class="btn" id="optImport">${T('Importar')}</button></div></div>
-      <div class="card"><p>${T('Apaga todo o progresso, incluindo Égides e relíquias.')}</p><button class="btn danger" id="optReset">${T('Apagar progresso')}</button></div>
-      <div class="card"><div class="opt"><span>📖 ${T('Guia do jogo')}</span><button class="btn primary" id="optGuide">${T('Abrir guia')}</button></div></div>`;
+      <div class="card"><p>${T('Apaga todo o progresso, incluindo Égides e relíquias.')}</p><button class="btn danger" id="optReset">${T('Apagar progresso')}</button></div>`;
     p.querySelectorAll('input').forEach((i) => i.setAttribute('autocomplete', 'off'));
     $('optGuide').addEventListener('click', openGuide);
     $('optLang').value = LANG;
@@ -2657,15 +2661,15 @@
   // ---- loja de gemas ----
   const HOUR = 3600;
   const GEM_SHOP = [
-    { id: 'warp1', icon: '⏩', name: T('Avanço no Tempo · 1h'), cost: 15,
+    { id: 'warp1', group: 'warp', short: '1h', icon: '⏩', name: T('Avanço no Tempo · 1h'), cost: 15,
       desc: T('Recebe na hora o ouro de 1 hora de caçada automática na zona atual.'),
-      effect: () => T('≈ {g} de ouro agora', { g: fmt(bulkGains(HOUR, true).gold) }),
+      effect: () => T('≈ {g} de ouro por hora', { g: fmt(bulkGains(HOUR, true).gold) }),
       buy: () => { const r = bulkGains(HOUR); toast('⏩ ' + T('+{g} de ouro ({k} criaturas)', { g: fmt(r.gold), k: fmt(r.kills) }), 'gold'); } },
-    { id: 'warp8', icon: '⏭️', name: T('Avanço no Tempo · 8h'), cost: 90,
+    { id: 'warp8', group: 'warp', short: '8h', icon: '⏭️', name: T('Avanço no Tempo · 8h'), cost: 90,
       desc: T('Recebe na hora o ouro de 8 horas de caçada automática na zona atual.'),
       effect: () => T('≈ {g} de ouro agora', { g: fmt(bulkGains(8 * HOUR, true).gold) }),
       buy: () => { const r = bulkGains(8 * HOUR); toast('⏭️ ' + T('+{g} de ouro ({k} criaturas)', { g: fmt(r.gold), k: fmt(r.kills) }), 'gold'); } },
-    { id: 'warp24', icon: '🕰️', name: T('Avanço no Tempo · 24h'), cost: 220,
+    { id: 'warp24', group: 'warp', short: '24h', icon: '🕰️', name: T('Avanço no Tempo · 24h'), cost: 220,
       desc: T('Recebe na hora o ouro de 24 horas de caçada automática na zona atual.'),
       effect: () => T('≈ {g} de ouro agora', { g: fmt(bulkGains(24 * HOUR, true).gold) }),
       buy: () => { const r = bulkGains(24 * HOUR); toast('🕰️ ' + T('+{g} de ouro ({k} criaturas)', { g: fmt(r.gold), k: fmt(r.kills) }), 'gold'); } },
@@ -2686,6 +2690,11 @@
       desc: T('Todo o dano ×2 por 1 hora (acumula tempo se comprar de novo).'),
       effect: () => (boostOn('dmgUntil') ? `${T('Ativa')}: ${fmtTime((S.boosts.dmgUntil - clock()) / 1000)}` : T('Inativa')),
       buy: () => { S.boosts.dmgUntil = Math.max(clock(), S.boosts.dmgUntil || 0) + HOUR * 1000; toast(T('⚔️ Dano ×2 por 1 hora!'), 'gold'); } },
+    { id: 'colheita', icon: '🏺', name: T('Colheita de Égides'), cost: 100,
+      desc: T('Recebe agora as Égides que você ganharia ao renascer, sem recomeçar a jornada.'),
+      effect: () => { const g = soulsFor(S.maxZone); return g > 0 ? T('+{n} Égides agora', { n: fmt(g) }) : T('Disponível a partir da zona {p}', { p: PRESTIGE_ZONE }); },
+      can: () => soulsFor(S.maxZone) > 0,
+      buy: () => { const g = soulsFor(S.maxZone); S.souls += g; S.stats.soulsTotal += g; shopDirty = true; toast(T('🏺 +{n} Égides colhidas!', { n: fmt(g) }), 'gold'); } },
   ];
   // pacotes de gemas por dinheiro real: o pagamento será ligado à loja da plataforma (Steam / Google Play / App Store)
   const GEM_PACKS = [
@@ -2710,9 +2719,25 @@
     const p = $('gemShopBody');
     if (!p) return;
     p.innerHTML = '';
+    let warpCard = null;
     for (const it of GEM_SHOP) {
-      const root = el('div', 'item gem-item', `<div class="item-icon">${it.icon}</div><div class="item-body"><div class="item-title"><span class="tname">${it.name}</span></div><div class="item-desc">${it.desc}</div><div class="item-effect"></div></div><button class="buy gem"><span class="bl">${T('Comprar')}</span><span class="bc"></span></button>`);
-      const btn = root.querySelector('.buy');
+      let root, btn, effect;
+      if (it.group === 'warp') {
+        // os três Avanços no Tempo ficam num card só, com um botão para cada duração
+        if (!warpCard) {
+          warpCard = el('div', 'gem-card2', `<div class="gc-head"><span class="gc-icon">⏩</span><b class="tname">${T('Avanço no Tempo')}</b></div><div class="item-desc">${T('Recebe na hora o ouro da caçada automática na zona atual.')}</div><div class="item-effect"></div><div class="gc-btns"></div>`);
+          p.appendChild(warpCard);
+        }
+        root = warpCard;
+        btn = el('button', 'buy gem', `<span class="bl">${it.short}</span><span class="bc"></span>`);
+        warpCard.querySelector('.gc-btns').appendChild(btn);
+        effect = it.short === '1h' ? warpCard.querySelector('.item-effect') : null;
+      } else {
+        root = el('div', 'gem-card2', `<div class="gc-head"><span class="gc-icon">${it.icon}</span><b class="tname">${it.name}</b></div><div class="item-desc">${it.desc}</div><div class="item-effect"></div><button class="buy gem"><span class="bl">${T('Comprar')}</span><span class="bc"></span></button>`);
+        btn = root.querySelector('.buy');
+        effect = root.querySelector('.item-effect');
+        p.appendChild(root);
+      }
       btn.addEventListener('click', () => {
         const c = gemCost(it);
         if (S.gems < c || (it.can && !it.can())) return;
@@ -2722,11 +2747,10 @@
         acDirty = true; shopDirty = true;
         refreshGemShop();
       });
-      p.appendChild(root);
-      gemShopEls[it.id] = { root, btn, effect: root.querySelector('.item-effect'), bc: root.querySelector('.bc') };
+      gemShopEls[it.id] = { root, btn, effect, bc: btn.querySelector('.bc') };
     }
-    p.appendChild(el('div', 'section-title', T('Comprar gemas')));
-    const packs = el('div', 'gem-packs');
+    p.appendChild(el('div', 'section-title gs-wide', T('Comprar gemas')));
+    const packs = el('div', 'gem-packs gs-wide');
     for (const pk of GEM_PACKS) {
       const b = el('button', 'gem-pack', `${pk.tag ? `<i class="gem-tag">${pk.tag}</i>` : ''}<span class="gp-icon">${pk.icon}</span><b>${pk.gems}</b><small>${T('gemas')}</small><span class="gp-price">${T('Em breve')}</span>`);
       b.addEventListener('click', () => purchaseGemPack(pk));
@@ -2742,6 +2766,7 @@
       const c = gemCost(it);
       e.btn.disabled = S.gems < c || (it.can ? !it.can() : false);
       setText(e.bc, `💎 ${fmt(c)}`);
+      if (!e.effect) continue;
       const eff = it.effect();
       if (e.effect.dataset.v !== eff) { e.effect.textContent = eff; e.effect.dataset.v = eff; }
     }  }

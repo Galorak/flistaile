@@ -203,6 +203,10 @@
     'Arremessos por segundo': 'Throws per second', 'arremessos/s': 'throws/s', 'Melhorar': 'Upgrade',
     '💎 Loja de gemas': '💎 Gem shop', 'Guia do jogo': 'Game guide', 'Abrir guia': 'Open guide', '📖 Guia do jogo': '📖 Game guide',
     '🛡️ Um escudo caiu do céu! Clique nele para pegar gemas.': '🛡️ A shield fell from the sky! Click it to collect gems.',
+    'Abrir': 'Open', 'Leve {t} ao nível {n}.': 'Take {t} to level {n}.',
+    'Avanço no Tempo': 'Time Skip', 'Recebe na hora o ouro da caçada automática na zona atual.': 'Instantly receive the gold of automatic hunting in the current zone.', '≈ {g} de ouro por hora': '≈ {g} gold per hour',
+    'Colheita de Égides': 'Aegis Harvest', 'Recebe agora as Égides que você ganharia ao renascer, sem recomeçar a jornada.': 'Receive now the Aegises you would earn by being reborn, without restarting your journey.',
+    '+{n} Égides agora': '+{n} Aegises now', 'Disponível a partir da zona {p}': 'Available from zone {p}', '🏺 +{n} Égides colhidas!': '🏺 +{n} Aegises harvested!',
     '🛡️ Escudo do céu! +{n} gemas': '🛡️ Sky shield! +{n} gems', '🛡️ Escudo do céu! +1 gema': '🛡️ Sky shield! +1 gem', 'Gemas de escudos do céu': 'Gems from sky shields',
   };
 
