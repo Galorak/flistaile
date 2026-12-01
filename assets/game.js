@@ -1623,14 +1623,14 @@
 
     // capa: desenhada na frente do corpo (só o braço e o escudo da frente ficam por cima)
     // presa atrás do ombro e caindo rente às costas (só balança um pouco)
-    const cg = ctx.createLinearGradient(-4, -106, -26, -32);
+    const cg = ctx.createLinearGradient(-4, -106, -34, -30);
     cg.addColorStop(0, HP.cape1); cg.addColorStop(1, HP.cape2);
     ctx.fillStyle = cg;
-    ctx.beginPath(); ctx.moveTo(4, -106 + br);
-    ctx.quadraticCurveTo(-16 - wave * 0.3, -88, -24 - wave * 0.55, -36 + run * 4);
-    ctx.quadraticCurveTo(-18 - wave * 0.35, -30 + run * 3, -11, -36);
-    ctx.quadraticCurveTo(-8, -70, 8, -100 + br); ctx.closePath(); fillOL();
-    ctx.fillStyle = HP.cape3; noOL(() => { ctx.beginPath(); ctx.moveTo(1, -103 + br); ctx.quadraticCurveTo(-13 - wave * 0.25, -84, -19 - wave * 0.45, -40); ctx.lineTo(-15 - wave * 0.35, -40); ctx.quadraticCurveTo(-8, -76, 4, -101 + br); ctx.fill(); });
+    ctx.beginPath(); ctx.moveTo(6, -106 + br);
+    ctx.quadraticCurveTo(-24 - wave * 0.3, -92, -34 - wave * 0.55, -34 + run * 4);
+    ctx.quadraticCurveTo(-22 - wave * 0.35, -27 + run * 3, -6, -34);
+    ctx.quadraticCurveTo(-2, -70, 10, -100 + br); ctx.closePath(); fillOL();
+    ctx.fillStyle = HP.cape3; noOL(() => { ctx.beginPath(); ctx.moveTo(2, -103 + br); ctx.quadraticCurveTo(-19 - wave * 0.25, -88, -28 - wave * 0.45, -38); ctx.lineTo(-23 - wave * 0.35, -38); ctx.quadraticCurveTo(-12, -76, 5, -101 + br); ctx.fill(); });
 
     // braço da frente + escudo da mão direita: avança reto contra o monstro na escudada
     // arremesso do escudo espectral: o braço sobe e lança para a frente (só fora da escudada)
