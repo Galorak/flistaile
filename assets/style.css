@@ -658,6 +658,6 @@ body { overflow: hidden; min-height: 0; }
 }
 .skin-card.using { border-color: var(--gold); box-shadow: 0 0 0 1px #1b1426, 0 0 14px #ffcf4a55; }
 .skin-card.locked .skin-prev { opacity: .9; }
-.skin-prev { width: 110px; height: 110px; }
+.skin-prev { width: 130px; height: 130px; }
 .skin-name { font-size: 13px; text-align: center; color: #fff; }
 .skin-btn { width: 100%; font-size: 12.5px; padding: 6px 8px; flex-direction: row; justify-content: center; min-width: 0; }
