@@ -1180,10 +1180,14 @@
     ctx.fillStyle = '#a8261e'; noOL(() => { ctx.beginPath(); ctx.moveTo(-8, -100 + br); ctx.quadraticCurveTo(-26 - wave * 0.6, -70, -36 - wave, -30); ctx.lineTo(-30 - wave * 0.8, -30); ctx.quadraticCurveTo(-20 - wave * 0.4, -66, -6, -98 + br); ctx.fill(); });
 
     // Flistaile olha para a direita: o braço de trás é o ESQUERDO e o da frente é o DIREITO.
-    // braço e escudo de trás (mão esquerda), em guarda; na escudada com ele é desenhado na frente
-    if (bL <= 0.02) {
-      limb(-4, -92 + br, -22, -84 - bR * 6, '#24507f', 11);
-      ctx.save(); ctx.translate(-36, -82 - bR * 8 + br); ctx.rotate(-0.16 - bR * 0.2 - run * 0.15); drawShield(S.shields.left, 48, 60, t, true); ctx.restore();
+    // braço e escudo de trás (mão esquerda): sempre atrás do corpo; na escudada avança por trás do tronco
+    {
+      const lx = -36 + bL * 112, ly = -82 - bR * 8 - bL * 14 + br;
+      limb(-4, -92 + br, -22 + bL * 86, -84 - bR * 6 - bL * 12, '#24507f', 11);
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(-0.16 - bR * 0.2 - run * 0.15 * (1 - bL) + bL * 0.38);
+      const ls = 1 + bL * 0.1; ctx.scale(ls, ls);
+      drawShield(S.shields.left, 48, 60, t, bL < 0.35);
+      ctx.restore();
     }
 
     // pernas (a de trás primeiro)
@@ -1267,7 +1271,7 @@
     // braço da frente + escudo da mão direita: avança reto contra o monstro na escudada
     // arremesso do escudo espectral: o braço sobe e lança para a frente (só fora da escudada)
     const th = hero.throwT > 0 && bash < 0.15 ? Math.sin((1 - hero.throwT) * Math.PI) : 0;
-    const push = bR * 32 - bL * 14 + th * 12;
+    const push = bR * 32 - bL * 22 + th * 12;
     const fy = -66 - bR * 4 + bL * 6 - th * 26;
     limb(14, -92 + br, 34 + push * 0.6, fy - 6, '#2f6fb3', 12);
     ctx.fillStyle = steel(28 + push * 0.6, fy - 14, 40 + push * 0.6, fy); ellipse(34 + push * 0.6, fy - 7, 7, 6);
@@ -1278,15 +1282,6 @@
     ctx.scale(sc, sc);
     drawShield(S.shields.right, 60, 74, t, false);
     ctx.restore();
-    // escudada com o escudo esquerdo: o braço de trás avança reto, na altura do peito, por cima do outro escudo
-    if (bL > 0.02) {
-      const lx = -36 + bL * 112, ly = -82 - bL * 8 + br;
-      limb(-2, -94 + br, lx - 10, ly + 2, '#24507f', 11);
-      ctx.save(); ctx.translate(lx, ly); ctx.rotate(-0.16 + bL * 0.22);
-      const ls = 1 + bL * 0.14; ctx.scale(ls, ls);
-      drawShield(S.shields.left, 48, 60, t, false);
-      ctx.restore();
-    }
     outline(false);
     ctx.restore();
 
@@ -2545,7 +2540,7 @@
       <h3>🏺 Rebirth and relics</h3>
       <p>From zone ${p} you can be <b>reborn</b>: you start over, losing gold, training and shields, but you earn <b>Aegises</b>. Each Aegis you keep gives +10% damage, and they buy permanent <b>Relics</b> — such as the Marching Boots (fewer creatures per zone) and the Shortcut Compass (be reborn further ahead).</p>
       <h3>💎 Gems and Squires</h3>
-      <p><b>Achievements</b> give gems and +1% damage each. Every 10 to 30 minutes a <b>shield falls from the sky</b> and gets stuck in the ground: click it to get 1 to 3 extra gems — a new one only falls after you pick it up. With gems you hire <b>Squires</b> (auto clickers): drag each one onto the monster, a skill or a buy button. Gems can also be spent in the <b>Shop</b>.</p>
+      <p><b>Achievements</b> give gems and +1% damage each. Every 10 to 30 minutes a <b>shield falls from the sky</b> and gets stuck in the ground: click it to get 1 to 3 extra gems — a new one only falls after you pick it up. If you close the game, it disappears and the timer restarts. With gems you hire <b>Squires</b> (auto clickers): drag each one onto the monster, a skill or a buy button. Gems can also be spent in the <b>Shop</b>.</p>
       <h3>💤 Offline</h3>
       <p>The game keeps earning gold while closed (12h, up to 24h with the Shield Vigil upgrade in Shields) and saves automatically. Use Export/Import in Options to move your save.</p>`;
     return `
@@ -2560,7 +2555,7 @@
       <h3>🏺 Renascer e relíquias</h3>
       <p>A partir da zona ${p} você pode <b>renascer</b>: recomeça perdendo ouro, treinos e escudos, mas ganha <b>Égides</b>. Cada Égide guardada dá +10% de dano, e elas compram <b>Relíquias</b> permanentes — como as Botas da Marcha (menos criaturas por zona) e a Bússola do Atalho (renascer mais à frente).</p>
       <h3>💎 Gemas e Escudeiros</h3>
-      <p>As <b>conquistas</b> dão gemas e +1% de dano cada. A cada 10 a 30 minutos <b>um escudo cai do céu</b> e fica preso no chão: clique nele para ganhar de 1 a 3 gemas extras — um novo só cai depois que você pegar o anterior. Com gemas você contrata <b>Escudeiros</b> (auto clickers): arraste cada um até o monstro, uma habilidade ou um botão de compra. As gemas também podem ser gastas na <b>Loja</b>.</p>
+      <p>As <b>conquistas</b> dão gemas e +1% de dano cada. A cada 10 a 30 minutos <b>um escudo cai do céu</b> e fica preso no chão: clique nele para ganhar de 1 a 3 gemas extras — um novo só cai depois que você pegar o anterior. Se você fechar o jogo, ele some e o tempo recomeça. Com gemas você contrata <b>Escudeiros</b> (auto clickers): arraste cada um até o monstro, uma habilidade ou um botão de compra. As gemas também podem ser gastas na <b>Loja</b>.</p>
       <h3>💤 Fora do jogo</h3>
       <p>O jogo continua rendendo ouro fechado (12h, até 24h com a Vigília dos Escudos, na aba Escudos) e salva sozinho. Use Exportar/Importar nas Opções para levar seu save.</p>`;
   }
@@ -2744,7 +2739,7 @@
       ACH.map((a) => {
         const ok = !!S.achievements[a.id];
         const p = ok ? 100 : Math.min(100, (Math.max(0, a.cur()) / a.goal) * 100);
-        return `<div class="ach-tile${ok ? ' ok' : ''}" data-ach="${a.id}" aria-label="${a.name}"><span>${a.icon}</span>${ok ? '' : `<i style="width:${p.toFixed(0)}%"></i>`}</div>`;
+        return `<div class="ach-tile${ok ? ' ok' : ''}" data-ach="${a.id}" aria-label="${a.name}"><span>${a.icon}</span>${a.gems ? '<b class="ach-gem">💎</b>' : ''}${ok ? '' : `<i style="width:${p.toFixed(0)}%"></i>`}</div>`;
       }).join('') + '</div>';
     const p = $('panel-conquistas');
     if (p.dataset.v !== html) { p.innerHTML = html; p.dataset.v = html; }
@@ -2946,6 +2941,8 @@
 
   function start() {
     load();
+    // escudo do céu: o que estava no chão some ao fechar o jogo (sem recompensa) e o tempo recomeça
+    S.sky.x = null; S.sky.nextAt = Date.now() + skyDelay();
     applyStaticLang();
     // dica das conquistas: passar o mouse (ou tocar, no celular)
     const achPanel = $('panel-conquistas');

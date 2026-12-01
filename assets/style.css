@@ -646,3 +646,5 @@ body { overflow: hidden; min-height: 0; }
 .ach-tile:hover { border-color: var(--frame2); }
 .ach-tile:hover span { transform: scale(1.12); }
 .skill-tip .ach-bar { margin-top: 6px; }
+.ach-tile .ach-gem { position: absolute; right: 2px; bottom: 5px; font-size: 10px; line-height: 1; filter: drop-shadow(0 1px 1px #000); }
+.ach-tile.ok .ach-gem { opacity: .55; }
