@@ -199,6 +199,11 @@
     '<p>Você ficou fora por <b>{t}</b>{cap}.</p><p>Enquanto isso, os escudos espectrais de Flistaile derrotaram <b>{k}</b> criaturas e coletaram <span class="hl-gold">{g} de ouro</span>.</p>': '<p>You were away for <b>{t}</b>{cap}.</p><p>Meanwhile, Flistaile’s spectral shields defeated <b>{k}</b> creatures and collected <span class="hl-gold">{g} gold</span>.</p>',
     '<p>Nas terras de Égide vive <b>Flistaile</b>, o guardião que não empunha espada: ele carrega <b>dois escudos</b>, um em cada braço, e com eles esmaga qualquer criatura.</p><p>Clique na arena para golpear, colete ouro, treine, forje seus escudos e avance pelas zonas até o Abismo Eterno.</p>': '<p>In the lands of Aegis lives <b>Flistaile</b>, the guardian who wields no sword: he carries <b>two shields</b>, one on each arm, and crushes any creature with them.</p><p>Click the arena to strike, collect gold, train, forge your shields and push through the zones to the Eternal Abyss.</p>',
     'Começar a aventura': 'Start the adventure',
+    'Ritmo do Arremesso': 'Throw Rhythm', 'Flistaile arremessa o escudo espectral com mais frequência: +10% de arremessos (e de DPS) por nível.': 'Flistaile throws the spectral shield more often: +10% throws (and DPS) per level.',
+    'Arremessos por segundo': 'Throws per second', 'arremessos/s': 'throws/s', 'Melhorar': 'Upgrade',
+    '💎 Loja de gemas': '💎 Gem shop', 'Guia do jogo': 'Game guide', 'Abrir guia': 'Open guide', '📖 Guia do jogo': '📖 Game guide',
+    '🛡️ Um escudo caiu do céu! Clique nele para pegar gemas.': '🛡️ A shield fell from the sky! Click it to collect gems.',
+    '🛡️ Escudo do céu! +{n} gemas': '🛡️ Sky shield! +{n} gems', '🛡️ Escudo do céu! +1 gema': '🛡️ Sky shield! +1 gem', 'Gemas de escudos do céu': 'Gems from sky shields',
   };
 
   window.FL_I18N = { en };

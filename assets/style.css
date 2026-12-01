@@ -593,3 +593,11 @@ body { overflow: hidden; min-height: 0; }
 .item-effect .warn { color: #ffb0a0; }
 .opt-select { background: #2a2448; color: var(--text); border: 1px solid #4a4078; border-radius: 9px; padding: 6px 10px; font-family: inherit; font-weight: 800; font-size: 13px; }
 .opt-select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- janelas largas: loja de gemas e guia ---------- */
+.modal-box.wide { width: min(640px, 100%); }
+.gem-shop { display: flex; flex-direction: column; gap: 9px; }
+.gem-shop .item { text-align: left; }
+.guide h3 { font-family: 'Cinzel', serif; color: #ffe9a8; font-size: 16px; margin: 14px 0 4px; }
+.guide h3:first-child { margin-top: 0; }
+.guide p { margin: 0 0 6px; font-size: 14px; }

@@ -15,7 +15,7 @@
   const SAVE_KEY = 'flistaile-save-v1';
   const KILLS_PER_ZONE = 10;
   const BOSS_TIME = 30;
-  const PRESTIGE_ZONE = 30;
+  const PRESTIGE_ZONE = 50;
   const OFFLINE_CAP = 12 * 3600;
   const MAX_KILLS_PER_SEC = 4;
 
@@ -198,7 +198,7 @@
   // Parâmetros de balanceamento (ajustados com tools/sim.html)
   const BAL = {
     hpGrowth: 1.55, hpLateGrowth: 1.0, hpLateStart: 100, goldDiv: 5.5, bossHp: 7, finalHp: 10,
-    soulsBase: 10, soulsGrowth: 1.216, soulsStep: 5, ms25: 2, ms100: 1, shieldMult: 1.6, shieldCost: 10,
+    soulsBase: 22, soulsGrowth: 1.2145, soulsStep: 5, ms25: 2, ms100: 1, shieldMult: 1.6, shieldCost: 10,
   };
 
   // ======================================================================
@@ -222,6 +222,7 @@
       skills: {},
       boosts: { goldUntil: 0, dmgUntil: 0 },
       unlocks: {},
+      sky: { nextAt: Date.now() + skyDelay(), x: null, tilt: 0 },
       buyMode: 1,
       settings: { sound: true, numbers: true },
       stats: { clicks: 0, kills: 0, bosses: 0, goldTotal: 0, prestiges: 0, maxZoneEver: 1, playTime: 0, soulsTotal: 0, chests: 0, gemsTotal: 0, freeGems: 0, paidGems: 0, gemZone: 0, finalBeaten: false, skillUses: {}, startedAt: Date.now() },
@@ -258,6 +259,7 @@
     if (![1, 10, 25, 'max'].includes(S.buyMode)) S.buyMode = 1;
     if (!S.boosts || typeof S.boosts !== 'object') S.boosts = { goldUntil: 0, dmgUntil: 0 };
     if (!S.unlocks || typeof S.unlocks !== 'object') S.unlocks = {};
+    if (!S.sky || typeof S.sky !== 'object') S.sky = { nextAt: Date.now() + skyDelay(), x: null, tilt: 0 };
     // saves antigos: gemas já ganhas contam no limite das grátis
     if (typeof S.stats.freeGems !== 'number') S.stats.freeGems = Math.min(FREE_GEM_CAP, num(S.stats.gemsTotal, 0));
     if (typeof S.stats.paidGems !== 'number') S.stats.paidGems = 0;
@@ -302,7 +304,11 @@
   const isBoss = (z) => z % 5 === 0;
 
   function rawDps() { let s = 0; for (const t of TRAININGS) if (t.type === 'dps') s += trainPower(t, lvl(t.id)); return s; }
-  function baseDps() { return rawDps() * shieldMult(S.shields.right) * globalMult(); }
+  // Ritmo do Arremesso (aba Escudos): mais arremessos do escudo espectral = mais DPS
+  const THROW = { base: 1000, growth: 7, max: 20, per: 0.1 };
+  const throwMult = () => 1 + THROW.per * lvl('ritmo');
+  const throwCost = () => THROW.base * Math.pow(THROW.growth, lvl('ritmo'));
+  function baseDps() { return rawDps() * shieldMult(S.shields.right) * globalMult() * throwMult(); }
   function dps() { return baseDps() * (skillActive('furia') ? 2 : 1) * buffAll(); }
   function baseClick() {
     return (1 + trainPower(TRAININGS[0], lvl('forca'))) * shieldMult(S.shields.left) * globalMult() + baseDps() * 0.01 * lvl('sinergia');
@@ -599,7 +605,7 @@
     if (gain <= 0) return;
     const keep = {
       souls: S.souls + gain, relics: S.relics, settings: S.settings, seenIntro: true, buyMode: S.buyMode,
-      gems: S.gems, ac: S.ac, achievements: S.achievements, boosts: S.boosts,
+      gems: S.gems, ac: S.ac, achievements: S.achievements, boosts: S.boosts, sky: S.sky,
       stats: Object.assign({}, S.stats, { prestiges: S.stats.prestiges + 1, soulsTotal: S.stats.soulsTotal + gain }),
     };
     S = Object.assign(defaultState(), keep);
@@ -1778,6 +1784,56 @@
     ctx.restore();
   }
 
+  // ---- escudo que cai do céu: clicável, dá 1 a 3 gemas extras (fora do limite das conquistas) ----
+  let skyFallT = 1;
+  const SKY_Y = GROUND + 24;
+  function dropSkyShield() {
+    const ranges = [[330, 540], [770, 850]];
+    const total = ranges.reduce((a, r) => a + r[1] - r[0], 0);
+    let pick = Math.random() * total, x = ranges[0][0];
+    for (const [a, b] of ranges) { if (pick <= b - a) { x = a + pick; break; } pick -= b - a; }
+    S.sky.x = Math.round(x); S.sky.tilt = (Math.random() - 0.5) * 0.5;
+    skyFallT = 0;
+    toast(T('🛡️ Um escudo caiu do céu! Clique nele para pegar gemas.'), 'gem');
+  }
+  function skyHit(wx, wy) {
+    return S.sky.x !== null && skyFallT >= 1 && Math.abs(wx - S.sky.x) < 36 && wy > SKY_Y - 70 && wy < SKY_Y + 16;
+  }
+  function collectSky() {
+    const n = 1 + Math.floor(Math.random() * 3);
+    S.gems += n; S.stats.gemsTotal += n; S.stats.skyGems = (S.stats.skyGems || 0) + n;
+    sparks(S.sky.x, SKY_Y - 30, '#bff4ff', 12); coins(S.sky.x, SKY_Y - 30, 4);
+    parts.push({ x: S.sky.x, y: SKY_Y - 30, vx: 0, vy: 0, g: 0, life: 0, max: 0.4, type: 'ring', color: '#8ff0ff', r0: 10, r1: 70 });
+    toast(n === 1 ? T('🛡️ Escudo do céu! +1 gema') : T('🛡️ Escudo do céu! +{n} gemas', { n }), 'gem');
+    Sfx.init(); Sfx.coin();
+    S.sky.x = null; S.sky.nextAt = clock() + skyDelay();
+    acDirty = true;
+  }
+  function drawSkyShield(t) {
+    if (S.sky.x === null) return;
+    const x = S.sky.x, k = Math.min(1, skyFallT), e = k * k;
+    const y = (cam.oy - 80) + (SKY_Y - (cam.oy - 80)) * e;
+    ctx.save();
+    if (k >= 1) { // brilho pulsando para chamar atenção
+      const p = 0.6 + 0.4 * Math.sin(t * 3);
+      const g = ctx.createRadialGradient(x, SKY_Y - 34, 4, x, SKY_Y - 34, 64);
+      g.addColorStop(0, `rgba(160,240,255,${0.45 * p})`); g.addColorStop(1, 'rgba(160,240,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - 70, SKY_Y - 100, 140, 120);
+    }
+    ctx.translate(x, y);
+    ctx.rotate(k < 1 ? (1 - k) * 9 : S.sky.tilt);
+    outline(true);
+    drawShield(11, 46, 56, t, false);
+    outline(false);
+    ctx.restore();
+    if (k >= 1) { // monte de terra na base e um brilho de vez em quando
+      ctx.fillStyle = shade(BIOMES[biomeIndex(S.zone)].dirt, -0.2); ellipse(x, SKY_Y + 6, 30, 8);
+      const tw = (t * 0.7) % 1;
+      if (tw < 0.25) { ctx.save(); ctx.globalAlpha = Math.sin((tw / 0.25) * Math.PI); ctx.fillStyle = '#ffffff'; starPath(x + 12, SKY_Y - 50, 9); ctx.fill(); ctx.restore(); }
+    }
+  }
+  function skyDelay() { return (10 + Math.random() * 20) * 60000; }
+
   // ---- Escudeiros na arena: ajudantes visíveis golpeando o monstro ----
   const SQUIRE_SPOTS = [[112, 40], [166, 30], [218, 44], [138, 12], [192, 8], [234, 18], [92, 60], [150, 62], [206, 66], [240, 56]];
   function drawSquire(x, y, s, t, ph, i) {
@@ -1839,6 +1895,7 @@
     drawAmbient(t, BIOMES[bi]);
     if (skillActive('furia')) { ctx.fillStyle = 'rgba(255,80,40,.08)'; ctx.fillRect(ox, oy, vw, vh); }
     if (skillActive('ouro')) { ctx.fillStyle = 'rgba(255,210,74,.08)'; ctx.fillRect(ox, oy, vw, vh); }
+    drawSkyShield(t);
     for (const c of corpses) drawMonster(t, c);
     drawMonster(t, M);
     drawSquires(t);
@@ -1909,6 +1966,9 @@
         if (M.time <= 0) bossFail();
       }
     }
+    // escudo do céu: cai quando chega a hora e ainda não há um no chão
+    if (S.sky.x === null && clock() >= S.sky.nextAt) dropSkyShield();
+    if (skyFallT < 1) { skyFallT = Math.min(1, skyFallT + dt / 0.9); if (skyFallT >= 1) { puff(S.sky.x, SKY_Y, 8); shakeT = Math.max(shakeT, 0.15); } }
     for (const c of corpses) c.dying += dt;
     corpses = corpses.filter((c) => c.dying < DEATH_T);
     workAutoclickers(dt);
@@ -1920,7 +1980,7 @@
       dpsAcc = 0; dpsTimer = 0;
     }
     projTimer += dt;
-    if (rawDps() > 0 && projTimer > 0.8) { projTimer = 0; projs.push({ t: 0 }); hero.throwT = 1; }
+    if (rawDps() > 0 && projTimer > 0.8 / throwMult()) { projTimer = 0; projs.push({ t: 0 }); hero.throwT = 1; }
     // Chuva de Ouro: moedas caindo do céu
     if (skillActive('ouro')) {
       coinRainT += dt;
@@ -1968,7 +2028,10 @@
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 3200);
   }
 
-  function modal(title, bodyHTML, buttons) {
+  let modalId = null;
+  function modal(title, bodyHTML, buttons, opts) {
+    modalId = (opts && opts.id) || null;
+    $('modal').querySelector('.modal-box').classList.toggle('wide', !!(opts && opts.wide));
     $('modalTitle').textContent = title;
     $('modalBody').innerHTML = bodyHTML;
     const act = $('modalActions');
@@ -1982,7 +2045,7 @@
     const first = act.querySelector('button:last-child');
     if (first) first.focus();
   }
-  function closeModal() { $('modal').hidden = true; }
+  function closeModal() { $('modal').hidden = true; modalId = null; }
 
   // ---- HUD da arena e topo ----
   function updateHud() {
@@ -2185,6 +2248,20 @@
         buy() { S.shields[side]++; toast(`🔨 ${side === 'left' ? T('Escudo Esquerdo') : T('Escudo Direito')} ${T('forjado em')} ${tierName(S.shields[side])}!`, 'gold'); },
       });
     }
+    ITEMS.push({
+      panel: 'escudos', currency: 'gold', key: 'ritmo', unlocked: () => true, level: () => lvl('ritmo'), max: THROW.max,
+      icon: () => '💨', title: () => T('Ritmo do Arremesso'),
+      desc: () => T('Flistaile arremessa o escudo espectral com mais frequência: +10% de arremessos (e de DPS) por nível.'),
+      effect: () => {
+        const l = lvl('ritmo'), now = 1.25 * throwMult();
+        if (l >= THROW.max) return `${T('Arremessos por segundo')}: ${fmt(now)}`;
+        const [a, b] = preview(() => { S.trainings.ritmo = l + 1; }, () => { S.trainings.ritmo = l; }, baseDps);
+        return `${T('DPS total')}: ${arrow(a, b)} <small>(${fmt(now)} → ${fmt(1.25 * (1 + THROW.per * (l + 1)))} ${T('arremessos/s')})</small>`;
+      },
+      info: () => (lvl('ritmo') >= THROW.max ? { n: 0, cost: Infinity, maxed: true } : { n: 1, cost: throwCost() }),
+      label: () => T('Melhorar'),
+      buy() { S.trainings.ritmo = lvl('ritmo') + 1; },
+    });
     for (const r of RELICS) {
       ITEMS.push({
         panel: 'reliquias', currency: 'souls', key: 'relic-' + r.id, unlocked: () => S.stats.prestiges > 0 || S.souls > 0, level: () => rl(r.id), max: r.max || Infinity,
@@ -2298,7 +2375,7 @@
       if (e.icon.dataset.k !== key) { e.icon.innerHTML = it.icon(); e.icon.dataset.k = key; }
       setText(e.name, it.title());
       const l = it.level();
-      setText(e.lvl, it.panel === 'escudos' ? `${T('Forja')} ${l}` : `${T('Nv')} ${l}${it.max !== Infinity ? '/' + it.max : ''}`);
+      setText(e.lvl, it.key.startsWith('shield-') ? `${T('Forja')} ${l}` : `${T('Nv')} ${l}${it.max !== Infinity ? '/' + it.max : ''}`);
       setText(e.desc, it.desc());
       if (e.prog) {
         const capped = it.max !== Infinity && l >= it.max;
@@ -2371,11 +2448,50 @@
       ['Multiplicador de ouro', '×' + fmt(goldMult())],
       ['Escudeiros', `${S.ac.owned} (${fmt(acRate())} ${T('toques/s cada')})`],
       ['Gemas ganhas no total', fmt(S.stats.gemsTotal)],
+      ['Gemas de escudos do céu', fmt(S.stats.skyGems || 0)],
       ['Conquistas', `${achCount()}/${ACH.length}`],
     ];
     const html = '<div class="card"><dl class="stat-list">' + rows.map(([k, v]) => `<dt>${T(k)}</dt><dd>${v}</dd>`).join('') + '</dl></div>';
     const p = $('panel-stats');
     if (p.dataset.v !== html) { p.innerHTML = html; p.dataset.v = html; }
+  }
+
+  // ---- guia do jogo (janela) ----
+  function guideHTML() {
+    const k = KILLS_PER_ZONE, p = PRESTIGE_ZONE, cap = FREE_GEM_CAP;
+    if (LANG === 'en') return `
+      <h3>⚔️ Combat</h3>
+      <p>Click the arena to strike. The <b>left mouse button</b> uses the left shield and the <b>right button</b> uses the right shield; on a <b>critical hit</b> Flistaile strikes with both. Meanwhile, spectral shields are thrown on their own and deal your <b>DPS</b> (damage per second).</p>
+      <h3>🗺️ Zones and bosses</h3>
+      <p>Defeat ${k} creatures to unlock the next zone. Every 5 zones a <b>boss</b> appears with a time limit; if time runs out you go back one zone to grow stronger. Turn on <b>Advance</b> to move forward automatically. Every 10 zones the region changes, and the regions repeat stronger and stronger — the journey never ends. Rare <b>Golden</b> creatures give ×3 gold and <b>Living Chests</b> give a lot of gold.</p>
+      <h3>💰 Gold and upgrades</h3>
+      <p><b>Training</b> raises your strike and DPS and doubles in power every 25 levels; each one unlocks when you gather half of its base price in gold. <b>Attributes</b> improve critical hits, gold and synergy. In <b>Shields</b> you forge the left shield (strike) and the right shield (DPS) — keeping both at the same level gives the <b>Harmony</b> bonus — and improve the <b>Throw Rhythm</b>. Every purchase shows the final value before → after.</p>
+      <h3>✨ Skills</h3>
+      <p>10 skills unlocked by zone, used with keys 1–9 and 0. Hover over one to see what it does, its cooldown and duration.</p>
+      <h3>🏺 Rebirth and relics</h3>
+      <p>From zone ${p} you can be <b>reborn</b>: you start over, losing gold, training and shields, but you earn <b>Aegises</b>. Each Aegis you keep gives +10% damage, and they buy permanent <b>Relics</b> — such as the Marching Boots (fewer creatures per zone) and the Shortcut Compass (be reborn further ahead).</p>
+      <h3>💎 Gems and Squires</h3>
+      <p><b>Achievements</b> give gems (${cap} in total, enough for 10 Squires) and +3% damage each. Every 10 to 30 minutes a <b>shield falls from the sky</b> and gets stuck in the ground: click it to get 1 to 3 extra gems — a new one only falls after you pick it up. With gems you hire <b>Squires</b> (auto clickers): drag each one onto the monster, a skill or a buy button. Gems can also be spent in the <b>Shop</b>.</p>
+      <h3>💤 Offline</h3>
+      <p>The game keeps earning gold while closed (up to 12h) and saves automatically. Use Export/Import in Options to move your save.</p>`;
+    return `
+      <h3>⚔️ Combate</h3>
+      <p>Clique na arena para golpear. O <b>botão esquerdo</b> do mouse usa o escudo esquerdo e o <b>direito</b> usa o escudo direito; no <b>crítico</b>, Flistaile golpeia com os dois. Enquanto isso, escudos espectrais são arremessados sozinhos e causam o seu <b>DPS</b> (dano por segundo).</p>
+      <h3>🗺️ Zonas e chefes</h3>
+      <p>Derrote ${k} criaturas para liberar a próxima zona. A cada 5 zonas aparece um <b>chefe</b> com tempo limite; se o tempo acabar, você volta uma zona para ficar mais forte. Ligue <b>Avançar</b> para seguir sozinho. A cada 10 zonas a região muda, e as regiões se repetem cada vez mais fortes — a jornada não tem fim. Criaturas <b>Douradas</b> (raras) dão ouro ×3 e os <b>Baús Vivos</b> dão muito ouro.</p>
+      <h3>💰 Ouro e melhorias</h3>
+      <p>Os <b>Treinos</b> aumentam o golpe e o DPS e dobram de força a cada 25 níveis; cada um é liberado quando você junta metade do preço base dele em ouro. Os <b>Atributos</b> melhoram crítico, ouro e sinergia. Em <b>Escudos</b> você forja o escudo esquerdo (golpe) e o direito (DPS) — manter os dois no mesmo nível dá o bônus de <b>Harmonia</b> — e melhora o <b>Ritmo do Arremesso</b>. Toda compra mostra o valor final antes → depois.</p>
+      <h3>✨ Habilidades</h3>
+      <p>10 habilidades liberadas por zona, usadas com as teclas 1 a 9 e 0. Passe o mouse sobre uma para ver o que ela faz, a recarga e a duração.</p>
+      <h3>🏺 Renascer e relíquias</h3>
+      <p>A partir da zona ${p} você pode <b>renascer</b>: recomeça perdendo ouro, treinos e escudos, mas ganha <b>Égides</b>. Cada Égide guardada dá +10% de dano, e elas compram <b>Relíquias</b> permanentes — como as Botas da Marcha (menos criaturas por zona) e a Bússola do Atalho (renascer mais à frente).</p>
+      <h3>💎 Gemas e Escudeiros</h3>
+      <p>As <b>conquistas</b> dão gemas (${cap} no total, o suficiente para 10 Escudeiros) e +3% de dano cada. A cada 10 a 30 minutos <b>um escudo cai do céu</b> e fica preso no chão: clique nele para ganhar de 1 a 3 gemas extras — um novo só cai depois que você pegar o anterior. Com gemas você contrata <b>Escudeiros</b> (auto clickers): arraste cada um até o monstro, uma habilidade ou um botão de compra. As gemas também podem ser gastas na <b>Loja</b>.</p>
+      <h3>💤 Fora do jogo</h3>
+      <p>O jogo continua rendendo ouro fechado (até 12h) e salva sozinho. Use Exportar/Importar nas Opções para levar seu save.</p>`;
+  }
+  function openGuide() {
+    modal(T('📖 Guia do jogo'), `<div class="guide">${guideHTML()}</div>`, [{ label: T('Fechar'), cls: 'primary' }], { wide: true, id: 'guide' });
   }
 
   // ---- opções ----
@@ -2388,8 +2504,9 @@
       <div class="card"><p>${T('O progresso é salvo automaticamente neste navegador a cada 10 segundos. Use exportar/importar para levar seu save para outro aparelho.')}</p>
         <div class="btn-row"><button class="btn primary" id="optSave">${T('Salvar agora')}</button><button class="btn" id="optExport">${T('Exportar')}</button><button class="btn" id="optImport">${T('Importar')}</button></div></div>
       <div class="card"><p>${T('Apaga todo o progresso, incluindo Égides e relíquias.')}</p><button class="btn danger" id="optReset">${T('Apagar progresso')}</button></div>
-      <div class="card"><p><b>${T('Como jogar')}</b></p><p>${T('Clique na arena para golpear: o botão esquerdo do mouse usa o escudo esquerdo, o direito usa o escudo direito, e no crítico Flistaile golpeia com os dois. Derrote {k} criaturas (menos com as Botas da Marcha) para liberar a próxima zona; a cada 5 zonas há um chefe com tempo limite. Gaste ouro em treinos (DPS automático), atributos e forje seus dois escudos. Na zona {p}, renasça para ganhar Égides.', { k: KILLS_PER_ZONE, p: PRESTIGE_ZONE })}</p><p>${T('Conquistas dão 💎 gemas (o jogo inteiro dá o suficiente para 10 Escudeiros). Com elas você contrata Escudeiros: arraste cada um até o monstro, uma habilidade ou um botão de compra e ele fica apertando ali. Clique num Escudeiro para recolhê-lo.')}</p><p>${T('A jornada não tem fim: as zonas, as regiões e os monstros ficam cada vez mais fortes.')}</p><p>${T('Atalhos: teclas 1 a 9 e 0 usam habilidades; ← e → trocam de zona.')}</p></div>`;
+      <div class="card"><div class="opt"><span>📖 ${T('Guia do jogo')}</span><button class="btn primary" id="optGuide">${T('Abrir guia')}</button></div></div>`;
     p.querySelectorAll('input').forEach((i) => i.setAttribute('autocomplete', 'off'));
+    $('optGuide').addEventListener('click', openGuide);
     $('optLang').value = LANG;
     $('optLang').addEventListener('change', (e) => { S.settings.lang = e.target.value; save(); location.reload(); });
     $('optSound').checked = S.settings.sound;
@@ -2583,10 +2700,16 @@
   }
   const gemShopEls = {};
   const gemCost = (it) => (typeof it.cost === 'function' ? it.cost() : it.cost);
+  // a loja abre numa janela própria
+  function openGemShop() {
+    modal(T('💎 Loja de gemas'), '<div class="gem-shop" id="gemShopBody"></div>', [{ label: T('Fechar') }], { wide: true, id: 'shop' });
+    buildGemShop();
+    refreshGemShop();
+  }
   function buildGemShop() {
-    const p = $('panel-loja');
+    const p = $('gemShopBody');
+    if (!p) return;
     p.innerHTML = '';
-    p.appendChild(el('div', 'card gem-card', T('<p><b>Loja de gemas</b> — gaste 💎 gemas em atalhos e bônus. As gemas do jogo dão para 10 Escudeiros; mais gemas poderão ser compradas na versão de app.</p>') + '<p id="gemFreeInfo"></p>'));
     for (const it of GEM_SHOP) {
       const root = el('div', 'item gem-item', `<div class="item-icon">${it.icon}</div><div class="item-body"><div class="item-title"><span class="tname">${it.name}</span></div><div class="item-desc">${it.desc}</div><div class="item-effect"></div></div><button class="buy gem"><span class="bl">${T('Comprar')}</span><span class="bc"></span></button>`);
       const btn = root.querySelector('.buy');
@@ -2612,6 +2735,7 @@
     p.appendChild(packs);
   }
   function refreshGemShop() {
+    if (modalId !== 'shop') return;
     for (const it of GEM_SHOP) {
       const e = gemShopEls[it.id];
       if (!e) continue;
@@ -2620,22 +2744,19 @@
       setText(e.bc, `💎 ${fmt(c)}`);
       const eff = it.effect();
       if (e.effect.dataset.v !== eff) { e.effect.textContent = eff; e.effect.dataset.v = eff; }
-    }
-    const left = freeGemsLeft();
-    setText($('gemFreeInfo'), left > 0 ? T('Gemas que o jogo ainda pode te dar: {l} de {c}.', { l: fmt(left), c: fmt(FREE_GEM_CAP) }) : T('Você já recebeu todas as {c} gemas do jogo.', { c: fmt(FREE_GEM_CAP) }));
-  }
+    }  }
 
 
   // ---- abas e modo de compra ----
   let activeTab = 'treinos';
   function setTab(tab) {
+    if (tab === 'loja') { openGemShop(); return; }
     activeTab = tab;
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + tab));
     $('buyMode').classList.toggle('hidden', !(tab === 'treinos' || tab === 'atributos' || tab === 'reliquias'));
     if (tab === 'stats') renderStats();
     if (tab === 'conquistas') renderAch();
-    if (tab === 'loja') refreshGemShop();
   }
   function syncBuyMode() {
     document.querySelectorAll('#buyMode button').forEach((b) => b.classList.toggle('active', String(S.buyMode) === b.dataset.mode));
@@ -2647,6 +2768,13 @@
       e.preventDefault(); Sfx.init();
       const side = e.pointerType === 'touch' ? undefined : e.button === 2 ? 'R' : e.button === 0 ? 'L' : null;
       if (side === null) return;
+      // clique no escudo do céu: pega as gemas em vez de golpear
+      if (S.sky.x !== null) {
+        const r = cv.getBoundingClientRect();
+        const wx = cam.ox + ((e.clientX - r.left) * (cv.width / r.width)) / cam.s;
+        const wy = cam.oy + ((e.clientY - r.top) * (cv.height / r.height)) / cam.s;
+        if (skyHit(wx, wy)) { collectSky(); return; }
+      }
       attack(false, side);
     });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -2703,7 +2831,6 @@
     buildItems();
     buildShopUI();
     buildSkills();
-    buildGemShop();
     buildOptions();
     bindUI();
     syncBuyMode();
@@ -2736,7 +2863,7 @@
       else if (!drag) { const b = $('acBuy'); b.disabled = S.gems < acNextCost(); }
       if (activeTab === 'stats') renderStats();
       if (activeTab === 'conquistas') renderAch();
-      if (activeTab === 'loja') refreshGemShop();
+      refreshGemShop();
     }, 250);
     setInterval(save, 10000);
     requestAnimationFrame(frame);
@@ -2748,7 +2875,7 @@
       BAL, TRAININGS, ATTRS, RELICS, SKILLS, ACH, AC_COSTS, FREE_GEM_CAP, AC_BASE_RATE, PRESTIGE_ZONE, KILLS_PER_ZONE,
       defaultState, get S() { return S; }, set S(v) { S = v; }, setClock(f) { clock = f; },
       monsterHP, baseGold, isBoss, baseDps, baseClick, critChance, critMult, goldMult, shieldCost, soulsFor, costBulk,
-      maxAffordable, bossTime, killsPerZone, itemUnlocked, applyHeadStart, acCost, acRate, achMult, cdMult, lvl, rl, trainPower, milestone, shieldMult, globalMult, harmony, chestChance,
+      maxAffordable, throwCost, THROW, bossTime, killsPerZone, itemUnlocked, applyHeadStart, acCost, acRate, achMult, cdMult, lvl, rl, trainPower, milestone, shieldMult, globalMult, harmony, chestChance,
     };
   } else start();
 })();

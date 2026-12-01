@@ -67,6 +67,7 @@
       }
       list.push({ kind: 's', id: 'left', cost: F.shieldCost('left') });
       list.push({ kind: 's', id: 'right', cost: F.shieldCost('right') });
+      if (F.lvl('ritmo') < F.THROW.max) list.push({ kind: 't', id: 'ritmo', n: 1, cost: F.throwCost() });
       return list;
     }
     function apply(c, sign) {

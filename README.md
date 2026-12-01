@@ -11,23 +11,24 @@ Site: https://flistaile.galorakdev.com/
 - **Treinos**: aumentam o golpe e o DPS automático (escudos espectrais). A cada 25 níveis o treino dobra de força. Cada treino é liberado quando você junta metade do preço base dele em ouro (não depende mais da zona), então quem tem mais relíquias libera tudo mais rápido.
 - **Atributos**: Precisão (crítico), Impacto Esmagador (dano crítico), Ganância (ouro) e Sinergia (golpe ganha parte do DPS).
 - **Contas claras**: cada compra mostra o valor final antes → depois (ex.: "DPS total: 1,2K → 1,5K (+300)"), já com a quantidade escolhida em ×1/×10/×25/Máx.
-- **Escudos**: forje o Escudo Esquerdo (multiplica o golpe) e o Escudo Direito (multiplica o DPS) de Madeira até Eterno. Manter os dois no mesmo nível dá o bônus de **Harmonia**.
+- **Escudos**: forje o Escudo Esquerdo (multiplica o golpe) e o Escudo Direito (multiplica o DPS) de Madeira até Eterno. Manter os dois no mesmo nível dá o bônus de **Harmonia**. O **Ritmo do Arremesso** (1.000 de ouro, ×7 por nível, até 20) dá +10% de arremessos do escudo espectral (e de DPS) por nível.
 - **10 habilidades** (teclas 1–9 e 0; passe o mouse para ver o que cada uma faz, e cada uma tem um efeito visual próprio). Elas são liberadas nas zonas 10, 25, 45, 70, 100, 140, 185, 240, 310 e 390.
-- **Renascer** (zona 30+): recomeça e ganha **Égides** — cada uma dá +10% de dano e compra **Relíquias** permanentes (compra de 1, 10, 25 ou no máximo).
+- **Renascer** (zona 50+): recomeça e ganha **Égides** — cada uma dá +10% de dano e compra **Relíquias** permanentes (compra de 1, 10, 25 ou no máximo).
   - **Botas da Marcha** (2,5 mil Égides no 1º nível, ×18 a cada nível): reduzem as criaturas por zona de 10 até 5.
   - **Bússola do Atalho** (100 Égides no 1º nível, ×2,5 a cada nível, até 20 níveis): renasce 5 zonas mais à frente por nível, já com o ouro que essas zonas dariam.
 - **Gemas**: vêm só das conquistas e somam 525 no jogo todo, exatamente o preço dos 10 Escudeiros (40, 45, 50, 50, 50, 55, 55, 60, 60, 60). Os primeiros chegam depois de um tempo de jogo; depois do 10º, cada Escudeiro custa 60 gemas.
+- **Escudo do céu**: a cada 10 a 30 minutos um escudo cai num ponto aleatório do chão e fica preso. Clique nele para ganhar 1 a 3 gemas extras (fora das 525 das conquistas); um novo só cai depois que você pegar o anterior.
 - **Escudeiros** (auto clickers): arraste cada um até o monstro, uma habilidade ou um item da loja e ele fica apertando ali. Os golpes deles contam nas conquistas de golpes. Escudeiros no monstro aparecem na arena lutando ao lado de Flistaile; num item da loja, o card ganha borda amarela quando já dá para comprar. Gemas e Escudeiros ficam após renascer.
-- **Loja (💎)**: gaste gemas em Avanço no Tempo (1h, 8h, 24h de ouro), Escudeiros, Recarga Instantânea e bônus de 1h (ouro ×2, dano ×2). Os pacotes de gemas por dinheiro real aparecem como "Em breve": o pagamento será ligado à loja da plataforma (Steam / Google Play / App Store) na versão de app — ponto de integração em `purchaseGemPack()` → `grantPaidGems()` no `game.js`.
+- **Loja (💎)**: abre numa janela; gaste gemas em Avanço no Tempo (1h, 8h, 24h de ouro), Escudeiros, Recarga Instantânea e bônus de 1h (ouro ×2, dano ×2). Os pacotes de gemas por dinheiro real aparecem como "Em breve": o pagamento será ligado à loja da plataforma (Steam / Google Play / App Store) na versão de app — ponto de integração em `purchaseGemPack()` → `grantPaidGems()` no `game.js`.
 - **40 conquistas**, cada uma com +3% de dano. A aba mostra quanto falta para cada uma.
 - **45 criaturas** em 9 regiões, com variações de cor próprias de cada região (e a rara Dourada, que dá ouro ×3) e jeitos diferentes de morrer.
-- **Idiomas**: Português e English, em **Opções**.
+- **Idiomas**: Português e English, em **Opções**. Lá também fica o **Guia do jogo**, que explica todas as mecânicas.
 - Baús Vivos aparecem de vez em quando e dão muito ouro.
 - O jogo continua rendendo ouro com a aba fechada (até 12h).
 
 ## Balanceamento
 
-Os parâmetros ficam em `BAL` no topo de `assets/game.js`. O simulador em `tools/sim.html` roda um jogador robô com as fórmulas reais do jogo e mede o tempo até cada zona; `tools/simworker.js` roda várias combinações em paralelo. Na configuração atual o robô (compras ótimas, 6 cliques/s) chega à zona 500 em ~81h, com o 1º Escudeiro em ~0,7h e o 5º em ~5h — um jogador humano deve levar bem mais.
+Os parâmetros ficam em `BAL` no topo de `assets/game.js`. O simulador em `tools/sim.html` roda um jogador robô com as fórmulas reais do jogo e mede o tempo até cada zona; `tools/simworker.js` roda várias combinações em paralelo. Na configuração atual o robô (compras ótimas, 6 cliques/s) chega à zona 500 em ~80h, com o 1º Escudeiro em ~0,4h e o 5º em ~5h (sem contar os escudos do céu) — um jogador humano deve levar bem mais.
 
 O progresso fica salvo no navegador (localStorage) e pode ser exportado/importado em **Opções**.
 
