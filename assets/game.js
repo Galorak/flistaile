@@ -1626,10 +1626,11 @@
     const cg = ctx.createLinearGradient(-4, -106, -34, -30);
     cg.addColorStop(0, HP.cape1); cg.addColorStop(1, HP.cape2);
     ctx.fillStyle = cg;
-    ctx.beginPath(); ctx.moveTo(6, -106 + br);
-    ctx.quadraticCurveTo(-36 - wave * 0.3, -98, -34 - wave * 0.55, -34 + run * 4);
+    ctx.beginPath(); ctx.moveTo(4, -111 + br);
+    ctx.quadraticCurveTo(-36 - wave * 0.3, -104, -34 - wave * 0.55, -34 + run * 4);
     ctx.quadraticCurveTo(-22 - wave * 0.35, -27 + run * 3, -6, -34);
-    ctx.quadraticCurveTo(-2, -70, 10, -100 + br); ctx.closePath(); fillOL();
+    ctx.quadraticCurveTo(-2, -70, 12, -101 + br);
+    ctx.quadraticCurveTo(10, -108, 4, -111 + br); ctx.closePath(); fillOL();
     ctx.fillStyle = HP.cape3; noOL(() => { ctx.beginPath(); ctx.moveTo(2, -103 + br); ctx.quadraticCurveTo(-29 - wave * 0.25, -94, -28 - wave * 0.45, -38); ctx.lineTo(-23 - wave * 0.35, -38); ctx.quadraticCurveTo(-12, -76, 5, -101 + br); ctx.fill(); });
 
     // braço da frente + escudo da mão direita: avança reto contra o monstro na escudada
