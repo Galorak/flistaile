@@ -12,7 +12,7 @@
     F.setClock(() => 0);
     F.S = F.defaultState();
     let S = F.S;
-    let t = 0, lastBurst = -1e9, stuckSince = null, runStart = 0, lastAdv = 0;
+    let t = 0, lastBurst = -1e9, stuckSince = null, runStart = 0, lastAdv = 0, firstAc = null, fifthAc = null;
     const SLOW = opts.slow ?? 240; // renasce se uma zona demorar mais que isso
     const marks = {}, runs = [];
     const MARKS = [30, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500];
@@ -53,14 +53,14 @@
     function candidates() {
       const list = [];
       for (const tr of F.TRAININGS) {
-        if (S.maxZone < tr.unlock) continue;
+        if (!F.itemUnlocked(tr)) continue;
         const l = F.lvl(tr.id);
         list.push({ kind: 't', id: tr.id, n: 1, cost: F.costBulk(tr.base, tr.growth, l, 1) });
         const toMs = 25 - (l % 25);
         if (toMs > 1) list.push({ kind: 't', id: tr.id, n: toMs, cost: F.costBulk(tr.base, tr.growth, l, toMs) });
       }
       for (const a of F.ATTRS) {
-        if (S.maxZone < a.unlock) continue;
+        if (!F.itemUnlocked(a)) continue;
         const l = F.lvl(a.id);
         if (a.max && l >= a.max) continue;
         list.push({ kind: 'a', id: a.id, n: 1, cost: F.costBulk(a.base, a.growth, l, 1) });
@@ -102,6 +102,8 @@
       }
       while (S.gems >= F.acCost(S.ac.owned)) {
         S.gems -= F.acCost(S.ac.owned); S.ac.owned++; S.ac.assign.push('arena');
+        if (S.ac.owned === 1 && firstAc === null) firstAc = t;
+        if (S.ac.owned === 5 && fifthAc === null) fifthAc = t;
       }
     }
 
@@ -118,7 +120,7 @@
       const slowZone = t - lastAdv > SLOW;
       lastAdv = t;
       S.maxZone++; S.zone = S.maxZone; stuckSince = null;
-      if (slowZone && F.soulsFor(S.maxZone) > 0 && S.maxZone < F.FINAL_ZONE - 5) { prestigeQueued = true; }
+      if (slowZone && F.soulsFor(S.maxZone) > 0 && S.maxZone < END - 5) { prestigeQueued = true; }
       if (S.maxZone > S.stats.maxZoneEver) {
         S.stats.maxZoneEver = S.maxZone;
         for (const m of MARKS) if (S.maxZone >= m && marks[m] === undefined) marks[m] = t;
@@ -142,6 +144,7 @@
       if (S.ac.owned) tryBuy('mao', 20, 0.05);
       tryBuy('tesouro', 10, 0.03);
       tryBuy('marcha', 5, 0.25);
+      tryBuy('atalho', 20, 0.05);
       // Égide Ancestral só quando vale mais que guardar as Égides (+10% cada)
       for (let g = 0; g < 1e6; g++) {
         const L = F.rl('egide'), c = L + 1;
@@ -162,10 +165,13 @@
       F.S = Object.assign(F.defaultState(), keep);
       S = F.S;
       spendSouls();
+      F.applyHeadStart();
       runStart = t; stuckSince = null; lastAdv = t; prestigeQueued = false;
       checkAch();
     }
 
+    // o jogo não tem final: o robô mede o tempo até a zona END (500 por padrão)
+    const END = opts.end || 500;
     let finalAt = null, prestigeQueued = false, gemsAtFinal = null, acAtFinal = null;
     while (t < MAX_T) {
       if (prestigeQueued) prestige();
@@ -173,28 +179,27 @@
       const z = S.maxZone;
       const hp = F.monsterHP(z);
       const e = E();
-      S.stats.clicks += CPS; // aproximação: cliques contam por passo
+      S.stats.clicks += clicksPerSec(); // aproximação: cliques (inclui Escudeiros) por passo
       if (!F.isBoss(z)) {
         const tk = hp / e + 0.475;
         t += KILLS(tk);
         gainGold(F.baseGold(z) * F.killsPerZone(), F.killsPerZone());
-        S.stats.clicks += CPS * F.killsPerZone() * tk;
+        S.stats.clicks += clicksPerSec() * F.killsPerZone() * tk;
         advance();
         continue;
       }
-      const final = z === F.FINAL_ZONE;
-      const hpB = hp * (final ? F.BAL.finalHp : F.BAL.bossHp);
-      const limit = F.bossTime() * (final ? 2 : 1);
+      const hpB = hp * F.BAL.bossHp;
+      const limit = F.bossTime();
       const tk = hpB / e;
       const burstReady = t - lastBurst >= 600 * F.cdMult();
       const limitBurst = limit + (unlocked('muralha') ? 15 : 0);
       if (tk <= limit || (burstReady && burstDamage(limitBurst) >= hpB)) {
         if (tk > limit) lastBurst = t;
         t += Math.min(tk, limitBurst) + 0.475;
-        gainGold(F.baseGold(z) * (final ? 100 : 6), 1);
+        gainGold(F.baseGold(z) * 6, 1);
         S.stats.bosses++;
-        if (final && !S.stats.finalBeaten) { S.stats.finalBeaten = true; finalAt = t; checkAch(); gemsAtFinal = S.stats.gemsTotal; acAtFinal = S.ac.owned; }
         advance();
+        if (S.maxZone > END && finalAt === null) { finalAt = t; checkAch(); gemsAtFinal = S.stats.gemsTotal; acAtFinal = S.ac.owned; }
         if (finalAt !== null && opts.stopAtFinal !== false) break;
         continue;
       }
@@ -212,9 +217,9 @@
     const h = (s) => (s / 3600).toFixed(1) + 'h';
     const lines = [];
     lines.push(`Robô: ${CPS} cliques/s · BAL ${JSON.stringify(F.BAL)}`);
-    lines.push(`Tempo simulado: ${h(t)} · renascimentos: ${runs.length} · escudeiros: ${S.ac.owned} (no chefe final: ${acAtFinal}) · gemas totais: ${S.stats.gemsTotal} (no chefe final: ${gemsAtFinal}) · Botas: ${F.rl('marcha')} · faltam: ${F.ACH.filter((a) => !S.achievements[a.id]).map((a) => a.id).join(",")} · conquistas: ${Object.keys(S.achievements).length}/${F.ACH.length}`);
+    lines.push(`Tempo simulado: ${h(t)} · renascimentos: ${runs.length} · escudeiros: ${S.ac.owned} (na zona ${END}: ${acAtFinal}) · gemas totais: ${S.stats.gemsTotal} (na zona ${END}: ${gemsAtFinal}) · Botas: ${F.rl('marcha')} · Bússola: ${F.rl('atalho')} · 1º Escudeiro: ${firstAc !== null ? h(firstAc) : '—'} · 5º: ${fifthAc !== null ? h(fifthAc) : '—'} · faltam: ${F.ACH.filter((a) => !S.achievements[a.id]).map((a) => a.id).join(",")} · conquistas: ${Object.keys(S.achievements).length}/${F.ACH.length}`);
     lines.push('Zona → tempo total: ' + MARKS.map((m) => `${m}: ${marks[m] !== undefined ? h(marks[m]) : '—'}`).join(' · '));
-    lines.push(`Chefe final: ${finalAt !== null ? h(finalAt) : 'não alcançado'}`);
+    lines.push(`Zona ${END}: ${finalAt !== null ? h(finalAt) : 'não alcançada'}`);
     lines.push('Jornadas (início→fim, zona máx, Égides):');
     runs.slice(0, 8).forEach((r, i) => lines.push(`  #${i + 1}: ${h(r.start)}→${h(r.end)} z${r.maxZone} +${r.souls}`));
     if (runs.length > 8) {

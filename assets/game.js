@@ -2,6 +2,13 @@
 'use strict';
 (() => {
   // ======================================================================
+  // Idioma: textos em português são a chave; assets/i18n.js traz as traduções
+  // ======================================================================
+  const LANG = window.FL_LANG === 'en' ? 'en' : 'pt';
+  const DICT = (window.FL_I18N && window.FL_I18N[LANG]) || {};
+  function T(s, v) { let r = DICT[s] || s; if (v) for (const k in v) r = r.split('{' + k + '}').join(v[k]); return r; }
+  const DEC = LANG === 'en' ? '.' : ','; // separador decimal
+  // ======================================================================
   // Constantes
   // ======================================================================
   const W = 900, H = 440, GROUND = 368, HX = 250, MX = 640;
@@ -21,16 +28,16 @@
     if (n < 0) return '-' + fmt(-n);
     if (n < 1000) {
       const s = (n < 100 && n % 1 !== 0) ? (Math.floor(n * 10) / 10).toString() : Math.floor(n).toString();
-      return s.replace('.', ',');
+      return s.replace('.', DEC);
     }
     let e = Math.floor(Math.log10(n) / 3);
     let v = n / Math.pow(1000, e);
     if (v >= 1000) { e++; v /= 1000; }
     if (e < UNITS.length) {
       const s = v < 10 ? (Math.floor(v * 100) / 100).toFixed(2) : v < 100 ? (Math.floor(v * 10) / 10).toFixed(1) : Math.floor(v).toString();
-      return s.replace('.', ',') + UNITS[e];
+      return s.replace('.', DEC) + UNITS[e];
     }
-    return n.toExponential(2).replace('e+', 'e').replace('.', ',');
+    return n.toExponential(2).replace('e+', 'e').replace('.', DEC);
   }
   function fmtTime(s) {
     s = Math.max(0, Math.floor(s));
@@ -39,7 +46,7 @@
     if (m > 0) return `${m}m ${String(sec).padStart(2, '0')}s`;
     return `${sec}s`;
   }
-  const pct = (x) => (Math.round(x * 1000) / 10).toString().replace('.', ',') + '%';
+  const pct = (x) => (Math.round(x * 1000) / 10).toString().replace('.', DEC) + '%';
   function roman(n) {
     const map = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
     let r = '';
@@ -51,120 +58,119 @@
   // Dados do jogo
   // ======================================================================
   const TRAININGS = [
-    { id: 'forca', icon: '💪', name: 'Força do Braço', type: 'click', base: 5, growth: 1.07, per: 1, unlock: 1,
-      desc: 'Golpes de escudo mais pesados. Aumenta o dano por clique.' },
-    { id: 'arremesso', icon: '🛡️', name: 'Arremesso de Escudo', type: 'dps', base: 25, growth: 1.07, per: 1.5, unlock: 1,
-      desc: 'Um escudo espectral é arremessado sozinho contra o inimigo.' },
-    { id: 'giro', icon: '🌀', name: 'Escudo Giratório', type: 'dps', base: 600, growth: 1.072, per: 10, unlock: 3,
-      desc: 'Os escudos giram ao redor de Flistaile cortando tudo.' },
-    { id: 'eco', icon: '🔔', name: 'Eco do Impacto', type: 'dps', base: 2.5e4, growth: 1.075, per: 90, unlock: 8,
-      desc: 'Cada pancada ecoa e golpeia de novo.' },
-    { id: 'bastiao', icon: '🔥', name: 'Fúria do Bastião', type: 'dps', base: 1.5e6, growth: 1.08, per: 800, unlock: 15,
-      desc: 'A defesa vira ataque: os escudos ardem em chamas.' },
-    { id: 'tempestade', icon: '⛈️', name: 'Tempestade de Escudos', type: 'dps', base: 2e8, growth: 1.085, per: 1e4, unlock: 25,
-      desc: 'Uma chuva de escudos de luz cai do céu.' },
-    { id: 'cometa', icon: '☄️', name: 'Cometa de Égide', type: 'dps', base: 5e10, growth: 1.09, per: 1.5e5, unlock: 40,
-      desc: 'Flistaile lança o escudo como um cometa.' },
-    { id: 'eclipse', icon: '🌑', name: 'Eclipse Gêmeo', type: 'dps', base: 2e13, growth: 1.095, per: 3e6, unlock: 60,
-      desc: 'Os dois escudos se unem e apagam o sol do inimigo.' },
-    { id: 'juramento', icon: '⚜️', name: 'Juramento Eterno', type: 'dps', base: 1e19, growth: 1.1, per: 4e9, unlock: 100,
-      desc: 'Flistaile jura proteger Égide, e cada escudo responde ao chamado.' },
-    { id: 'genese', icon: '🌌', name: 'Gênese da Égide', type: 'dps', base: 1e27, growth: 1.105, per: 2e13, unlock: 160,
-      desc: 'O poder que forjou o primeiro escudo do mundo desperta.' },
+    { id: 'forca', icon: '💪', name: T('Força do Braço'), type: 'click', base: 5, growth: 1.07, per: 1, unlock: 1,
+      desc: T('Golpes de escudo mais pesados. Aumenta o dano por clique.') },
+    { id: 'arremesso', icon: '🛡️', name: T('Arremesso de Escudo'), type: 'dps', base: 25, growth: 1.07, per: 1.5, unlock: 1,
+      desc: T('Um escudo espectral é arremessado sozinho contra o inimigo.') },
+    { id: 'giro', icon: '🌀', name: T('Escudo Giratório'), type: 'dps', base: 600, growth: 1.072, per: 10, unlock: 3,
+      desc: T('Os escudos giram ao redor de Flistaile cortando tudo.') },
+    { id: 'eco', icon: '🔔', name: T('Eco do Impacto'), type: 'dps', base: 2.5e4, growth: 1.075, per: 90, unlock: 8,
+      desc: T('Cada pancada ecoa e golpeia de novo.') },
+    { id: 'bastiao', icon: '🔥', name: T('Fúria do Bastião'), type: 'dps', base: 1.5e6, growth: 1.08, per: 800, unlock: 15,
+      desc: T('A defesa vira ataque: os escudos ardem em chamas.') },
+    { id: 'tempestade', icon: '⛈️', name: T('Tempestade de Escudos'), type: 'dps', base: 2e8, growth: 1.085, per: 1e4, unlock: 25,
+      desc: T('Uma chuva de escudos de luz cai do céu.') },
+    { id: 'cometa', icon: '☄️', name: T('Cometa de Égide'), type: 'dps', base: 5e10, growth: 1.09, per: 1.5e5, unlock: 40,
+      desc: T('Flistaile lança o escudo como um cometa.') },
+    { id: 'eclipse', icon: '🌑', name: T('Eclipse Gêmeo'), type: 'dps', base: 2e13, growth: 1.095, per: 3e6, unlock: 60,
+      desc: T('Os dois escudos se unem e apagam o sol do inimigo.') },
+    { id: 'juramento', icon: '⚜️', name: T('Juramento Eterno'), type: 'dps', base: 1e19, growth: 1.1, per: 4e9, unlock: 100,
+      desc: T('Flistaile jura proteger Égide, e cada escudo responde ao chamado.') },
+    { id: 'genese', icon: '🌌', name: T('Gênese da Égide'), type: 'dps', base: 1e27, growth: 1.105, per: 2e13, unlock: 160,
+      desc: T('O poder que forjou o primeiro escudo do mundo desperta.') },
   ];
 
   const ATTRS = [
-    { id: 'precisao', icon: '🎯', name: 'Precisão', base: 150, growth: 1.55, max: 50, unlock: 1,
-      desc: '+1% de chance de golpe crítico (máx. 50%).' },
-    { id: 'impacto', icon: '💥', name: 'Impacto Esmagador', base: 400, growth: 1.6, unlock: 1,
-      desc: '+50% de dano nos golpes críticos.' },
-    { id: 'ganancia', icon: '💰', name: 'Ganância', base: 80, growth: 2.2, unlock: 1,
-      desc: '+15% de ouro por criatura (multiplicativo).' },
-    { id: 'sinergia', icon: '🔗', name: 'Sinergia', base: 3000, growth: 2.2, max: 25, unlock: 6,
-      desc: 'Cada golpe recebe +1% do seu DPS.' },
+    { id: 'precisao', icon: '🎯', name: T('Precisão'), base: 150, growth: 1.55, max: 50, unlock: 1,
+      desc: T('+1% de chance de golpe crítico (máx. 50%).') },
+    { id: 'impacto', icon: '💥', name: T('Impacto Esmagador'), base: 400, growth: 1.6, unlock: 1,
+      desc: T('+50% de dano nos golpes críticos.') },
+    { id: 'ganancia', icon: '💰', name: T('Ganância'), base: 80, growth: 2.2, unlock: 1,
+      desc: T('+15% de ouro por criatura (multiplicativo).') },
+    { id: 'sinergia', icon: '🔗', name: T('Sinergia'), base: 3000, growth: 2.2, max: 25, unlock: 6,
+      desc: T('Cada golpe recebe +1% do seu DPS.') },
   ];
 
   const TIERS = [
-    { n: 'Madeira', c: '#9a6532', r: '#5a3a1a' },
-    { n: 'Couro Batido', c: '#a8743e', r: '#6b4423' },
-    { n: 'Bronze', c: '#cd7f32', r: '#7d4a1a' },
-    { n: 'Ferro', c: '#8e959c', r: '#4f555c' },
-    { n: 'Aço', c: '#c4ccd4', r: '#6e7882' },
-    { n: 'Prata', c: '#e8edf3', r: '#8e9aa8' },
-    { n: 'Ouro', c: '#ffd24a', r: '#a87e12' },
-    { n: 'Mithril', c: '#a8f0ff', r: '#3f9cb8', glow: '#a8f0ff' },
-    { n: 'Adamantina', c: '#8a52ff', r: '#3d1a8a', glow: '#b48aff' },
-    { n: 'Rúnico', c: '#3cffb4', r: '#147a52', glow: '#3cffb4' },
-    { n: 'Dracônico', c: '#ff5a2a', r: '#7a1606', glow: '#ff7a2a' },
-    { n: 'Celestial', c: '#fff6c8', r: '#c9a43a', glow: '#fff2a0' },
-    { n: 'Abissal', c: '#3a1a5a', r: '#ff2a9a', glow: '#ff2a9a' },
-    { n: 'Eterno', c: '#ffffff', r: '#ffc800', glow: '#ffffff' },
+    { n: T('Madeira'), c: '#9a6532', r: '#5a3a1a' },
+    { n: T('Couro Batido'), c: '#a8743e', r: '#6b4423' },
+    { n: T('Bronze'), c: '#cd7f32', r: '#7d4a1a' },
+    { n: T('Ferro'), c: '#8e959c', r: '#4f555c' },
+    { n: T('Aço'), c: '#c4ccd4', r: '#6e7882' },
+    { n: T('Prata'), c: '#e8edf3', r: '#8e9aa8' },
+    { n: T('Ouro'), c: '#ffd24a', r: '#a87e12' },
+    { n: T('Mithril'), c: '#a8f0ff', r: '#3f9cb8', glow: '#a8f0ff' },
+    { n: T('Adamantina'), c: '#8a52ff', r: '#3d1a8a', glow: '#b48aff' },
+    { n: T('Rúnico'), c: '#3cffb4', r: '#147a52', glow: '#3cffb4' },
+    { n: T('Dracônico'), c: '#ff5a2a', r: '#7a1606', glow: '#ff7a2a' },
+    { n: T('Celestial'), c: '#fff6c8', r: '#c9a43a', glow: '#fff2a0' },
+    { n: T('Abissal'), c: '#3a1a5a', r: '#ff2a9a', glow: '#ff2a9a' },
+    { n: T('Eterno'), c: '#ffffff', r: '#ffc800', glow: '#ffffff' },
   ];
   const tierOf = (l) => TIERS[Math.min(l, TIERS.length - 1)];
   const tierName = (l) => l < TIERS.length ? TIERS[l].n : `${TIERS[TIERS.length - 1].n} +${l - TIERS.length + 1}`;
 
   const SKILLS = [
-    { id: 'furia', icon: '⚔️', name: 'Fúria Dupla', dur: 30, cd: 300, unlock: 10, desc: 'DPS ×2 por 30s.' },
-    { id: 'rajada', icon: '👊', name: 'Rajada', dur: 30, cd: 420, unlock: 25, desc: '10 golpes automáticos por segundo durante 30s.' },
-    { id: 'falcao', icon: '🦅', name: 'Olho do Falcão', dur: 30, cd: 480, unlock: 45, desc: '+50% de chance de crítico por 30s.' },
-    { id: 'ouro', icon: '🪙', name: 'Chuva de Ouro', dur: 30, cd: 600, unlock: 70, desc: 'Ouro ×3 por 30s.' },
-    { id: 'sismo', icon: '💢', name: 'Impacto Sísmico', dur: 0, cd: 600, unlock: 100, desc: 'Causa de uma vez 60s de DPS + 100 golpes.' },
-    { id: 'grito', icon: '📯', name: 'Grito de Guerra', dur: 30, cd: 600, unlock: 140, desc: 'Golpes ×3 por 30s.' },
-    { id: 'muralha', icon: '🧱', name: 'Muralha do Tempo', dur: 15, cd: 900, unlock: 185, desc: 'Congela o relógio do chefe por 15s.' },
-    { id: 'ima', icon: '🧲', name: 'Ímã de Tesouros', dur: 30, cd: 1200, unlock: 240, desc: 'Baús Vivos aparecem muito mais por 30s.' },
-    { id: 'eco', icon: '⏪', name: 'Eco Temporal', dur: 0, cd: 3600, unlock: 310, desc: 'Recarrega na hora todas as outras habilidades.' },
-    { id: 'ascensao', icon: '🌟', name: 'Ascensão Gêmea', dur: 30, cd: 1800, unlock: 390, desc: 'Todo o dano ×5 por 30s.' },
+    { id: 'furia', icon: '⚔️', name: T('Fúria Dupla'), dur: 30, cd: 300, unlock: 10, desc: T('DPS ×2 por 30s.') },
+    { id: 'rajada', icon: '👊', name: T('Rajada'), dur: 30, cd: 420, unlock: 25, desc: T('10 golpes automáticos por segundo durante 30s.') },
+    { id: 'falcao', icon: '🦅', name: T('Olho do Falcão'), dur: 30, cd: 480, unlock: 45, desc: T('+50% de chance de crítico por 30s.') },
+    { id: 'ouro', icon: '🪙', name: T('Chuva de Ouro'), dur: 30, cd: 600, unlock: 70, desc: T('Ouro ×3 por 30s.') },
+    { id: 'sismo', icon: '💢', name: T('Impacto Sísmico'), dur: 0, cd: 600, unlock: 100, desc: T('Causa de uma vez 60s de DPS + 100 golpes.') },
+    { id: 'grito', icon: '📯', name: T('Grito de Guerra'), dur: 30, cd: 600, unlock: 140, desc: T('Golpes ×3 por 30s.') },
+    { id: 'muralha', icon: '🧱', name: T('Muralha do Tempo'), dur: 15, cd: 900, unlock: 185, desc: T('Congela o relógio do chefe por 15s.') },
+    { id: 'ima', icon: '🧲', name: T('Ímã de Tesouros'), dur: 30, cd: 1200, unlock: 240, desc: T('Baús Vivos aparecem muito mais por 30s.') },
+    { id: 'eco', icon: '⏪', name: T('Eco Temporal'), dur: 0, cd: 3600, unlock: 310, desc: T('Recarrega na hora todas as outras habilidades.') },
+    { id: 'ascensao', icon: '🌟', name: T('Ascensão Gêmea'), dur: 30, cd: 1800, unlock: 390, desc: T('Todo o dano ×5 por 30s.') },
   ];
   const SKILL_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 
   const RELICS = [
-    { id: 'egide', icon: '🏺', name: 'Égide Ancestral', desc: '+25% de todo o dano por nível.', cost: (l) => l + 1 },
-    { id: 'bolsa', icon: '👝', name: 'Bolsa do Andarilho', desc: '+20% de ouro por nível.', cost: (l) => l + 1 },
-    { id: 'mao', icon: '🧤', name: 'Luvas do Escudeiro', desc: 'Escudeiros trabalham 20% mais rápido.', cost: (l) => (l + 1) * 2, max: 20 },
-    { id: 'ampulheta', icon: '⏳', name: 'Ampulheta de Bronze', desc: '+3s para derrotar chefes.', cost: (l) => Math.pow(2, l), max: 10 },
-    { id: 'pressa', icon: '📜', name: 'Pergaminho da Pressa', desc: 'Habilidades recarregam 4% mais rápido.', cost: (l) => 2 + l * 2, max: 15 },
-    { id: 'ferreiro', icon: '🔨', name: 'Bênção do Ferreiro', desc: 'Forjar escudos fica 4% mais barato.', cost: (l) => 2 + l * 2, max: 15 },
-    { id: 'tesouro', icon: '🗝️', name: 'Faro de Tesouro', desc: '+1% de chance de aparecer um Baú Vivo.', cost: (l) => 3 + l, max: 10 },
-    { id: 'marcha', icon: '🥾', name: 'Botas da Marcha', desc: 'Precisa derrotar 1 criatura a menos para liberar a próxima zona (mínimo 5).', cost: (l) => 2500 * Math.pow(18, l), max: 5 },
+    { id: 'egide', icon: '🏺', name: T('Égide Ancestral'), desc: T('+25% de todo o dano por nível.'), cost: (l) => l + 1 },
+    { id: 'bolsa', icon: '👝', name: T('Bolsa do Andarilho'), desc: T('+20% de ouro por nível.'), cost: (l) => l + 1 },
+    { id: 'mao', icon: '🧤', name: T('Luvas do Escudeiro'), desc: T('Escudeiros trabalham 20% mais rápido.'), cost: (l) => (l + 1) * 2, max: 20 },
+    { id: 'ampulheta', icon: '⏳', name: T('Ampulheta de Bronze'), desc: T('+3s para derrotar chefes.'), cost: (l) => Math.pow(2, l), max: 10 },
+    { id: 'pressa', icon: '📜', name: T('Pergaminho da Pressa'), desc: T('Habilidades recarregam 4% mais rápido.'), cost: (l) => 2 + l * 2, max: 15 },
+    { id: 'ferreiro', icon: '🔨', name: T('Bênção do Ferreiro'), desc: T('Forjar escudos fica 4% mais barato.'), cost: (l) => 2 + l * 2, max: 15 },
+    { id: 'tesouro', icon: '🗝️', name: T('Faro de Tesouro'), desc: T('+1% de chance de aparecer um Baú Vivo.'), cost: (l) => 3 + l, max: 10 },
+    { id: 'marcha', icon: '🥾', name: T('Botas da Marcha'), desc: T('Precisa derrotar 1 criatura a menos para liberar a próxima zona (mínimo 5).'), cost: (l) => 2500 * Math.pow(18, l), max: 5 },
+    { id: 'atalho', icon: '🧭', name: T('Bússola do Atalho'), desc: T('Ao renascer, começa 5 zonas mais à frente, já com o ouro que essas zonas dariam.'), cost: (l) => Math.round(100 * Math.pow(2.5, l)), max: 20 },
   ];
 
   // Escudeiros (auto clickers): comprados com gemas, ficam após renascer
-  const AC_COSTS = [3, 6, 10, 16, 25, 40, 60, 85, 120, 160];
+  const AC_COSTS = [40, 45, 50, 50, 50, 55, 55, 60, 60, 60];
   const FREE_GEM_CAP = AC_COSTS.reduce((a, b) => a + b, 0); // 525: o jogo dá só o suficiente para 10
   const AC_BASE_RATE = 5;
-  const FINAL_ZONE = 500;
 
   const BIOMES = [
-    { name: 'Campos Verdejantes', lore: 'Onde tudo começa: gosmas e lobos rondam as fazendas de Égide.', sky: ['#7ec0ff', '#d6efff'], hills: ['#8fcf7a', '#6eb35a'], ground: '#5fa83c', dirt: '#7a5a34', fx: 'leaves', clouds: true, sun: '#fff6c0',
+    { name: T('Campos Verdejantes'), lore: T('Onde tudo começa: gosmas e lobos rondam as fazendas de Égide.'), sky: ['#7ec0ff', '#d6efff'], hills: ['#8fcf7a', '#6eb35a'], ground: '#5fa83c', dirt: '#7a5a34', fx: 'leaves', clouds: true, sun: '#fff6c0',
       variants: [['Outonal', 'Outonal', '#d98a2b'], ['Florido', 'Florida', '#e58fb6']],
       monsters: [['Gosma', 'slime', '#6ad04a'], ['Cogumelo Raivoso', 'mushroom', '#d9473f'], ['Lobo Cinzento', 'beast', '#8a8f99'], ['Goblin Saqueador', 'goblin', '#7cb342', 'm'], ['Planta Faminta', 'plant', '#4caf50', 'f']] },
-    { name: 'Floresta Sombria', lore: 'As árvores sussurram. Algo voa entre os galhos.', sky: ['#1e3a2e', '#5f8a66'], hills: ['#2f5a3a', '#244a2e'], ground: '#2f5a2a', dirt: '#3e2f22', fx: 'fireflies', moon: '#e8f5d0',
+    { name: T('Floresta Sombria'), lore: T('As árvores sussurram. Algo voa entre os galhos.'), sky: ['#1e3a2e', '#5f8a66'], hills: ['#2f5a3a', '#244a2e'], ground: '#2f5a2a', dirt: '#3e2f22', fx: 'fireflies', moon: '#e8f5d0',
       variants: [['Musgoso', 'Musgosa', '#4f7a3a'], ['Noturno', 'Noturna', '#2e2a48']],
       monsters: [['Morcego Noturno', 'bat', '#5b3f7a'], ['Espírito do Bosque', 'ghost', '#9fe0c0'], ['Lobo Sombrio', 'beast', '#3e3a52'], ['Aranha da Mata', 'spider', '#5a4632', 'f'], ['Planta Carnívora', 'plant', '#3f8f3a', 'f']] },
-    { name: 'Cavernas de Cristal', lore: 'Cristais brilham no escuro e golems guardam cada veio.', sky: ['#15142b', '#3a3670'], hills: ['#2c2a52', '#232145'], ground: '#4a4560', dirt: '#2f2b40', fx: 'sparkle', stars: true, crystals: true,
+    { name: T('Cavernas de Cristal'), lore: T('Cristais brilham no escuro e golems guardam cada veio.'), sky: ['#15142b', '#3a3670'], hills: ['#2c2a52', '#232145'], ground: '#4a4560', dirt: '#2f2b40', fx: 'sparkle', stars: true, crystals: true,
       variants: [['Ametista', 'Ametista', '#9a5ae0'], ['Safira', 'Safira', '#3a7ae0']],
       monsters: [['Golem de Cristal', 'golem', '#7fd6ff'], ['Olho Errante', 'eye', '#c86bff'], ['Gosma Cristalina', 'slime', '#58e0e0'], ['Aranha de Cristal', 'spider', '#7fb0ff', 'f'], ['Esqueleto Mineiro', 'skeleton', '#e8e0cc', 'm']] },
-    { name: 'Deserto Escaldante', lore: 'O sol castiga. Nas dunas, os mortos ainda caminham.', sky: ['#f3a54e', '#ffe7a8'], hills: ['#e6b46a', '#d49a50'], ground: '#dcae62', dirt: '#b5823e', fx: 'dust', sun: '#fff1b0',
+    { name: T('Deserto Escaldante'), lore: T('O sol castiga. Nas dunas, os mortos ainda caminham.'), sky: ['#f3a54e', '#ffe7a8'], hills: ['#e6b46a', '#d49a50'], ground: '#dcae62', dirt: '#b5823e', fx: 'dust', sun: '#fff1b0',
       variants: [['Arenoso', 'Arenosa', '#d8b070'], ['Escaldante', 'Escaldante', '#e0602a']],
       monsters: [['Chacal de Areia', 'beast', '#c08a4a'], ['Múmia Errante', 'ghost', '#e8dcb5'], ['Golem de Arenito', 'golem', '#d2a35f'], ['Serpente das Dunas', 'serpent', '#d9a441', 'f'], ['Esqueleto do Deserto', 'skeleton', '#f0e2c0', 'm']] },
-    { name: 'Pântano Pútrido', lore: 'O ar pesa. Cada passo afunda na lama tóxica.', sky: ['#3d4a32', '#8a9a66'], hills: ['#4f6038', '#3e4d2c'], ground: '#4a5a30', dirt: '#33301e', fx: 'spores',
+    { name: T('Pântano Pútrido'), lore: T('O ar pesa. Cada passo afunda na lama tóxica.'), sky: ['#3d4a32', '#8a9a66'], hills: ['#4f6038', '#3e4d2c'], ground: '#4a5a30', dirt: '#33301e', fx: 'spores',
       variants: [['Lodoso', 'Lodosa', '#5d5a2c'], ['Venenoso', 'Venenosa', '#8a3fbf']],
       monsters: [['Gosma Tóxica', 'slime', '#9acd32'], ['Cogumelo Venenoso', 'mushroom', '#8a4fbf'], ['Olho do Lodo', 'eye', '#7aa83a'], ['Serpente do Lodo', 'serpent', '#5f7a2a', 'f'], ['Goblin do Brejo', 'goblin', '#6b8e23', 'm']] },
-    { name: 'Tundra Congelada', lore: 'Um vento cortante. Os escudos de Flistaile ficam cobertos de gelo.', sky: ['#8fb9dc', '#eef7ff'], hills: ['#dbe9f5', '#c3d8ea'], ground: '#e9f3fb', dirt: '#9fb5c8', fx: 'snow', clouds: true,
+    { name: T('Tundra Congelada'), lore: T('Um vento cortante. Os escudos de Flistaile ficam cobertos de gelo.'), sky: ['#8fb9dc', '#eef7ff'], hills: ['#dbe9f5', '#c3d8ea'], ground: '#e9f3fb', dirt: '#9fb5c8', fx: 'snow', clouds: true,
       variants: [['Ártico', 'Ártica', '#bfe6ff'], ['Nevado', 'Nevada', '#f4f8ff']],
       monsters: [['Lobo do Gelo', 'beast', '#cfe6f5'], ['Golem de Gelo', 'golem', '#9fd8ff'], ['Espectro Gélido', 'ghost', '#bfe8ff'], ['Goblin da Neve', 'goblin', '#9fc3d6', 'm'], ['Aranha Glacial', 'spider', '#bfe0f5', 'f']] },
-    { name: 'Cratera Vulcânica', lore: 'O chão ferve. Até as gosmas aqui são de magma.', sky: ['#2a0a08', '#a3361a'], hills: ['#4a1a12', '#33110c'], ground: '#3b2420', dirt: '#24130f', fx: 'embers', lava: true,
+    { name: T('Cratera Vulcânica'), lore: T('O chão ferve. Até as gosmas aqui são de magma.'), sky: ['#2a0a08', '#a3361a'], hills: ['#4a1a12', '#33110c'], ground: '#3b2420', dirt: '#24130f', fx: 'embers', lava: true,
       variants: [['Incandescente', 'Incandescente', '#ffb43a'], ['Carbonizado', 'Carbonizada', '#3a2e2a']],
       monsters: [['Gosma de Magma', 'slime', '#ff6a1a'], ['Morcego Ígneo', 'bat', '#ff4a2a'], ['Golem de Obsidiana', 'golem', '#3a2f45'], ['Serpente de Fogo', 'serpent', '#ff5a1a', 'f'], ['Esqueleto Ardente', 'skeleton', '#ffcf9a', 'm']] },
-    { name: 'Ruínas Celestes', lore: 'Templos flutuam acima das nuvens, vigiados por olhos dourados.', sky: ['#6f7fff', '#ffd6f5'], hills: ['#c8bfff', '#b0a6f0'], ground: '#cfc8ec', dirt: '#9a90c8', fx: 'motes', clouds: true,
+    { name: T('Ruínas Celestes'), lore: T('Templos flutuam acima das nuvens, vigiados por olhos dourados.'), sky: ['#6f7fff', '#ffd6f5'], hills: ['#c8bfff', '#b0a6f0'], ground: '#cfc8ec', dirt: '#9a90c8', fx: 'motes', clouds: true,
       variants: [['Estelar', 'Estelar', '#7fa0ff'], ['Rosado', 'Rosada', '#ffa8d8']],
       monsters: [['Olho Celestial', 'eye', '#ffd84a'], ['Guardião Alado', 'bat', '#f0f0ff'], ['Espírito Astral', 'ghost', '#c9a8ff'], ['Planta Celeste', 'plant', '#ff9ad5', 'f'], ['Serpente Alada', 'serpent', '#a8e0ff', 'f']] },
-    { name: 'Abismo Eterno', lore: 'O fim do mundo conhecido. Lá no fundo, algo devora estrelas.', sky: ['#05030d', '#2a0f3d'], hills: ['#1a0a2a', '#12061f'], ground: '#1a0f26', dirt: '#0d0714', fx: 'void', stars: true,
+    { name: T('Abismo Eterno'), lore: T('O fim do mundo conhecido. Lá no fundo, algo devora estrelas.'), sky: ['#05030d', '#2a0f3d'], hills: ['#1a0a2a', '#12061f'], ground: '#1a0f26', dirt: '#0d0714', fx: 'void', stars: true,
       variants: [['Abissal', 'Abissal', '#2a1a5a'], ['Carmesim', 'Carmesim', '#c0103a']],
       monsters: [['Devorador', 'beast', '#6a1a8a'], ['Olho do Vazio', 'eye', '#ff2a6a'], ['Sombra Primordial', 'ghost', '#4a3a7a'], ['Aranha do Vazio', 'spider', '#3a2a4a', 'f'], ['Esqueleto Ancestral', 'skeleton', '#b8a8d8', 'm']] },
   ];
-  // as últimas 10 zonas antes do chefe final são sempre no Abismo
-  const biomeIndex = (z) => (z > FINAL_ZONE - 10 && z <= FINAL_ZONE ? BIOMES.length - 1 : Math.floor((z - 1) / 10) % BIOMES.length);
+  const biomeIndex = (z) => Math.floor((z - 1) / 10) % BIOMES.length;
   const biomeOf = (z) => BIOMES[biomeIndex(z)];
 
   // Conquistas: cada uma dá +3% de todo o dano; algumas dão gemas
@@ -173,20 +179,20 @@
     // cur(): valor atual; goal: meta. unit: como mostrar o que falta
     const add = (id, icon, name, desc, cur, goal, gems, unit) => ACH.push({ id, icon, name, desc, cur, goal, unit: unit || '', test: () => cur() >= goal, gems: gems || 0 });
     const minShield = () => Math.min(S.shields.left, S.shields.right);
-    [10, 25, 50, 100, 150, 200, 300, 400].forEach((z, i) => add('z' + z, '🗺️', `Explorador ${roman(i + 1)}`, `Alcance a zona ${z}.`, () => S.stats.maxZoneEver, z, [5, 8, 12, 18, 25, 30, 40, 65][i], 'zona'));
-    add('final', '👑', 'Fim do Devorador', `Derrote o chefe final da zona ${FINAL_ZONE}.`, () => (S.stats.finalBeaten ? FINAL_ZONE : Math.min(S.stats.maxZoneEver, FINAL_ZONE - 1)), FINAL_ZONE, 40, 'zona');
-    [100, 1e3, 1e4, 1e5, 1e6].forEach((n, i) => add('k' + n, '⚔️', `Caçador ${roman(i + 1)}`, `Derrote ${fmt(n)} criaturas.`, () => S.stats.kills, n, [3, 5, 8, 12, 0][i], 'criatura'));
-    [10, 100, 1000, 5000].forEach((n, i) => add('b' + n, '☠️', `Matador de Chefes ${roman(i + 1)}`, `Derrote ${fmt(n)} chefes.`, () => S.stats.bosses, n, [5, 10, 15, 20][i], 'chefe'));
-    [1000, 1e4, 1e5, 1e6].forEach((n, i) => add('c' + n, '👆', `Braço de Ferro ${roman(i + 1)}`, `Dê ${fmt(n)} golpes com as próprias mãos.`, () => S.stats.clicks, n, [3, 6, 10, 15][i], 'golpe'));
-    [1e6, 1e15, 1e30, 1e60, 1e100].forEach((n, i) => add('g' + i, '💰', `Tesoureiro ${roman(i + 1)}`, `Junte ${fmt(n)} de ouro no total.`, () => S.stats.goldTotal, n, [3, 6, 10, 15, 20][i], 'ouro'));
-    [1, 5, 20, 50].forEach((n, i) => add('p' + n, '✨', `Renascido ${roman(i + 1)}`, `Renasça ${n} vez${n > 1 ? 'es' : ''}.`, () => S.stats.prestiges, n, [6, 10, 15, 20][i], 'renascimento'));
-    [10, 100, 500].forEach((n, i) => add('t' + n, '🗝️', `Caçador de Tesouros ${roman(i + 1)}`, `Abra ${n} Baús Vivos.`, () => S.stats.chests, n, [4, 8, 12][i], 'baú'));
-    add('mithril', '🛡️', 'Mithril nos Dois Braços', 'Forje os dois escudos até Mithril.', minShield, 7, 8, 'forja');
-    add('eterno', '💠', 'Escudos Eternos', 'Forje os dois escudos até Eterno.', minShield, 13, 12, 'forja');
-    add('ac1', '🧤', 'Primeiro Escudeiro', 'Contrate um Escudeiro.', () => S.ac.owned, 1, 3, 'escudeiro');
-    add('ac10', '🎖️', 'Exército de Escudeiros', 'Tenha 10 Escudeiros.', () => S.ac.owned, 10, 0, 'escudeiro');
-    add('skills', '📖', 'Mestre das Técnicas', 'Use cada uma das 10 habilidades.', () => Object.keys(S.stats.skillUses || {}).length, SKILLS.length, 8, 'habilidade');
-    add('lenda', '🏋️', 'Lenda do Treino', 'Leve um treino ao nível 1000.', () => Math.max(0, ...Object.values(S.trainings)), 1000, 10, 'nível');
+    const nm = (base, i) => `${T(base)} ${roman(i + 1)}`;
+    [10, 25, 50, 100, 150, 200, 300, 400, 500].forEach((z, i) => add('z' + z, '🗺️', nm('Explorador', i), T('Alcance a zona {n}.', { n: z }), () => S.stats.maxZoneEver, z, [0, 1, 3, 6, 16, 30, 50, 65, 77][i], 'zona'));
+    [100, 1e3, 1e4, 1e5, 1e6].forEach((n, i) => add('k' + n, '⚔️', nm('Caçador', i), T('Derrote {n} criaturas.', { n: fmt(n) }), () => S.stats.kills, n, [0, 2, 8, 17, 0][i], 'criatura'));
+    [10, 100, 1000, 5000].forEach((n, i) => add('b' + n, '☠️', nm('Matador de Chefes', i), T('Derrote {n} chefes.', { n: fmt(n) }), () => S.stats.bosses, n, [0, 6, 22, 34][i], 'chefe'));
+    [1000, 1e4, 1e5, 1e6].forEach((n, i) => add('c' + n, '👆', nm('Braço de Ferro', i), T('Dê {n} golpes (seus ou dos Escudeiros).', { n: fmt(n) }), () => S.stats.clicks, n, [0, 4, 14, 22][i], 'golpe'));
+    [1e6, 1e15, 1e30, 1e60, 1e100].forEach((n, i) => add('g' + i, '💰', nm('Tesoureiro', i), T('Junte {n} de ouro no total.', { n: fmt(n) }), () => S.stats.goldTotal, n, [0, 4, 12, 20, 27][i], 'ouro'));
+    [1, 5, 20, 50].forEach((n, i) => add('p' + n, '✨', nm('Renascido', i), n > 1 ? T('Renasça {n} vezes.', { n }) : T('Renasça 1 vez.'), () => S.stats.prestiges, n, [3, 10, 15, 22][i], 'renascimento'));
+    [10, 100, 500].forEach((n, i) => add('t' + n, '🗝️', nm('Caçador de Tesouros', i), T('Abra {n} Baús Vivos.', { n }), () => S.stats.chests, n, [3, 6, 10][i], 'baú'));
+    add('mithril', '🛡️', T('Mithril nos Dois Braços'), T('Forje os dois escudos até Mithril.'), minShield, 7, 4, 'forja');
+    add('eterno', '💠', T('Escudos Eternos'), T('Forje os dois escudos até Eterno.'), minShield, 13, 8, 'forja');
+    add('ac1', '🧤', T('Primeiro Escudeiro'), T('Contrate um Escudeiro.'), () => S.ac.owned, 1, 0, 'escudeiro');
+    add('ac10', '🎖️', T('Exército de Escudeiros'), T('Tenha 10 Escudeiros.'), () => S.ac.owned, 10, 0, 'escudeiro');
+    add('skills', '📖', T('Mestre das Técnicas'), T('Use cada uma das 10 habilidades.'), () => Object.keys(S.stats.skillUses || {}).length, SKILLS.length, 2, 'habilidade');
+    add('lenda', '🏋️', T('Lenda do Treino'), T('Leve um treino ao nível 1000.'), () => Math.max(0, ...Object.values(S.trainings)), 1000, 2, 'nível');
   }
 
   // Parâmetros de balanceamento (ajustados com tools/sim.html)
@@ -215,6 +221,7 @@
       achievements: {},
       skills: {},
       boosts: { goldUntil: 0, dmgUntil: 0 },
+      unlocks: {},
       buyMode: 1,
       settings: { sound: true, numbers: true },
       stats: { clicks: 0, kills: 0, bosses: 0, goldTotal: 0, prestiges: 0, maxZoneEver: 1, playTime: 0, soulsTotal: 0, chests: 0, gemsTotal: 0, freeGems: 0, paidGems: 0, gemZone: 0, finalBeaten: false, skillUses: {}, startedAt: Date.now() },
@@ -250,6 +257,7 @@
     for (let i = 0; i < S.ac.owned; i++) if (typeof S.ac.assign[i] !== 'string') S.ac.assign[i] = null;
     if (![1, 10, 25, 'max'].includes(S.buyMode)) S.buyMode = 1;
     if (!S.boosts || typeof S.boosts !== 'object') S.boosts = { goldUntil: 0, dmgUntil: 0 };
+    if (!S.unlocks || typeof S.unlocks !== 'object') S.unlocks = {};
     // saves antigos: gemas já ganhas contam no limite das grátis
     if (typeof S.stats.freeGems !== 'number') S.stats.freeGems = Math.min(FREE_GEM_CAP, num(S.stats.gemsTotal, 0));
     if (typeof S.stats.paidGems !== 'number') S.stats.paidGems = 0;
@@ -306,6 +314,26 @@
   function autoClicks() { return skillActive('rajada') ? 10 : 0; }
   function acRate() { return AC_BASE_RATE * (1 + 0.2 * rl('mao')); }
   function acOn(target) { let n = 0; for (let i = 0; i < S.ac.owned; i++) if (S.ac.assign[i] === target) n++; return n; }
+  // treinos e atributos: liberados ao juntar metade do preço base (ficam liberados até renascer)
+  const unlockGold = (def) => def.base * 0.5;
+  function itemUnlocked(def) {
+    if (!def.unlock || def.unlock <= 1 || S.unlocks[def.id]) return true;
+    if (S.gold < unlockGold(def)) return false;
+    S.unlocks[def.id] = true;
+    if (!window.FL_SIM) toast(`${TRAININGS.includes(def) ? T('Novo treino') : T('Novo atributo')}: ${def.icon} ${def.name}`);
+    return true;
+  }
+  // Bússola do Atalho: renasce mais à frente, recebendo o ouro das zonas puladas
+  function applyHeadStart() {
+    const start = 1 + 5 * rl('atalho');
+    if (start <= 1) return;
+    let g = 0;
+    for (let z = 1; z < start; z++) g += baseGold(z) * (isBoss(z) ? 6 : killsPerZone());
+    g *= goldMult(false);
+    S.gold += g; S.stats.goldTotal += g;
+    S.zone = S.maxZone = start; S.zoneKills = 0;
+    if (start > S.stats.maxZoneEver) S.stats.maxZoneEver = start;
+  }
   function killsPerZone() { return Math.max(5, KILLS_PER_ZONE - rl('marcha')); }
   function bossTime() { return BOSS_TIME + 3 * rl('ampulheta'); }
   function chestChance() { return Math.min(0.6, 0.015 + 0.01 * rl('tesouro') + (skillActive('ima') ? 0.3 : 0)); }
@@ -368,8 +396,8 @@
     S.gems += n;
     S.stats.gemsTotal += n;
     S.stats.freeGems = (S.stats.freeGems || 0) + n;
-    toast(`💎 +${n} gema${n > 1 ? 's' : ''}${why ? ' — ' + why : ''}`, 'gem');
-    if (freeGemsLeft() === 0) toast('💎 Você juntou todas as gemas do jogo — o bastante para 10 Escudeiros!', 'gem');
+    toast(`💎 +${n} ${n > 1 ? T('gemas') : T('gema')}${why ? ' — ' + why : ''}`, 'gem');
+    if (freeGemsLeft() === 0) toast(T('💎 Você juntou todas as gemas do jogo — o bastante para 10 Escudeiros!'), 'gem');
   }
   // gemas compradas (loja): não contam no limite das grátis
   function grantPaidGems(n) {
@@ -377,7 +405,7 @@
     S.gems += n;
     S.stats.gemsTotal += n;
     S.stats.paidGems = (S.stats.paidGems || 0) + n;
-    toast(`💎 +${n} gemas`, 'gem');
+    toast(`💎 +${n} ${T('gemas')}`, 'gem');
     acDirty = true;
   }
   // depois do 10º, todo Escudeiro custa o mesmo que o 10º
@@ -390,14 +418,14 @@
     S.ac.owned++;
     S.ac.assign.push(null);
     Sfx.buy();
-    toast('🧤 Novo Escudeiro! Arraste-o para o monstro, uma habilidade ou um botão de compra.', 'gold');
+    toast(T('🧤 Novo Escudeiro! Arraste-o para o monstro, uma habilidade ou um botão de compra.'), 'gold');
     acDirty = true;
   }
   function checkAchievements() {
     for (const a of ACH) {
       if (S.achievements[a.id] || !a.test()) continue;
       S.achievements[a.id] = true;
-      toast(`🏆 Conquista: ${a.name}`, 'gold');
+      toast(`🏆 ${T('Conquista')}: ${a.name}`, 'gold');
       if (a.gems) addGems(a.gems);
       shopDirty = true;
     }
@@ -415,35 +443,41 @@
   function spawnMonster() {
     const z = S.zone;
     const boss = isBoss(z);
-    const final = z === FINAL_ZONE;
     const chest = !boss && Math.random() < chestChance();
     const b = biomeOf(z);
     const cycle = Math.floor((z - 1) / (10 * BIOMES.length));
     let spec;
-    if (final) spec = ['Devorador de Mundos', 'eye', '#ff2a6a', 'm'];
-    else if (chest) spec = ['Baú Vivo', 'chest', '#b07a3a', 'm'];
+    if (chest) spec = ['Baú Vivo', 'chest', '#b07a3a', 'm'];
     else if (boss) spec = b.monsters[Math.floor(z / 5) % b.monsters.length];
     else spec = b.monsters[Math.floor(Math.random() * b.monsters.length)];
     let name = spec[0], color = spec[2];
     const fem = (spec[3] || (/^(Gosma|Múmia|Sombra|Aranha|Serpente|Planta)/.test(name) ? 'f' : 'm')) === 'f';
     // variações de cor: mudam a cor e o nome (a dourada é rara e dá mais ouro)
     let variant = null;
-    if (!final && !chest) {
+    if (!chest) {
       if (!boss && Math.random() < 0.02) variant = GOLD_VARIANT;
       else if (b.variants && Math.random() < (boss ? 0.12 : 0.22)) {
         const v = b.variants[Math.floor(Math.random() * b.variants.length)];
         if (!name.includes(v[0].slice(0, 5))) variant = { id: 'cor', m: v[0], f: v[1], color: v[2] };
       }
     }
-    if (variant) { color = variant.color; name += ' ' + (fem ? variant.f : variant.m); }
-    if (boss && !final) name += z % 10 === 0 ? (fem ? ' Soberana' : ' Soberano') : ' Colossal';
-    if (cycle > 0 && !final) name += ' ' + roman(Math.min(cycle + 1, 39));
-    const hp = monsterHP(z) * (final ? BAL.finalHp : boss ? BAL.bossHp : 1) * (chest ? 0.5 : 1);
+    if (variant) color = variant.color;
+    if (LANG === 'en') {
+      // inglês: adjetivos antes do nome ("Sovereign Mossy Slime")
+      name = T(name);
+      if (variant) name = T(variant.m) + ' ' + name;
+      if (boss) name = (z % 10 === 0 ? 'Sovereign ' : 'Colossal ') + name;
+    } else {
+      if (variant) name += ' ' + (fem ? variant.f : variant.m);
+      if (boss) name += z % 10 === 0 ? (fem ? ' Soberana' : ' Soberano') : ' Colossal';
+    }
+    if (cycle > 0) name += ' ' + roman(Math.min(cycle + 1, 39));
+    const hp = monsterHP(z) * (boss ? BAL.bossHp : 1) * (chest ? 0.5 : 1);
     M = {
-      name, shape: spec[1], color, fem, variant: variant ? variant.id : null, boss, chest, final, hp, maxHp: hp,
-      gold: baseGold(z) * (final ? 100 : boss ? 6 : 1) * (chest ? 15 : 1) * (variant && variant.gold ? variant.gold : 1),
-      size: final ? 1.8 : boss ? 1.4 : 0.9 + Math.random() * 0.2,
-      hit: 0, dying: 0, spawn: 0, time: boss ? bossTime() * (final ? 2 : 1) : 0, seed: Math.random() * 10,
+      name, shape: spec[1], color, fem, variant: variant ? variant.id : null, boss, chest, hp, maxHp: hp,
+      gold: baseGold(z) * (boss ? 6 : 1) * (chest ? 15 : 1) * (variant && variant.gold ? variant.gold : 1),
+      size: boss ? 1.4 : 0.9 + Math.random() * 0.2,
+      hit: 0, dying: 0, spawn: 0, time: boss ? bossTime() : 0, seed: Math.random() * 10,
     };
     hudDirty = true;
     puff(MX, GROUND - 30, 6);
@@ -467,7 +501,6 @@
     M.dying = 0.0001;
     // jeito de morrer: fantasmas sobem como alma, o resto varia
     M.death = M.shape === 'ghost' && Math.random() < 0.6 ? 'soul' : DEATHS[Math.floor(Math.random() * DEATHS.length)];
-    if (M.final) M.death = 'pop';
     burst(MX, GROUND - 60 * M.size, M.color, (M.boss ? 30 : 16) + (M.death === 'pop' ? 20 : 0));
     if (M.death === 'pop') parts.push({ x: MX, y: GROUND - 70 * M.size, vx: 0, vy: 0, g: 0, life: 0, max: 0.35, type: 'ring', color: M.color, r0: 20, r1: 120 * M.size });
     if (M.death === 'squash' || M.death === 'sink') puff(MX, GROUND - 6, 5);
@@ -475,11 +508,10 @@
     coins(MX, GROUND - 60, M.boss || M.chest ? 14 : 6);
     addFloat(MX, GROUND - 130 * M.size - 20, '+' + fmt(g), '#ffd24a', M.boss || M.chest ? 28 : 22);
     Sfx.coin();
-    if (M.boss) toast(`☠ ${M.name} derrotad${M.fem ? 'a' : 'o'}!`, 'gold');
-    else if (M.variant === 'ouro') toast(`✨ ${M.name}! Ouro ×3`, 'gold');
-    if (M.chest) toast(`🗝️ Baú Vivo! +${fmt(g)} de ouro`, 'gold');
+    if (M.boss) toast(LANG === 'en' ? `☠ ${M.name} defeated!` : `☠ ${M.name} derrotad${M.fem ? 'a' : 'o'}!`, 'gold');
+    else if (M.variant === 'ouro') toast(`✨ ${M.name}! ${T('Ouro')} ×3`, 'gold');
+    if (M.chest) toast(T('🗝️ Baú Vivo! +{g} de ouro', { g: fmt(g) }), 'gold');
     // gemas vêm só das conquistas (total fixo); chefes e baús não dão gemas
-    if (M.final && !S.stats.finalBeaten) { S.stats.finalBeaten = true; setTimeout(showEnding, 900); }
     if (S.zone === S.maxZone) {
       if (M.boss) unlockNext();
       else if (++S.zoneKills >= killsPerZone()) unlockNext();
@@ -493,21 +525,18 @@
     S.zoneKills = 0;
     if (S.maxZone > S.stats.maxZoneEver) S.stats.maxZoneEver = S.maxZone;
     if (S.autoAdvance) S.zone = S.maxZone;
-    for (const sk of SKILLS) if (sk.unlock === S.maxZone) toast(`Nova habilidade: ${sk.icon} ${sk.name}`, 'gold');
-    for (const t of TRAININGS) if (t.unlock === S.maxZone && t.unlock > 1) toast(`Novo treino: ${t.icon} ${t.name}`);
-    for (const a of ATTRS) if (a.unlock === S.maxZone && a.unlock > 1) toast(`Novo atributo: ${a.icon} ${a.name}`);
-    if (S.maxZone === PRESTIGE_ZONE) toast('✨ Renascimento liberado na aba Relíquias!', 'gold');
+    for (const sk of SKILLS) if (sk.unlock === S.maxZone) toast(`${T('Nova habilidade')}: ${sk.icon} ${sk.name}`, 'gold');
+    if (S.maxZone === PRESTIGE_ZONE) toast(T('✨ Renascimento liberado na aba Relíquias!'), 'gold');
     if (biomeIndex(S.maxZone) !== biomeIndex(S.maxZone - 1)) {
       const b = biomeOf(S.maxZone);
-      toast(firstTime ? `${b.name}: ${b.lore}` : `Você chegou a: ${b.name}`);
+      toast(firstTime ? `${b.name}: ${b.lore}` : `${T('Você chegou a')}: ${b.name}`);
     }
-    if (S.maxZone === FINAL_ZONE) toast('👁 O Devorador de Mundos espera por você...', 'bad');
     shopDirty = true;
     zonesDirty = true;
   }
 
   function bossFail() {
-    toast(`${M.name} resistiu! Fortaleça Flistaile e tente de novo.`, 'bad');
+    toast(T('{m} resistiu! Fortaleça Flistaile e tente de novo.', { m: M.name }), 'bad');
     S.autoAdvance = false;
     S.zone = Math.max(1, S.zone - 1);
     zonesDirty = true;
@@ -574,10 +603,11 @@
       stats: Object.assign({}, S.stats, { prestiges: S.stats.prestiges + 1, soulsTotal: S.stats.soulsTotal + gain }),
     };
     S = Object.assign(defaultState(), keep);
+    applyHeadStart();
     save();
     spawnMonster();
     shopDirty = true; zonesDirty = true; acDirty = true;
-    toast(`✨ Flistaile renasceu com +${fmt(gain)} Égides!`, 'gold');
+    toast(T('✨ Flistaile renasceu com +{n} Égides!', { n: fmt(gain) }), 'gold');
     Sfx.skill();
   }
 
@@ -1832,13 +1862,13 @@
     if (dt <= 0) return;
     if (dt > 5) {
       const r = bulkGains(Math.min(dt, OFFLINE_CAP));
-      if (r.gold > 0) toast(`Em segundo plano: +${fmt(r.gold)} de ouro (${fmt(r.kills)} criaturas)`, 'gold');
+      if (r.gold > 0) toast(T('Em segundo plano: +{g} de ouro ({k} criaturas)', { g: fmt(r.gold), k: fmt(r.kills) }), 'gold');
       dt = 0.05;
     }
     update(dt);
   }
 
-  let achTimer = 0;
+  let achTimer = 0, acClickAcc = 0;
   const acAcc = [];
   function workAutoclickers(dt) {
     const r = acRate();
@@ -1848,6 +1878,7 @@
       acAcc[i] = (acAcc[i] || 0) + r * dt;
       if (acAcc[i] < 1) continue;
       acAcc[i] = 0;
+      S.stats.clicks++;
       if (t.startsWith('skill:')) useSkill(t.slice(6), true);
       else if (t.startsWith('buy:')) { const it = ITEMS.find((x) => x.key === t.slice(4)); if (it) buyItem(it, true); }
     }
@@ -1869,6 +1900,9 @@
       const d = dps();
       if (d > 0 && M.spawn >= 0.5) { dpsAcc += Math.min(d * dt, M.hp); damage(d * dt, true); }
       autoAcc += (autoClicks() + acOn('arena') * acRate()) * dt;
+      // golpes dos Escudeiros contam nas conquistas de golpes
+      acClickAcc += acOn('arena') * acRate() * dt;
+      if (acClickAcc >= 1) { const n = Math.floor(acClickAcc); S.stats.clicks += n; acClickAcc -= n; }
       while (autoAcc >= 1) { autoAcc -= 1; attack(true); }
       if (M.boss && M.dying === 0 && M.spawn >= 1) {
         if (!skillActive('muralha')) M.time -= dt;
@@ -1959,7 +1993,7 @@
     setText($('gems'), fmt(S.gems));
     if (M) {
       setText($('mName'), M.name);
-      $('mName').className = 'mname' + (M.boss ? ' boss' : '') + (M.chest ? ' chest' : '') + (M.final ? ' final' : '');
+      $('mName').className = 'mname' + (M.boss ? ' boss' : '') + (M.chest ? ' chest' : '');
       const p = Math.max(0, M.hp / M.maxHp);
       if (M !== ghostMon) { ghostMon = M; ghostP = 1; }
       ghostP = p >= ghostP ? p : Math.max(p, ghostP - 0.006 - (ghostP - p) * 0.06);
@@ -1969,19 +2003,19 @@
       const bt = $('bossTimer');
       if (M.boss) {
         bt.hidden = false;
-        $('btFill').style.width = (Math.max(0, M.time / (bossTime() * (M.final ? 2 : 1))) * 100).toFixed(1) + '%';
+        $('btFill').style.width = (Math.max(0, M.time / bossTime()) * 100).toFixed(1) + '%';
         const frozen = skillActive('muralha');
         bt.classList.toggle('frozen', frozen);
-        setText($('btText'), `${frozen ? '❄' : '⏱'} ${Math.max(0, M.time).toFixed(1).replace('.', ',')}s`);
+        setText($('btText'), `${frozen ? '❄' : '⏱'} ${Math.max(0, M.time).toFixed(1).replace('.', DEC)}s`);
       } else bt.hidden = true;
     }
     const z = S.zone;
-    setText($('zoneTitle'), `Zona ${z}`);
+    setText($('zoneTitle'), `${T('Zona')} ${z}`);
     setText($('biomeName'), '· ' + biomeOf(z).name);
     let prog;
-    if (z < S.maxZone) prog = 'Zona concluída ✓ (farmando)';
-    else if (isBoss(z)) prog = '☠ Chefe da zona!';
-    else prog = `Criaturas: ${S.zoneKills}/${killsPerZone()}`;
+    if (z < S.maxZone) prog = T('Zona concluída ✓ (farmando)');
+    else if (isBoss(z)) prog = T('☠ Chefe da zona!');
+    else prog = `${T('Criaturas')}: ${S.zoneKills}/${killsPerZone()}`;
     setText($('zoneProgress'), prog);
     $('hint').classList.toggle('hide', introClicks >= 6 || S.stats.clicks > 20);
     if (zonesDirty) renderZones();
@@ -2035,8 +2069,8 @@
       const cls = 'skill' + (locked ? ' locked' : active ? ' active' : ready ? ' ready' : '');
       if (r.b.className !== cls) r.b.className = cls;
       r.b.setAttribute('aria-disabled', String(locked || !ready));
-      r.b.setAttribute('aria-label', locked ? `${sk.name} — desbloqueia na zona ${sk.unlock}` : `${sk.name}: ${sk.desc}`);
-      if (locked) { r.cd.style.setProperty('--p', '0%'); setText(r.time, `Zona ${sk.unlock}`); continue; }
+      r.b.setAttribute('aria-label', locked ? `${sk.name} — ${T('desbloqueia na zona {n}', { n: sk.unlock })}` : `${sk.name}: ${sk.desc}`);
+      if (locked) { r.cd.style.setProperty('--p', '0%'); setText(r.time, `${T('Zona')} ${sk.unlock}`); continue; }
       if (active) { r.cd.style.setProperty('--p', '0%'); setText(r.time, Math.ceil((s.until - now) / 1000) + 's'); }
       else if (!ready) {
         const left = (s.ready - now) / 1000;
@@ -2052,11 +2086,11 @@
   function skillTipHTML(sk) {
     const now = clock(), s = S.skills[sk.id], key = SKILL_KEYS[SKILLS.indexOf(sk)];
     let state;
-    if (S.maxZone < sk.unlock) state = `<div class="tip-state lock">🔒 Desbloqueia na zona ${sk.unlock}</div>`;
-    else if (skillActive(sk.id)) state = `<div class="tip-state">Ativa: ${Math.ceil((s.until - now) / 1000)}s restantes</div>`;
-    else if (!skillReady(sk.id)) state = `<div class="tip-state wait">Recarregando: ${fmtTime((s.ready - now) / 1000)}</div>`;
-    else state = '<div class="tip-state">Pronta para usar</div>';
-    return `<b>${sk.icon} ${sk.name}</b>${sk.desc}<div class="tip-meta">Recarga: ${fmtTime(sk.cd * cdMult())}${sk.dur ? ` · Duração: ${sk.dur}s` : ''} · Tecla ${key}</div>${state}`;
+    if (S.maxZone < sk.unlock) state = `<div class="tip-state lock">🔒 ${T('Desbloqueia na zona {n}', { n: sk.unlock })}</div>`;
+    else if (skillActive(sk.id)) state = `<div class="tip-state">${T('Ativa: {s}s restantes', { s: Math.ceil((s.until - now) / 1000) })}</div>`;
+    else if (!skillReady(sk.id)) state = `<div class="tip-state wait">${T('Recarregando')}: ${fmtTime((s.ready - now) / 1000)}</div>`;
+    else state = `<div class="tip-state">${T('Pronta para usar')}</div>`;
+    return `<b>${sk.icon} ${sk.name}</b>${sk.desc}<div class="tip-meta">${T('Recarga')}: ${fmtTime(sk.cd * cdMult())}${sk.dur ? ` · ${T('Duração')}: ${sk.dur}s` : ''} · ${T('Tecla')} ${key}</div>${state}`;
   }
   function showSkillTip() {
     const sk = SKILLS.find((x) => x.id === tipSkill);
@@ -2087,7 +2121,7 @@
   function bulkItem(def, panel, effect) {
     return {
       panel, def, bulk: true, currency: 'gold', key: def.id,
-      unlocked: () => S.maxZone >= def.unlock,
+      unlocked: () => itemUnlocked(def),
       level: () => lvl(def.id),
       max: def.max || Infinity,
       icon: () => def.icon,
@@ -2104,25 +2138,34 @@
       buy(n) { S.trainings[def.id] = lvl(def.id) + n; },
     };
   }
-  function msText(l) { const nm = nextMilestone(l); return ` · <span class="ms">Nv ${nm}: ×${BAL.ms25}</span>`; }
+  function msText(l) { const nm = nextMilestone(l); return ` · <span class="ms">${T('Nv')} ${nm}: ×${BAL.ms25}</span>`; }
 
+  // mostra o valor final antes → depois de comprar: aplica a compra de mentira, mede e desfaz
+  function preview(apply, undo, measure) { const a = measure(); apply(); const b = measure(); undo(); return [a, b]; }
+  const arrow = (a, b, f = fmt) => (a === b ? f(a) : `${f(a)} → <span class="ms">${f(b)}</span>`);
+  function lvlPreview(id, n, measure) {
+    const l = lvl(id);
+    return preview(() => { S.trainings[id] = l + n; }, () => { S.trainings[id] = l; }, measure);
+  }
+  // dano médio por golpe (com críticos) e dano total por segundo, para comparar compras
+  const avgHit = () => baseClick() * (1 - Math.min(1, critChance()) + Math.min(1, critChance()) * critMult());
   function buildItems() {
     for (const t of TRAININGS) {
-      ITEMS.push(bulkItem(t, 'treinos', () => {
-        const l = lvl(t.id);
+      ITEMS.push(bulkItem(t, 'treinos', (inf) => {
+        const n = inf && inf.n > 0 ? inf.n : 1;
         if (t.type === 'click') {
-          const val = (1 + trainPower(t, l)) * shieldMult(S.shields.left) * globalMult();
-          return `Golpe: ${fmt(val)} · +${fmt(t.per * milestone(l) * shieldMult(S.shields.left) * globalMult())}/nível` + msText(l);
+          const [a, b] = lvlPreview(t.id, n, baseClick);
+          return `${T('Golpe total')}: ${arrow(a, b)} <small>(+${fmt(b - a)})</small>` + msText(lvl(t.id));
         }
-        const mult = shieldMult(S.shields.right) * globalMult();
-        return `DPS: ${fmt(trainPower(t, l) * mult)} · +${fmt(t.per * milestone(l) * mult)}/nível` + msText(l);
+        const [a, b] = lvlPreview(t.id, n, baseDps);
+        return `${T('DPS total')}: ${arrow(a, b)} <small>(+${fmt(b - a)})</small>` + msText(lvl(t.id));
       }));
     }
     const attrEffects = {
-      precisao: () => `Crítico: ${pct(Math.min(0.5, 0.01 * lvl('precisao')))}`,
-      impacto: () => `Dano crítico: ×${fmt(critMult())}`,
-      ganancia: () => `Ouro: ×${fmt(Math.pow(1.15, lvl('ganancia')))}`,
-      sinergia: () => `Golpe +${lvl('sinergia')}% do DPS (+${fmt(baseDps() * 0.01 * lvl('sinergia'))})`,
+      precisao: (inf) => { const [a, b] = lvlPreview('precisao', inf.n || 1, critChance); return `${T('Chance de crítico')}: ${arrow(a, b, pct)} · ${T('golpe médio')} ${arrow(...lvlPreview('precisao', inf.n || 1, avgHit))}`; },
+      impacto: (inf) => { const [a, b] = lvlPreview('impacto', inf.n || 1, critMult); return `${T('Dano crítico')}: ×${arrow(a, b)} · ${T('golpe médio')} ${arrow(...lvlPreview('impacto', inf.n || 1, avgHit))}`; },
+      ganancia: (inf) => { const [a, b] = lvlPreview('ganancia', inf.n || 1, () => goldMult(false)); return `${T('Ouro')}: ×${arrow(a, b)}`; },
+      sinergia: (inf) => { const [a, b] = lvlPreview('sinergia', inf.n || 1, baseClick); return `${T('Golpe total')}: ${arrow(a, b)} <small>(+${lvl('sinergia')}% → +${lvl('sinergia') + (inf.n || 1)}% ${T('do DPS')})</small>`; },
     };
     for (const a of ATTRS) ITEMS.push(bulkItem(a, 'atributos', attrEffects[a.id]));
 
@@ -2130,29 +2173,40 @@
       ITEMS.push({
         panel: 'escudos', currency: 'gold', key: 'shield-' + side, unlocked: () => true, level: () => S.shields[side], max: Infinity,
         icon: () => shieldSVG(S.shields[side]), iconKey: () => S.shields[side],
-        title: () => (side === 'left' ? 'Escudo Esquerdo' : 'Escudo Direito') + ' · ' + tierName(S.shields[side]),
-        desc: () => side === 'left' ? 'O escudo de golpear. Multiplica o dano por clique.' : 'O escudo espectral. Multiplica todo o DPS.',
-        effect: () => { const l = S.shields[side]; return `${side === 'left' ? 'Golpe' : 'DPS'} ×${fmt(shieldMult(l))} → <span class="ms">${tierName(l + 1)}: ×${fmt(shieldMult(l + 1))}</span>`; },
+        title: () => (side === 'left' ? T('Escudo Esquerdo') : T('Escudo Direito')) + ' · ' + tierName(S.shields[side]),
+        desc: () => side === 'left' ? T('O escudo de golpear. Multiplica o dano por clique.') : T('O escudo espectral. Multiplica todo o DPS.'),
+        effect: () => {
+          const l = S.shields[side], m = side === 'left' ? baseClick : baseDps;
+          const [a, b] = preview(() => { S.shields[side] = l + 1; }, () => { S.shields[side] = l; }, m);
+          return `${side === 'left' ? T('Golpe total') : T('DPS total')}: ${arrow(a, b)} <small>(×${fmt(shieldMult(l))} → ${tierName(l + 1)} ×${fmt(shieldMult(l + 1))})</small>`;
+        },
         info: () => ({ n: 1, cost: shieldCost(side) }),
-        label: () => 'Forjar',
-        buy() { S.shields[side]++; toast(`🔨 ${side === 'left' ? 'Escudo Esquerdo' : 'Escudo Direito'} forjado em ${tierName(S.shields[side])}!`, 'gold'); },
+        label: () => T('Forjar'),
+        buy() { S.shields[side]++; toast(`🔨 ${side === 'left' ? T('Escudo Esquerdo') : T('Escudo Direito')} ${T('forjado em')} ${tierName(S.shields[side])}!`, 'gold'); },
       });
     }
     for (const r of RELICS) {
       ITEMS.push({
         panel: 'reliquias', currency: 'souls', key: 'relic-' + r.id, unlocked: () => S.stats.prestiges > 0 || S.souls > 0, level: () => rl(r.id), max: r.max || Infinity,
         icon: () => r.icon, title: () => r.name, desc: () => r.desc,
-        effect: () => {
-          const l = rl(r.id);
+        // antes → depois da compra (com a quantidade escolhida em ×1/×10/×25/Máx)
+        effect: (inf) => {
+          const l = rl(r.id), n = inf && inf.n > 0 && !inf.maxed ? inf.n : 0, cost = n ? inf.cost : 0;
+          const pv = (measure) => preview(() => { S.relics[r.id] = l + n; S.souls -= cost; }, () => { S.relics[r.id] = l; S.souls += cost; }, measure);
+          const pctLess = (x) => `${Math.round(x)}%`;
           switch (r.id) {
-            case 'egide': return `Dano ×${fmt(1 + 0.25 * l)}`;
-            case 'bolsa': return `Ouro ×${fmt(1 + 0.2 * l)}`;
-            case 'mao': return `Cada Escudeiro: ${fmt(acRate())} toques/s`;
-            case 'pressa': return `Recarga ${l * 4}% mais rápida`;
-            case 'ampulheta': return `Tempo contra chefes: ${bossTime()}s`;
-            case 'ferreiro': return `Forja ${l * 4}% mais barata`;
-            case 'tesouro': return `Chance de baú: ${pct(chestChance())}`;
-            case 'marcha': return `Criaturas por zona: ${killsPerZone()}`;
+            case 'egide': { // inclui a perda do bônus das Égides gastas (+10% cada)
+              const [a, b] = pv(() => globalMult());
+              return `${T('Dano total')} ×${arrow(a, b)}${b < a ? ` <small class="warn">(${T('gastar as Égides reduz o dano')})</small>` : ''}`;
+            }
+            case 'bolsa': return `${T('Ouro')} ×${arrow(...pv(() => goldMult(false)))}`;
+            case 'mao': return `${T('Cada Escudeiro')}: ${arrow(...pv(acRate))} ${T('toques/s')}`;
+            case 'pressa': return `${T('Recarga')}: ${arrow(...pv(() => (1 - cdMult()) * 100), pctLess)} ${T('mais rápida')}`;
+            case 'ampulheta': return `${T('Tempo contra chefes')}: ${arrow(...pv(bossTime))}s`;
+            case 'ferreiro': return `${T('Forja')}: ${arrow(...pv(() => rl('ferreiro') * 4), pctLess)} ${T('mais barata')}`;
+            case 'tesouro': return `${T('Chance de baú')}: ${arrow(...pv(chestChance), pct)}`;
+            case 'marcha': return `${T('Criaturas por zona')}: ${arrow(...pv(killsPerZone))}`;
+            case 'atalho': return `${T('Renasce na zona')} ${arrow(...pv(() => 1 + 5 * rl('atalho')))}`;
           }
           return '';
         },
@@ -2170,7 +2224,7 @@
           }
           return { n, cost };
         },
-        label: (inf) => (S.buyMode === 'max' ? `Máx ×${inf.n}` : `Comprar ×${inf.n}`),
+        label: (inf) => (S.buyMode === 'max' ? `${T('Máx')} ×${inf.n}` : `${T('Comprar')} ×${inf.n}`),
         buy(n) { S.relics[r.id] = rl(r.id) + n; },
       });
     }
@@ -2196,7 +2250,7 @@
     const prest = el('div', 'card prestige', '');
     prest.id = 'prestigeCard';
     $('panel-reliquias').prepend(prest);
-    const relInfo = el('div', 'card', '<p>Relíquias são compradas com <span class="hl-soul">Égides</span>. Lembre-se: cada Égide guardada também dá <b>+10% de dano</b>, então gastar reduz esse bônus.</p>');
+    const relInfo = el('div', 'card', T('<p>Relíquias são compradas com <span class="hl-soul">Égides</span>. Lembre-se: cada Égide guardada também dá <b>+10% de dano</b>, então gastar reduz esse bônus.</p>'));
     relInfo.id = 'relicInfo';
     prest.after(relInfo);
   }
@@ -2234,7 +2288,7 @@
         if (e.icon.dataset.k !== 'lock') { e.icon.textContent = '🔒'; e.icon.dataset.k = 'lock'; }
         setText(e.name, '???');
         setText(e.lvl, '');
-        setText(e.desc, `Desbloqueia ao alcançar a zona ${it.def.unlock}.`);
+        setText(e.desc, T('Desbloqueia ao juntar {g} de ouro.', { g: fmt(unlockGold(it.def)) }));
         e.effect.innerHTML = '';
         continue;
       }
@@ -2244,20 +2298,20 @@
       if (e.icon.dataset.k !== key) { e.icon.innerHTML = it.icon(); e.icon.dataset.k = key; }
       setText(e.name, it.title());
       const l = it.level();
-      setText(e.lvl, it.panel === 'escudos' ? `Forja ${l}` : `Nv ${l}${it.max !== Infinity ? '/' + it.max : ''}`);
+      setText(e.lvl, it.panel === 'escudos' ? `${T('Forja')} ${l}` : `${T('Nv')} ${l}${it.max !== Infinity ? '/' + it.max : ''}`);
       setText(e.desc, it.desc());
       if (e.prog) {
         const capped = it.max !== Infinity && l >= it.max;
         const w = (capped ? 100 : ((l % 25) / 25) * 100).toFixed(0) + '%';
         if (e.prog.style.width !== w) e.prog.style.width = w;
       }
-      const eff = it.effect();
-      if (e.effect.dataset.v !== eff) { e.effect.innerHTML = eff; e.effect.dataset.v = eff; }
       const inf = it.info();
+      const eff = it.effect(inf);
+      if (e.effect.dataset.v !== eff) { e.effect.innerHTML = eff; e.effect.dataset.v = eff; }
       const wallet = it.currency === 'souls' ? S.souls : S.gold;
       if (inf.maxed) {
         e.btn.disabled = true; e.btn.classList.add('maxed'); e.root.classList.remove('ac-ready');
-        setText(e.bl, ''); setText(e.bc, 'Máximo');
+        setText(e.bl, ''); setText(e.bc, T('Máximo'));
       } else {
         e.btn.classList.remove('maxed');
         const can = wallet >= inf.cost;
@@ -2265,20 +2319,20 @@
         // borda amarela: há um Escudeiro neste item e já dá para comprar
         e.root.classList.toggle('ac-ready', can && acOn('buy:' + it.key) > 0);
         if (can) affordable[it.panel] = true;
-        const label = it.label ? it.label(inf) :(S.buyMode === 'max' ? `Máx ×${inf.n}` : `Treinar ×${inf.n}`);
+        const label = it.label ? it.label(inf) :(S.buyMode === 'max' ? `${T('Máx')} ×${inf.n}` : `${T('Treinar')} ×${inf.n}`);
         setText(e.bl, label);
-        setText(e.bc, fmt(inf.cost) + (it.currency === 'souls' ? ' Égide' + (inf.cost > 1 ? 's' : '') : ''));
+        setText(e.bc, fmt(inf.cost) + (it.currency === 'souls' ? ' ' + (inf.cost > 1 ? T('Égides') : T('Égide')) : ''));
       }
     }
     // cartão de harmonia
     const L = S.shields.left, R = S.shields.right;
-    $('harmonyCard').innerHTML = `<p><b>Harmonia dos Escudos</b> — Flistaile luta melhor quando os dois escudos estão equilibrados: +15% de todo o dano para cada forja que os dois têm em comum.</p><p>Bônus atual: <b class="hl-gold">×${fmt(harmony())}</b> (${Math.min(L, R)} em comum)</p>`;
+    $('harmonyCard').innerHTML = `${T('<p><b>Harmonia dos Escudos</b> — Flistaile luta melhor quando os dois escudos estão equilibrados: +15% de todo o dano para cada forja que os dois têm em comum.</p>')}<p>${T('Bônus atual')}: <b class="hl-gold">×${fmt(harmony())}</b> (${Math.min(L, R)} ${T('em comum')})</p>`;
     // renascimento
     const gain = soulsFor(S.maxZone);
     const pc = $('prestigeCard');
     const html = S.maxZone >= PRESTIGE_ZONE
-      ? `<p><b>Renascer</b> — Flistaile recomeça na zona 1, perdendo ouro, treinos e escudos, mas ganha Égides permanentes.</p><p>Você ganharia <span class="big">+${fmt(gain)}</span> <span class="hl-soul">Égides</span> (bônus total passaria a ×${fmt(1 + 0.1 * (S.souls + gain))} de dano).</p><button class="btn soul" id="btnPrestige">Renascer agora</button>`
-      : `<p><b>Renascer</b> — alcance a <b>zona ${PRESTIGE_ZONE}</b> para renascer e ganhar <span class="hl-soul">Égides</span>, que dão +10% de dano cada e compram relíquias.</p><p>Zona máxima desta jornada: <b>${S.maxZone}</b> / ${PRESTIGE_ZONE}</p>`;
+      ? T('<p><b>Renascer</b> — Flistaile recomeça na zona {start}, perdendo ouro, treinos e escudos, mas ganha Égides permanentes.</p><p>Você ganharia <span class="big">+{g}</span> <span class="hl-soul">Égides</span> (bônus total passaria a ×{m} de dano).</p><button class="btn soul" id="btnPrestige">Renascer agora</button>', { start: 1 + 5 * rl('atalho'), g: fmt(gain), m: fmt(1 + 0.1 * (S.souls + gain)) })
+      : T('<p><b>Renascer</b> — alcance a <b>zona {p}</b> para renascer e ganhar <span class="hl-soul">Égides</span>, que dão +10% de dano cada e compram relíquias.</p><p>Zona máxima desta jornada: <b>{z}</b> / {p}</p>', { p: PRESTIGE_ZONE, z: S.maxZone });
     if (pc.dataset.v !== html) {
       pc.innerHTML = html; pc.dataset.v = html;
       const b = $('btnPrestige');
@@ -2291,9 +2345,9 @@
 
   function confirmPrestige() {
     const gain = soulsFor(S.maxZone);
-    modal('Renascer?', `<p>Flistaile voltará à zona 1. Ouro, treinos, atributos e escudos serão perdidos.</p><p>Você mantém relíquias e estatísticas e recebe <span class="hl-soul">+${fmt(gain)} Égides</span>.</p>`, [
-      { label: 'Cancelar' },
-      { label: 'Renascer', cls: 'soul', onClick: prestige },
+    modal(T('Renascer?'), T('<p>Flistaile voltará à zona {start}. Ouro, treinos, atributos e escudos serão perdidos.</p><p>Você mantém relíquias e estatísticas e recebe <span class="hl-soul">+{g} Égides</span>.</p>', { start: 1 + 5 * rl('atalho'), g: fmt(gain) }), [
+      { label: T('Cancelar') },
+      { label: T('Renascer'), cls: 'soul', onClick: prestige },
     ]);
   }
 
@@ -2315,12 +2369,11 @@
       ['Chance de crítico', pct(critChance())],
       ['Dano crítico', '×' + fmt(critMult())],
       ['Multiplicador de ouro', '×' + fmt(goldMult())],
-      ['Escudeiros', `${S.ac.owned} (${fmt(acRate())} toques/s cada)`],
+      ['Escudeiros', `${S.ac.owned} (${fmt(acRate())} ${T('toques/s cada')})`],
       ['Gemas ganhas no total', fmt(S.stats.gemsTotal)],
       ['Conquistas', `${achCount()}/${ACH.length}`],
-      ['Chefe final', S.stats.finalBeaten ? 'Derrotado 👑' : `Zona ${FINAL_ZONE}`],
     ];
-    const html = '<div class="card"><dl class="stat-list">' + rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl></div>';
+    const html = '<div class="card"><dl class="stat-list">' + rows.map(([k, v]) => `<dt>${T(k)}</dt><dd>${v}</dd>`).join('') + '</dl></div>';
     const p = $('panel-stats');
     if (p.dataset.v !== html) { p.innerHTML = html; p.dataset.v = html; }
   }
@@ -2329,38 +2382,41 @@
   function buildOptions() {
     const p = $('panel-opcoes');
     p.innerHTML = `
-      <div class="card"><div class="opt"><span>Sons</span><label class="toggle"><input type="checkbox" id="optSound"><span class="track"><span class="thumb"></span></span></label></div></div>
-      <div class="card"><div class="opt"><span>Números de dano</span><label class="toggle"><input type="checkbox" id="optNumbers"><span class="track"><span class="thumb"></span></span></label></div></div>
-      <div class="card"><p>O progresso é salvo automaticamente neste navegador a cada 10 segundos. Use exportar/importar para levar seu save para outro aparelho.</p>
-        <div class="btn-row"><button class="btn primary" id="optSave">Salvar agora</button><button class="btn" id="optExport">Exportar</button><button class="btn" id="optImport">Importar</button></div></div>
-      <div class="card"><p>Apaga todo o progresso, incluindo Égides e relíquias.</p><button class="btn danger" id="optReset">Apagar progresso</button></div>
-      <div class="card"><p><b>Como jogar</b></p><p>Clique na arena para golpear: o botão esquerdo do mouse usa o escudo esquerdo, o direito usa o escudo direito, e no crítico Flistaile golpeia com os dois. Derrote ${KILLS_PER_ZONE} criaturas (menos com as Botas da Marcha) para liberar a próxima zona; a cada 5 zonas há um chefe com tempo limite. Gaste ouro em treinos (DPS automático), atributos e forje seus dois escudos. Na zona ${PRESTIGE_ZONE}, renasça para ganhar Égides.</p><p>Conquistas dão 💎 gemas (o jogo inteiro dá o suficiente para 10 Escudeiros). Com elas você contrata Escudeiros: arraste cada um até o monstro, uma habilidade ou um botão de compra e ele fica apertando ali. Clique num Escudeiro para recolhê-lo.</p><p>Derrote o Devorador de Mundos na zona ${FINAL_ZONE} para concluir a história — a jornada continua depois.</p><p>Atalhos: teclas 1 a 9 e 0 usam habilidades; ← e → trocam de zona.</p></div>`;
+      <div class="card"><div class="opt"><span>🌐 ${T('Idioma')}</span><select id="optLang" class="opt-select"><option value="pt">Português</option><option value="en">English</option></select></div></div>
+      <div class="card"><div class="opt"><span>${T('Sons')}</span><label class="toggle"><input type="checkbox" id="optSound"><span class="track"><span class="thumb"></span></span></label></div></div>
+      <div class="card"><div class="opt"><span>${T('Números de dano')}</span><label class="toggle"><input type="checkbox" id="optNumbers"><span class="track"><span class="thumb"></span></span></label></div></div>
+      <div class="card"><p>${T('O progresso é salvo automaticamente neste navegador a cada 10 segundos. Use exportar/importar para levar seu save para outro aparelho.')}</p>
+        <div class="btn-row"><button class="btn primary" id="optSave">${T('Salvar agora')}</button><button class="btn" id="optExport">${T('Exportar')}</button><button class="btn" id="optImport">${T('Importar')}</button></div></div>
+      <div class="card"><p>${T('Apaga todo o progresso, incluindo Égides e relíquias.')}</p><button class="btn danger" id="optReset">${T('Apagar progresso')}</button></div>
+      <div class="card"><p><b>${T('Como jogar')}</b></p><p>${T('Clique na arena para golpear: o botão esquerdo do mouse usa o escudo esquerdo, o direito usa o escudo direito, e no crítico Flistaile golpeia com os dois. Derrote {k} criaturas (menos com as Botas da Marcha) para liberar a próxima zona; a cada 5 zonas há um chefe com tempo limite. Gaste ouro em treinos (DPS automático), atributos e forje seus dois escudos. Na zona {p}, renasça para ganhar Égides.', { k: KILLS_PER_ZONE, p: PRESTIGE_ZONE })}</p><p>${T('Conquistas dão 💎 gemas (o jogo inteiro dá o suficiente para 10 Escudeiros). Com elas você contrata Escudeiros: arraste cada um até o monstro, uma habilidade ou um botão de compra e ele fica apertando ali. Clique num Escudeiro para recolhê-lo.')}</p><p>${T('A jornada não tem fim: as zonas, as regiões e os monstros ficam cada vez mais fortes.')}</p><p>${T('Atalhos: teclas 1 a 9 e 0 usam habilidades; ← e → trocam de zona.')}</p></div>`;
     p.querySelectorAll('input').forEach((i) => i.setAttribute('autocomplete', 'off'));
+    $('optLang').value = LANG;
+    $('optLang').addEventListener('change', (e) => { S.settings.lang = e.target.value; save(); location.reload(); });
     $('optSound').checked = S.settings.sound;
     $('optNumbers').checked = S.settings.numbers;
     $('optSound').addEventListener('change', (e) => { S.settings.sound = e.target.checked; save(); });
     $('optNumbers').addEventListener('change', (e) => { S.settings.numbers = e.target.checked; save(); });
-    $('optSave').addEventListener('click', () => { save(); toast('Jogo salvo!'); });
+    $('optSave').addEventListener('click', () => { save(); toast(T('Jogo salvo!')); });
     $('optExport').addEventListener('click', () => {
-      modal('Exportar save', '<p>Copie o texto abaixo e guarde em um lugar seguro.</p><textarea class="save" id="exportBox" readonly></textarea>', [
-        { label: 'Copiar', cls: 'primary', onClick: () => { const b = $('exportBox'); b.select(); try { navigator.clipboard.writeText(b.value); toast('Copiado!'); } catch (e) { document.execCommand('copy'); } return false; } },
-        { label: 'Fechar' },
+      modal(T('Exportar save'), T('<p>Copie o texto abaixo e guarde em um lugar seguro.</p>') + '<textarea class="save" id="exportBox" readonly></textarea>', [
+        { label: T('Copiar'), cls: 'primary', onClick: () => { const b = $('exportBox'); b.select(); try { navigator.clipboard.writeText(b.value); toast(T('Copiado!')); } catch (e) { document.execCommand('copy'); } return false; } },
+        { label: T('Fechar') },
       ]);
       $('exportBox').value = exportSave();
     });
     $('optImport').addEventListener('click', () => {
-      modal('Importar save', '<p>Cole o texto exportado. O progresso atual será substituído.</p><textarea class="save" id="importBox"></textarea>', [
-        { label: 'Cancelar' },
-        { label: 'Importar', cls: 'primary', onClick: () => {
-          try { importSave($('importBox').value); afterStateChange(); toast('Save importado!'); }
-          catch (e) { toast('Texto de save inválido.', 'bad'); return false; }
+      modal(T('Importar save'), T('<p>Cole o texto exportado. O progresso atual será substituído.</p>') + '<textarea class="save" id="importBox"></textarea>', [
+        { label: T('Cancelar') },
+        { label: T('Importar'), cls: 'primary', onClick: () => {
+          try { importSave($('importBox').value); afterStateChange(); toast(T('Save importado!')); }
+          catch (e) { toast(T('Texto de save inválido.'), 'bad'); return false; }
         } },
       ]);
     });
     $('optReset').addEventListener('click', () => {
-      modal('Apagar tudo?', '<p>Todo o progresso será perdido para sempre, inclusive Égides e relíquias. Isso não pode ser desfeito.</p>', [
-        { label: 'Cancelar' },
-        { label: 'Apagar tudo', cls: 'danger', onClick: () => { S = defaultState(); S.seenIntro = true; save(); afterStateChange(); toast('Progresso apagado.'); } },
+      modal(T('Apagar tudo?'), T('<p>Todo o progresso será perdido para sempre, inclusive Égides e relíquias. Isso não pode ser desfeito.</p>'), [
+        { label: T('Cancelar') },
+        { label: T('Apagar tudo'), cls: 'danger', onClick: () => { S = defaultState(); S.seenIntro = true; save(); afterStateChange(); toast(T('Progresso apagado.')); } },
       ]);
     });
   }
@@ -2378,9 +2434,9 @@
   let drag = null, suppressClick = false;
   const AC_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5c3-4 9-2 10 2-3-1-7 0-10 2z" fill="#e04a3a" stroke="#1b1426" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 16a11 11 0 0 1 22 0v3H5z" fill="#dfe6ee" stroke="#1b1426" stroke-width="2"/><path d="M5 19h22v3a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#97a3b3" stroke="#1b1426" stroke-width="2"/><rect x="10" y="19.5" width="12" height="3" rx="1.2" fill="#1b1426"/><circle cx="16" cy="13" r="2" fill="#ffd24a" stroke="#1b1426" stroke-width="1"/></svg>';
   function acTargetName(t) {
-    if (t === 'arena') return 'golpeando o monstro';
-    if (t.startsWith('skill:')) { const sk = SKILLS.find((s) => s.id === t.slice(6)); return sk ? `usando ${sk.name}` : ''; }
-    if (t.startsWith('buy:')) { const it = ITEMS.find((x) => x.key === t.slice(4)); return it ? `comprando ${it.title().split(' · ')[0]}` : ''; }
+    if (t === 'arena') return T('golpeando o monstro');
+    if (t.startsWith('skill:')) { const sk = SKILLS.find((s) => s.id === t.slice(6)); return sk ? `${T('usando')} ${sk.name}` : ''; }
+    if (t.startsWith('buy:')) { const it = ITEMS.find((x) => x.key === t.slice(4)); return it ? `${T('comprando')} ${it.title().split(' · ')[0]}` : ''; }
     return '';
   }
   function renderAC() {
@@ -2394,7 +2450,7 @@
       const tok = el('div', t ? 'ac-pin' : 'ac-token', AC_SVG);
       tok.dataset.i = i;
       tok.style.setProperty('--tap', (1 / rate).toFixed(3) + 's');
-      tok.title = t ? `Escudeiro ${acTargetName(t)}. Arraste para mover ou clique para recolher.` : 'Escudeiro livre: arraste até o monstro, uma habilidade ou um botão de compra.';
+      tok.title = t ? `${T('Escudeiro')} ${acTargetName(t)}. ${T('Arraste para mover ou clique para recolher.')}` : T('Escudeiro livre: arraste até o monstro, uma habilidade ou um botão de compra.');
       tok.addEventListener('pointerdown', startDrag);
       if (!t) { tray.appendChild(tok); continue; }
       const host = t === 'arena' ? $('arenaPins') : document.querySelector(`[data-ac="${t}"]`);
@@ -2404,10 +2460,10 @@
     const btn = $('acBuy');
     btn.hidden = c === Infinity;
     btn.disabled = S.gems < c;
-    btn.innerHTML = `+ Escudeiro <b>💎 ${c}</b>`;
+    btn.innerHTML = `+ ${T('Escudeiro')} <b>💎 ${c}</b>`;
     setText($('acCount'), `${S.ac.owned}`);
     $('acHint').hidden = S.ac.owned > 0 && S.ac.assign.some((x) => x);
-    setText($('acHint'), S.ac.owned === 0 ? 'Complete conquistas para ganhar 💎 gemas e contratar Escudeiros (auto clickers).' : 'Arraste um Escudeiro até o monstro, uma habilidade ou um botão de compra.');
+    setText($('acHint'), S.ac.owned === 0 ? T('Complete conquistas para ganhar 💎 gemas e contratar Escudeiros (auto clickers).') : T('Arraste um Escudeiro até o monstro, uma habilidade ou um botão de compra.'));
   }
   function startDrag(e) {
     if (e.button !== undefined && e.button !== 0) return;
@@ -2444,14 +2500,14 @@
     d.ghost.remove();
     suppressClick = true; setTimeout(() => { suppressClick = false; }, 60);
     if (!d.moved) {
-      if (d.fromPin) { S.ac.assign[d.i] = null; toast('🧤 Escudeiro de volta à reserva.'); }
-      else toast('Arraste o Escudeiro até o monstro, uma habilidade ou um botão de compra.');
+      if (d.fromPin) { S.ac.assign[d.i] = null; toast(T('🧤 Escudeiro de volta à reserva.')); }
+      else toast(T('Arraste o Escudeiro até o monstro, uma habilidade ou um botão de compra.'));
       acDirty = true;
       return;
     }
     const t = e.type === 'pointerup' ? dropTarget(e) : null;
     S.ac.assign[d.i] = t ? t.dataset.ac : null;
-    if (t) toast(`🧤 Escudeiro ${acTargetName(t.dataset.ac)}.`);
+    if (t) toast(`🧤 ${T('Escudeiro')} ${acTargetName(t.dataset.ac)}.`);
     acDirty = true;
     Sfx.init(); Sfx.buy();
   }
@@ -2459,13 +2515,14 @@
   // ---- conquistas ----
   const PLURAL = { zona: 'zonas', criatura: 'criaturas', chefe: 'chefes', golpe: 'golpes', renascimento: 'renascimentos', 'baú': 'baús', forja: 'forjas', escudeiro: 'escudeiros', habilidade: 'habilidades', 'nível': 'níveis' };
   function achLeft(n, unit) {
+    if (LANG === 'en') return `${fmt(n)} to go`;
     if (unit === 'ouro') return `faltam ${fmt(n)} de ouro`;
     const one = n > 0 && n < 2;
     return `falta${one ? '' : 'm'} ${fmt(n)} ${one ? unit : PLURAL[unit] || unit}`;
   }
   function renderAch() {
     const n = achCount();
-    const html = `<div class="card"><p><b>${n}/${ACH.length}</b> conquistas. Cada uma dá +3% de todo o dano — bônus atual <b class="hl-gold">+${n * 3}%</b>.</p></div><div class="ach-grid">` +
+    const html = `<div class="card"><p>${T('<b>{n}/{t}</b> conquistas. Cada uma dá +3% de todo o dano — bônus atual <b class="hl-gold">+{b}%</b>.', { n, t: ACH.length, b: n * 3 })}</p></div><div class="ach-grid">` +
       ACH.map((a) => {
         const ok = !!S.achievements[a.id];
         let prog = '';
@@ -2483,35 +2540,35 @@
   // ---- loja de gemas ----
   const HOUR = 3600;
   const GEM_SHOP = [
-    { id: 'warp1', icon: '⏩', name: 'Avanço no Tempo · 1h', cost: 15,
-      desc: 'Recebe na hora o ouro de 1 hora de caçada automática na zona atual.',
-      effect: () => `≈ ${fmt(bulkGains(HOUR, true).gold)} de ouro agora`,
-      buy: () => { const r = bulkGains(HOUR); toast(`⏩ +${fmt(r.gold)} de ouro (${fmt(r.kills)} criaturas)`, 'gold'); } },
-    { id: 'warp8', icon: '⏭️', name: 'Avanço no Tempo · 8h', cost: 90,
-      desc: 'Recebe na hora o ouro de 8 horas de caçada automática na zona atual.',
-      effect: () => `≈ ${fmt(bulkGains(8 * HOUR, true).gold)} de ouro agora`,
-      buy: () => { const r = bulkGains(8 * HOUR); toast(`⏭️ +${fmt(r.gold)} de ouro (${fmt(r.kills)} criaturas)`, 'gold'); } },
-    { id: 'warp24', icon: '🕰️', name: 'Avanço no Tempo · 24h', cost: 220,
-      desc: 'Recebe na hora o ouro de 24 horas de caçada automática na zona atual.',
-      effect: () => `≈ ${fmt(bulkGains(24 * HOUR, true).gold)} de ouro agora`,
-      buy: () => { const r = bulkGains(24 * HOUR); toast(`🕰️ +${fmt(r.gold)} de ouro (${fmt(r.kills)} criaturas)`, 'gold'); } },
-    { id: 'escudeiro', icon: '🧤', name: 'Escudeiro', cost: () => acNextCost(),
-      desc: 'Mais um auto clicker para arrastar até o monstro, uma habilidade ou um item.',
-      effect: () => `Você tem ${S.ac.owned}`,
+    { id: 'warp1', icon: '⏩', name: T('Avanço no Tempo · 1h'), cost: 15,
+      desc: T('Recebe na hora o ouro de 1 hora de caçada automática na zona atual.'),
+      effect: () => T('≈ {g} de ouro agora', { g: fmt(bulkGains(HOUR, true).gold) }),
+      buy: () => { const r = bulkGains(HOUR); toast('⏩ ' + T('+{g} de ouro ({k} criaturas)', { g: fmt(r.gold), k: fmt(r.kills) }), 'gold'); } },
+    { id: 'warp8', icon: '⏭️', name: T('Avanço no Tempo · 8h'), cost: 90,
+      desc: T('Recebe na hora o ouro de 8 horas de caçada automática na zona atual.'),
+      effect: () => T('≈ {g} de ouro agora', { g: fmt(bulkGains(8 * HOUR, true).gold) }),
+      buy: () => { const r = bulkGains(8 * HOUR); toast('⏭️ ' + T('+{g} de ouro ({k} criaturas)', { g: fmt(r.gold), k: fmt(r.kills) }), 'gold'); } },
+    { id: 'warp24', icon: '🕰️', name: T('Avanço no Tempo · 24h'), cost: 220,
+      desc: T('Recebe na hora o ouro de 24 horas de caçada automática na zona atual.'),
+      effect: () => T('≈ {g} de ouro agora', { g: fmt(bulkGains(24 * HOUR, true).gold) }),
+      buy: () => { const r = bulkGains(24 * HOUR); toast('🕰️ ' + T('+{g} de ouro ({k} criaturas)', { g: fmt(r.gold), k: fmt(r.kills) }), 'gold'); } },
+    { id: 'escudeiro', icon: '🧤', name: T('Escudeiro'), cost: () => acNextCost(),
+      desc: T('Mais um auto clicker para arrastar até o monstro, uma habilidade ou um item.'),
+      effect: () => T('Você tem {n}', { n: S.ac.owned }),
       buy: () => { S.gems += acNextCost(); buyAutoclicker(); } },
-    { id: 'recarga', icon: '🔄', name: 'Recarga Instantânea', cost: 10,
-      desc: 'Todas as habilidades ficam prontas para usar de novo.',
-      effect: () => { const n = SKILLS.filter((s) => S.maxZone >= s.unlock && !skillReady(s.id)).length; return n ? `${n} em recarga` : 'Nenhuma em recarga'; },
+    { id: 'recarga', icon: '🔄', name: T('Recarga Instantânea'), cost: 10,
+      desc: T('Todas as habilidades ficam prontas para usar de novo.'),
+      effect: () => { const n = SKILLS.filter((s) => S.maxZone >= s.unlock && !skillReady(s.id)).length; return n ? T('{n} em recarga', { n }) : T('Nenhuma em recarga'); },
       can: () => SKILLS.some((s) => S.maxZone >= s.unlock && !skillReady(s.id)),
-      buy: () => { const now = clock(); for (const s of SKILLS) if (S.skills[s.id]) S.skills[s.id].ready = now; toast('🔄 Habilidades recarregadas!'); } },
-    { id: 'ouro2', icon: '💰', name: 'Bênção do Ouro', cost: 30,
-      desc: 'Todo o ouro ×2 por 1 hora (acumula tempo se comprar de novo).',
-      effect: () => (boostOn('goldUntil') ? `Ativa: ${fmtTime((S.boosts.goldUntil - clock()) / 1000)}` : 'Inativa'),
-      buy: () => { S.boosts.goldUntil = Math.max(clock(), S.boosts.goldUntil || 0) + HOUR * 1000; toast('💰 Ouro ×2 por 1 hora!', 'gold'); } },
-    { id: 'dano2', icon: '⚔️', name: 'Fúria dos Escudos', cost: 40,
-      desc: 'Todo o dano ×2 por 1 hora (acumula tempo se comprar de novo).',
-      effect: () => (boostOn('dmgUntil') ? `Ativa: ${fmtTime((S.boosts.dmgUntil - clock()) / 1000)}` : 'Inativa'),
-      buy: () => { S.boosts.dmgUntil = Math.max(clock(), S.boosts.dmgUntil || 0) + HOUR * 1000; toast('⚔️ Dano ×2 por 1 hora!', 'gold'); } },
+      buy: () => { const now = clock(); for (const s of SKILLS) if (S.skills[s.id]) S.skills[s.id].ready = now; toast(T('🔄 Habilidades recarregadas!')); } },
+    { id: 'ouro2', icon: '💰', name: T('Bênção do Ouro'), cost: 30,
+      desc: T('Todo o ouro ×2 por 1 hora (acumula tempo se comprar de novo).'),
+      effect: () => (boostOn('goldUntil') ? `${T('Ativa')}: ${fmtTime((S.boosts.goldUntil - clock()) / 1000)}` : T('Inativa')),
+      buy: () => { S.boosts.goldUntil = Math.max(clock(), S.boosts.goldUntil || 0) + HOUR * 1000; toast(T('💰 Ouro ×2 por 1 hora!'), 'gold'); } },
+    { id: 'dano2', icon: '⚔️', name: T('Fúria dos Escudos'), cost: 40,
+      desc: T('Todo o dano ×2 por 1 hora (acumula tempo se comprar de novo).'),
+      effect: () => (boostOn('dmgUntil') ? `${T('Ativa')}: ${fmtTime((S.boosts.dmgUntil - clock()) / 1000)}` : T('Inativa')),
+      buy: () => { S.boosts.dmgUntil = Math.max(clock(), S.boosts.dmgUntil || 0) + HOUR * 1000; toast(T('⚔️ Dano ×2 por 1 hora!'), 'gold'); } },
   ];
   // pacotes de gemas por dinheiro real: o pagamento será ligado à loja da plataforma (Steam / Google Play / App Store)
   const GEM_PACKS = [
@@ -2522,16 +2579,16 @@
   ];
   function purchaseGemPack(pack) {
     // ponto de integração: quando houver loja da plataforma, confirmar o pagamento e chamar grantPaidGems(pack.gems)
-    modal('Em breve', `<p>A compra de gemas com dinheiro real ainda não está disponível nesta versão.</p><p>Ela será ativada quando o Flistaile chegar à loja do app (Steam / celular).</p>`, [{ label: 'Ok', cls: 'primary' }]);
+    modal(T('Em breve'), T('<p>A compra de gemas com dinheiro real ainda não está disponível nesta versão.</p><p>Ela será ativada quando o Flistaile chegar à loja do app (Steam / celular).</p>'), [{ label: T('Ok'), cls: 'primary' }]);
   }
   const gemShopEls = {};
   const gemCost = (it) => (typeof it.cost === 'function' ? it.cost() : it.cost);
   function buildGemShop() {
     const p = $('panel-loja');
     p.innerHTML = '';
-    p.appendChild(el('div', 'card gem-card', '<p><b>Loja de gemas</b> — gaste 💎 gemas em atalhos e bônus. As gemas do jogo dão para 10 Escudeiros; mais gemas poderão ser compradas na versão de app.</p><p id="gemFreeInfo"></p>'));
+    p.appendChild(el('div', 'card gem-card', T('<p><b>Loja de gemas</b> — gaste 💎 gemas em atalhos e bônus. As gemas do jogo dão para 10 Escudeiros; mais gemas poderão ser compradas na versão de app.</p>') + '<p id="gemFreeInfo"></p>'));
     for (const it of GEM_SHOP) {
-      const root = el('div', 'item gem-item', `<div class="item-icon">${it.icon}</div><div class="item-body"><div class="item-title"><span class="tname">${it.name}</span></div><div class="item-desc">${it.desc}</div><div class="item-effect"></div></div><button class="buy gem"><span class="bl">Comprar</span><span class="bc"></span></button>`);
+      const root = el('div', 'item gem-item', `<div class="item-icon">${it.icon}</div><div class="item-body"><div class="item-title"><span class="tname">${it.name}</span></div><div class="item-desc">${it.desc}</div><div class="item-effect"></div></div><button class="buy gem"><span class="bl">${T('Comprar')}</span><span class="bc"></span></button>`);
       const btn = root.querySelector('.buy');
       btn.addEventListener('click', () => {
         const c = gemCost(it);
@@ -2545,10 +2602,10 @@
       p.appendChild(root);
       gemShopEls[it.id] = { root, btn, effect: root.querySelector('.item-effect'), bc: root.querySelector('.bc') };
     }
-    p.appendChild(el('div', 'section-title', 'Comprar gemas'));
+    p.appendChild(el('div', 'section-title', T('Comprar gemas')));
     const packs = el('div', 'gem-packs');
     for (const pk of GEM_PACKS) {
-      const b = el('button', 'gem-pack', `${pk.tag ? `<i class="gem-tag">${pk.tag}</i>` : ''}<span class="gp-icon">${pk.icon}</span><b>${pk.gems}</b><small>gemas</small><span class="gp-price">Em breve</span>`);
+      const b = el('button', 'gem-pack', `${pk.tag ? `<i class="gem-tag">${pk.tag}</i>` : ''}<span class="gp-icon">${pk.icon}</span><b>${pk.gems}</b><small>${T('gemas')}</small><span class="gp-price">${T('Em breve')}</span>`);
       b.addEventListener('click', () => purchaseGemPack(pk));
       packs.appendChild(b);
     }
@@ -2565,16 +2622,9 @@
       if (e.effect.dataset.v !== eff) { e.effect.textContent = eff; e.effect.dataset.v = eff; }
     }
     const left = freeGemsLeft();
-    setText($('gemFreeInfo'), left > 0 ? `Gemas que o jogo ainda pode te dar: ${fmt(left)} de ${fmt(FREE_GEM_CAP)}.` : `Você já recebeu todas as ${fmt(FREE_GEM_CAP)} gemas do jogo.`);
+    setText($('gemFreeInfo'), left > 0 ? T('Gemas que o jogo ainda pode te dar: {l} de {c}.', { l: fmt(left), c: fmt(FREE_GEM_CAP) }) : T('Você já recebeu todas as {c} gemas do jogo.', { c: fmt(FREE_GEM_CAP) }));
   }
 
-  // ---- final da história ----
-  function showEnding() {
-    Sfx.skill();
-    modal('O Devorador caiu!', `<p>Com um último golpe dos dois escudos, Flistaile parte o olho do <b>Devorador de Mundos</b>. As estrelas voltam a brilhar sobre Égide.</p><p>A história termina aqui — mas o Abismo é infinito, e os escudos de Flistaile ainda podem ficar mais fortes.</p><p class="credits">Flistaile · um jogo de Galorak<br>Obrigado por jogar!</p>`, [
-      { label: 'Continuar a jornada', cls: 'primary' },
-    ]);
-  }
 
   // ---- abas e modo de compra ----
   let activeTab = 'treinos';
@@ -2632,8 +2682,24 @@
   // ======================================================================
   // Início
   // ======================================================================
+  // traduz os textos fixos do index.html (abas, rótulos, dicas e títulos)
+  function applyStaticLang() {
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+    const tok = $('acTokens');
+    tok.dataset.empty = T('Nenhum Escudeiro na reserva');
+    tok.dataset.emptyShort = T('Nenhum na reserva');
+    if (LANG === 'pt') return;
+    document.querySelectorAll('#tabs button, .tlabel, #hint, .ac-title, .buy-mode span').forEach((el2) => {
+      for (const n of el2.childNodes) if (n.nodeType === 3 && n.textContent.trim()) n.textContent = n.textContent.replace(n.textContent.trim(), T(n.textContent.trim()));
+    });
+    document.querySelectorAll('[title]').forEach((el2) => { el2.title = T(el2.title); });
+    document.querySelectorAll('[aria-label]').forEach((el2) => { el2.setAttribute('aria-label', T(el2.getAttribute('aria-label'))); });
+    document.title = T(document.title);
+  }
+
   function start() {
     load();
+    applyStaticLang();
     buildItems();
     buildShopUI();
     buildSkills();
@@ -2654,12 +2720,12 @@
       const secs = Math.min(away, OFFLINE_CAP);
       const r = bulkGains(secs);
       if (r.gold > 0) {
-        modal('Bem-vindo de volta!', `<p>Você ficou fora por <b>${fmtTime(away)}</b>${away > OFFLINE_CAP ? ' (máximo de 12h contado)' : ''}.</p><p>Enquanto isso, os escudos espectrais de Flistaile derrotaram <b>${fmt(r.kills)}</b> criaturas e coletaram <span class="hl-gold">${fmt(r.gold)} de ouro</span>.</p>`, [{ label: 'Continuar', cls: 'primary' }]);
+        modal(T('Bem-vindo de volta!'), T('<p>Você ficou fora por <b>{t}</b>{cap}.</p><p>Enquanto isso, os escudos espectrais de Flistaile derrotaram <b>{k}</b> criaturas e coletaram <span class="hl-gold">{g} de ouro</span>.</p>', { t: fmtTime(away), cap: away > OFFLINE_CAP ? T(' (máximo de 12h contado)') : '', k: fmt(r.kills), g: fmt(r.gold) }), [{ label: T('Continuar'), cls: 'primary' }]);
       }
     }
     if (!S.seenIntro) {
-      modal('Flistaile', `<p>Nas terras de Égide vive <b>Flistaile</b>, o guardião que não empunha espada: ele carrega <b>dois escudos</b>, um em cada braço, e com eles esmaga qualquer criatura.</p><p>Clique na arena para golpear, colete ouro, treine, forje seus escudos e avance pelas zonas até o Abismo Eterno.</p>`, [
-        { label: 'Começar a aventura', cls: 'primary', onClick: () => { S.seenIntro = true; save(); Sfx.init(); } },
+      modal('Flistaile', T('<p>Nas terras de Égide vive <b>Flistaile</b>, o guardião que não empunha espada: ele carrega <b>dois escudos</b>, um em cada braço, e com eles esmaga qualquer criatura.</p><p>Clique na arena para golpear, colete ouro, treine, forje seus escudos e avance pelas zonas até o Abismo Eterno.</p>'), [
+        { label: T('Começar a aventura'), cls: 'primary', onClick: () => { S.seenIntro = true; save(); Sfx.init(); } },
       ]);
     }
 
@@ -2679,10 +2745,10 @@
   if (window.FL_SIM) {
     // Ganchos para o simulador de balanceamento (tools/sim.html)
     window.FL = {
-      BAL, TRAININGS, ATTRS, RELICS, SKILLS, ACH, AC_COSTS, FREE_GEM_CAP, AC_BASE_RATE, FINAL_ZONE, PRESTIGE_ZONE, KILLS_PER_ZONE,
+      BAL, TRAININGS, ATTRS, RELICS, SKILLS, ACH, AC_COSTS, FREE_GEM_CAP, AC_BASE_RATE, PRESTIGE_ZONE, KILLS_PER_ZONE,
       defaultState, get S() { return S; }, set S(v) { S = v; }, setClock(f) { clock = f; },
       monsterHP, baseGold, isBoss, baseDps, baseClick, critChance, critMult, goldMult, shieldCost, soulsFor, costBulk,
-      maxAffordable, bossTime, killsPerZone, acCost, acRate, achMult, cdMult, lvl, rl, trainPower, milestone, shieldMult, globalMult, harmony, chestChance,
+      maxAffordable, bossTime, killsPerZone, itemUnlocked, applyHeadStart, acCost, acRate, achMult, cdMult, lvl, rl, trainPower, milestone, shieldMult, globalMult, harmony, chestChance,
     };
   } else start();
 })();

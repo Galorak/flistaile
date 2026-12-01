@@ -338,7 +338,7 @@ textarea.save { width: 100%; min-height: 120px; background: #0005; color: var(--
 .ac-title { font-family: 'Cinzel', serif; font-weight: 900; color: #ffe9a8; }
 .ac-title small { font-family: 'Nunito', sans-serif; color: var(--muted); font-size: 12px; margin-left: 4px; }
 .ac-tokens { display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; align-items: center; padding: 4px; border-radius: 10px; background: #0003; border: 1px dashed #4a4078; }
-.ac-tokens:empty::before { content: 'Nenhum Escudeiro na reserva'; color: #6f6896; font-size: 12px; padding-left: 6px; }
+.ac-tokens:empty::before { content: attr(data-empty); color: #6f6896; font-size: 12px; padding-left: 6px; }
 .ac-hint { font-size: 12.5px; color: var(--muted); }
 .ac-token, .ac-pin, .ac-ghost {
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; touch-action: none; user-select: none;
@@ -491,7 +491,7 @@ body { overflow: hidden; min-height: 0; }
   .skill .ac-pin { width: 18px; height: 18px; top: -5px; right: -5px; }
 
   .ac-bar { padding: 6px 8px; gap: 6px; border-radius: 12px; flex-direction: row; align-items: center; flex-wrap: nowrap; }
-  .ac-tokens:empty::before { content: "Nenhum na reserva"; font-size: 11px; white-space: nowrap; }
+  .ac-tokens:empty::before { content: attr(data-empty-short); font-size: 11px; white-space: nowrap; }
   .ac-head { gap: 6px; }
   .ac-title { font-size: 13px; }
   .ac-tokens { flex: 1; min-width: 0; min-height: 32px; gap: 5px; padding: 2px 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -590,3 +590,6 @@ body { overflow: hidden; min-height: 0; }
 .skill-tip .tip-state { margin-top: 4px; font-weight: 800; color: #9fe8b0; }
 .skill-tip .tip-state.wait { color: #ffcf8a; }
 .skill-tip .tip-state.lock { color: #ff9aa8; }
+.item-effect .warn { color: #ffb0a0; }
+.opt-select { background: #2a2448; color: var(--text); border: 1px solid #4a4078; border-radius: 9px; padding: 6px 10px; font-family: inherit; font-weight: 800; font-size: 13px; }
+.opt-select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
