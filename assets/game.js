@@ -761,7 +761,7 @@
   function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   // ---- cenário (pré-renderizado por bioma) ----
-  const bgCache = { idx: -1, canvas: null };
+  const bgCache = { idx: -1, key: null, canvas: null, x: 0, y: 0, w: W, h: H };
   let vignette = null;
   const BIOME_PROPS = [
     { far: ['tree', '#4f9a3a'], near: ['tree', '#5fb244'], rock: '#8c8c84' },
@@ -855,103 +855,161 @@
     vignette = c;
   }
 
-  function buildBg(idx) {
+  // Cenário: desenhado uma vez no tamanho e na resolução exatos da área visível (sem esticar),
+  // e refeito só quando muda a região ou o tamanho da tela.
+  function buildBg(idx, key) {
     const b = BIOMES[idx], P = BIOME_PROPS[idx];
+    const M2 = 14; // margem para o tremor da tela
+    const X0 = cam.ox - M2, Y0 = cam.oy - M2, X1 = cam.ox + cam.vw + M2, Y1 = cam.oy + cam.vh + M2;
+    const SW = X1 - X0, s = Math.min(3, cam.s);
     const c = document.createElement('canvas');
-    c.width = W * 2; c.height = H * 2;
+    c.width = Math.max(1, Math.ceil(SW * s)); c.height = Math.max(1, Math.ceil((Y1 - Y0) * s));
     const g = c.getContext('2d');
-    g.scale(2, 2);
+    g.setTransform(s, 0, 0, s, -X0 * s, -Y0 * s);
     const R = rng(idx * 131 + 7);
-    const sky = g.createLinearGradient(0, 0, 0, GROUND);
-    sky.addColorStop(0, b.sky[0]); sky.addColorStop(0.65, mix(b.sky[0], b.sky[1], 0.7)); sky.addColorStop(1, b.sky[1]);
-    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+
+    // céu: do topo visível até o horizonte, com brilho perto do horizonte
+    const sky = g.createLinearGradient(0, Math.min(0, Y0), 0, GROUND);
+    sky.addColorStop(0, shade(b.sky[0], -0.08)); sky.addColorStop(0.55, b.sky[0]); sky.addColorStop(0.85, mix(b.sky[0], b.sky[1], 0.75)); sky.addColorStop(1, b.sky[1]);
+    g.fillStyle = sky; g.fillRect(X0, Y0, SW, GROUND - Y0 + 2);
+    const glow = g.createRadialGradient(W / 2, GROUND - 40, 20, W / 2, GROUND - 40, Math.max(SW, 600) * 0.7);
+    glow.addColorStop(0, b.sky[1] + '66'); glow.addColorStop(1, b.sky[1] + '00');
+    g.fillStyle = glow; g.fillRect(X0, Y0, SW, GROUND - Y0);
     if (b.stars) {
-      for (let i = 0; i < 110; i++) { g.globalAlpha = 0.25 + R() * 0.75; g.fillStyle = '#ffffff'; const r = R() < 0.1 ? 1.6 : 0.9; g.beginPath(); g.arc(R() * W, R() * GROUND * 0.8, r, 0, Math.PI * 2); g.fill(); }
+      const n = Math.round(SW * (GROUND - Y0) / 2600);
+      for (let i = 0; i < n; i++) {
+        g.globalAlpha = 0.25 + R() * 0.75; g.fillStyle = R() < 0.15 ? '#cfe0ff' : '#ffffff';
+        const r = R() < 0.08 ? 1.7 : 0.8 + R() * 0.4;
+        g.beginPath(); g.arc(X0 + R() * SW, Y0 + R() * (GROUND - 120 - Y0), r, 0, Math.PI * 2); g.fill();
+      }
       g.globalAlpha = 1;
     }
     if (b.sun) {
-      g.save(); g.globalAlpha = 0.1; g.fillStyle = b.sun;
-      for (let i = 0; i < 7; i++) {
-        const a = Math.PI * 0.55 + i * 0.2 + R() * 0.05, len = 700;
-        g.beginPath(); g.moveTo(720, 80); g.lineTo(720 + Math.cos(a - 0.04) * len, 80 + Math.sin(a - 0.04) * len); g.lineTo(720 + Math.cos(a + 0.04) * len, 80 + Math.sin(a + 0.04) * len); g.closePath(); g.fill();
+      g.save(); g.globalAlpha = 0.08; g.fillStyle = b.sun;
+      for (let i = 0; i < 9; i++) {
+        const a = Math.PI * 0.5 + i * 0.17 + R() * 0.05, len = 900;
+        g.beginPath(); g.moveTo(720, 80); g.lineTo(720 + Math.cos(a - 0.035) * len, 80 + Math.sin(a - 0.035) * len); g.lineTo(720 + Math.cos(a + 0.035) * len, 80 + Math.sin(a + 0.035) * len); g.closePath(); g.fill();
       }
       g.restore();
-      const sg = g.createRadialGradient(720, 80, 10, 720, 80, 130);
-      sg.addColorStop(0, b.sun); sg.addColorStop(0.3, b.sun + 'aa'); sg.addColorStop(1, b.sun + '00');
-      g.fillStyle = sg; g.fillRect(560, 0, 340, 240);
+      const sg = g.createRadialGradient(720, 80, 10, 720, 80, 150);
+      sg.addColorStop(0, b.sun); sg.addColorStop(0.25, b.sun + 'aa'); sg.addColorStop(1, b.sun + '00');
+      g.fillStyle = sg; g.fillRect(560, -80, 320, 320);
       g.fillStyle = b.sun; g.beginPath(); g.arc(720, 80, 30, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff88'; g.beginPath(); g.arc(714, 74, 14, 0, Math.PI * 2); g.fill();
     }
     if (b.moon) {
-      const mg = g.createRadialGradient(160, 70, 10, 160, 70, 90);
+      const mg = g.createRadialGradient(160, 70, 10, 160, 70, 110);
       mg.addColorStop(0, b.moon + '55'); mg.addColorStop(1, b.moon + '00');
-      g.fillStyle = mg; g.fillRect(60, 0, 200, 170);
+      g.fillStyle = mg; g.fillRect(40, -40, 240, 230);
       g.fillStyle = b.moon; g.globalAlpha = 0.95; g.beginPath(); g.arc(160, 70, 26, 0, Math.PI * 2); g.fill();
-      g.fillStyle = b.sky[0]; g.beginPath(); g.arc(172, 62, 24, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      g.fillStyle = shade(b.moon, -0.12); g.beginPath(); g.arc(152, 64, 4, 0, Math.PI * 2); g.arc(164, 80, 3, 0, Math.PI * 2); g.fill();
+      g.fillStyle = b.sky[0]; g.beginPath(); g.arc(174, 62, 24, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
     }
-    // montanhas distantes
-    g.fillStyle = mix(b.hills[0], b.sky[1], 0.55);
-    g.beginPath(); g.moveTo(0, GROUND);
-    let mx = -20;
-    g.lineTo(mx, GROUND - 120);
-    while (mx < W + 40) { g.lineTo(mx + 40 + R() * 30, GROUND - 160 - R() * 90); mx += 90 + R() * 70; g.lineTo(mx, GROUND - 105 - R() * 40); }
-    g.lineTo(W, GROUND); g.closePath(); g.fill();
-    // névoa
-    const haze = g.createLinearGradient(0, GROUND - 200, 0, GROUND);
-    haze.addColorStop(0, b.sky[1] + '00'); haze.addColorStop(1, b.sky[1] + '88');
-    g.fillStyle = haze; g.fillRect(0, GROUND - 200, W, 200);
+
+    // duas cordilheiras distantes, com o cume iluminado de um lado
+    const range = (baseY, peak, col, light) => {
+      const pts = [];
+      let mx = X0 - 40;
+      pts.push([mx, baseY]);
+      while (mx < X1 + 60) { const px = mx + 40 + R() * 40, py = baseY - peak * (0.55 + R() * 0.45); pts.push([px, py]); mx = px + 50 + R() * 60; pts.push([mx, baseY - peak * (0.15 + R() * 0.25)]); }
+      g.fillStyle = col; g.beginPath(); g.moveTo(X0 - 40, GROUND);
+      for (const [px, py] of pts) g.lineTo(px, py);
+      g.lineTo(X1 + 60, GROUND); g.closePath(); g.fill();
+      g.fillStyle = light;
+      for (let i = 1; i < pts.length - 1; i += 2) {
+        const [ax, ay] = pts[i - 1], [px, py] = pts[i], [bx2, by] = pts[i + 1];
+        g.beginPath(); g.moveTo(px, py); g.lineTo(px + (bx2 - px) * 0.5, py + (by - py) * 0.5); g.lineTo(px + (ax - px) * 0.12, py + (ay - py) * 0.35); g.closePath(); g.fill();
+      }
+    };
+    range(GROUND - 120, 120, mix(b.hills[0], b.sky[1], 0.72), mix(b.sky[1], '#ffffff', 0.35) + '66');
+    range(GROUND - 95, 95, mix(b.hills[0], b.sky[1], 0.5), mix(b.hills[0], '#ffffff', 0.3) + '55');
+    // névoa sobre as montanhas
+    const haze = g.createLinearGradient(0, GROUND - 210, 0, GROUND);
+    haze.addColorStop(0, b.sky[1] + '00'); haze.addColorStop(1, b.sky[1] + '99');
+    g.fillStyle = haze; g.fillRect(X0, GROUND - 210, SW, 210);
+
+    // colinas com sombreado e borda iluminada
     const hill = (layer) => {
-      g.fillStyle = b.hills[layer];
-      g.beginPath(); g.moveTo(0, GROUND);
       const base = GROUND - (layer === 0 ? 110 : 50), amp = layer === 0 ? 40 : 26, f1 = 0.006 + layer * 0.004, ph = R() * 10;
-      for (let x = 0; x <= W; x += 10) g.lineTo(x, base - Math.sin(x * f1 + ph) * amp - Math.sin(x * f1 * 2.7 + ph * 2) * amp * 0.4);
-      g.lineTo(W, GROUND); g.closePath(); g.fill();
+      const yAt = (x) => base - Math.sin(x * f1 + ph) * amp - Math.sin(x * f1 * 2.7 + ph * 2) * amp * 0.4;
+      const hg = g.createLinearGradient(0, base - amp * 1.4, 0, GROUND);
+      hg.addColorStop(0, shade(b.hills[layer], 0.1)); hg.addColorStop(1, shade(b.hills[layer], -0.18));
+      g.fillStyle = hg; g.beginPath(); g.moveTo(X0, GROUND);
+      for (let x = X0; x <= X1 + 10; x += 8) g.lineTo(x, yAt(x));
+      g.lineTo(X1 + 10, GROUND); g.closePath(); g.fill();
+      g.strokeStyle = shade(b.hills[layer], 0.28); g.lineWidth = 2.5; g.lineJoin = 'round';
+      g.beginPath(); for (let x = X0; x <= X1 + 10; x += 8) { const y = yAt(x) + 1.5; if (x === X0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke();
     };
     hill(0);
-    // elementos distantes
-    for (let i = 0; i < 8; i++) {
-      const x = (i + R() * 0.8) * (W / 8), s = 0.42 + R() * 0.2;
-      PROPS[P.far[0]](g, x, GROUND - 55 - R() * 22, s, mix(P.far[1], b.sky[1], 0.35), R);
+    // elementos distantes espalhados por toda a largura
+    const nFar = Math.ceil(SW / 110);
+    for (let i = 0; i < nFar; i++) {
+      const x = X0 + (i + R() * 0.8) * (SW / nFar), sc = 0.42 + R() * 0.2;
+      PROPS[P.far[0]](g, x, GROUND - 55 - R() * 22, sc, mix(P.far[1], b.sky[1], 0.35), R);
     }
     hill(1);
     if (b.crystals) {
-      for (let i = 0; i < 6; i++) PROPS.crystal(g, R() * W, GROUND - 8, 0.35 + R() * 0.2, ['#7fd6ff', '#c86bff', '#58e0e0'][i % 3] + 'aa', R);
+      const nc = Math.ceil(SW / 150);
+      for (let i = 0; i < nc; i++) PROPS.crystal(g, X0 + R() * SW, GROUND - 8, 0.35 + R() * 0.2, ['#7fd6ff', '#c86bff', '#58e0e0'][i % 3] + 'aa', R);
     }
-    // elementos próximos (nas bordas, longe dos lutadores)
-    for (let i = 0; i < 4; i++) {
-      const x = i < 2 ? 15 + i * 85 + R() * 40 : 760 + (i - 2) * 85 + R() * 40;
+    // elementos próximos só nas bordas, longe dos lutadores
+    for (let x = X0 + 20 + R() * 30; x < X1; x += 80 + R() * 40) {
+      if (x > 195 && x < 755) continue;
       PROPS[P.near[0]](g, x, GROUND - 2, 0.8 + R() * 0.35, P.near[1], R);
     }
     PROPS.rock(g, 120 + R() * 40, GROUND - 2, 0.6, P.rock, R);
     PROPS.rock(g, 820 + R() * 40, GROUND - 2, 0.75, P.rock, R);
-    // chão
-    const gg = g.createLinearGradient(0, GROUND - 8, 0, H);
-    gg.addColorStop(0, shade(b.ground, 0.12)); gg.addColorStop(0.14, b.ground); gg.addColorStop(0.15, shade(b.dirt, 0.1)); gg.addColorStop(1, shade(b.dirt, -0.4));
-    g.fillStyle = gg; g.fillRect(0, GROUND - 8, W, H - GROUND + 8);
-    g.fillStyle = shade(b.ground, 0.12);
-    for (let x = 0; x <= W; x += 16) { g.beginPath(); g.arc(x + R() * 4, GROUND - 7, 7 + R() * 3, Math.PI, 0); g.fill(); }
-    g.fillStyle = shade(b.ground, -0.25); g.fillRect(0, GROUND + 3, W, 3);
-    for (let i = 0; i < 55; i++) {
-      const sx2 = R() * W, sy2 = GROUND + 18 + R() * (H - GROUND - 22), r = 2 + R() * 7;
-      g.fillStyle = shade(b.dirt, -0.25); g.beginPath(); g.ellipse(sx2, sy2, r, r * 0.6, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = shade(b.dirt, 0.2); g.beginPath(); g.ellipse(sx2 - r * 0.2, sy2 - r * 0.2, r * 0.5, r * 0.25, 0, 0, Math.PI * 2); g.fill();
+
+    // chão: faixa de grama, terra com camadas e pedrinhas
+    const gg = g.createLinearGradient(0, GROUND - 8, 0, Y1);
+    gg.addColorStop(0, shade(b.ground, 0.12)); gg.addColorStop(Math.min(0.2, 16 / (Y1 - GROUND + 8)), b.ground);
+    gg.addColorStop(Math.min(0.21, 17 / (Y1 - GROUND + 8)), shade(b.dirt, 0.1)); gg.addColorStop(1, shade(b.dirt, -0.5));
+    g.fillStyle = gg; g.fillRect(X0, GROUND - 8, SW, Y1 - GROUND + 8);
+    // camadas onduladas da terra
+    for (let L = 0; L < 4; L++) {
+      const y0 = GROUND + 26 + L * 28 + R() * 8;
+      if (y0 > Y1) break;
+      g.strokeStyle = shade(b.dirt, -0.18 - L * 0.06); g.lineWidth = 2; g.globalAlpha = 0.55;
+      g.beginPath();
+      for (let x = X0; x <= X1; x += 12) { const y = y0 + Math.sin(x * 0.02 + L * 2) * 3; if (x === X0) g.moveTo(x, y); else g.lineTo(x, y); }
+      g.stroke(); g.globalAlpha = 1;
     }
-    for (let i = 0; i < 90; i++) {
-      const x = R() * W; g.strokeStyle = shade(b.ground, -0.25 + R() * 0.35); g.lineWidth = 2; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(x, GROUND - 6); g.lineTo(x + (R() - 0.5) * 7, GROUND - 13 - R() * 9); g.stroke();
+    // borda da grama
+    g.fillStyle = shade(b.ground, 0.12);
+    for (let x = X0; x <= X1; x += 14) { g.beginPath(); g.arc(x + R() * 4, GROUND - 7, 7 + R() * 3, Math.PI, 0); g.fill(); }
+    g.fillStyle = shade(b.ground, -0.28); g.fillRect(X0, GROUND + 3, SW, 3);
+    // pedrinhas com luz e sombra
+    const nStones = Math.round(SW * (Y1 - GROUND) / 1100);
+    for (let i = 0; i < nStones; i++) {
+      const sx2 = X0 + R() * SW, sy2 = GROUND + 16 + R() * (Y1 - GROUND - 18), r = 2 + R() * 6;
+      g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(sx2 + 1, sy2 + r * 0.4, r, r * 0.45, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = shade(b.dirt, -0.22); g.beginPath(); g.ellipse(sx2, sy2, r, r * 0.6, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = shade(b.dirt, 0.22); g.beginPath(); g.ellipse(sx2 - r * 0.25, sy2 - r * 0.2, r * 0.45, r * 0.22, 0, 0, Math.PI * 2); g.fill();
+    }
+    // tufos de capim
+    const nTufts = Math.round(SW / 9);
+    g.lineCap = 'round';
+    for (let i = 0; i < nTufts; i++) {
+      const x = X0 + R() * SW;
+      for (let j = 0; j < 3; j++) {
+        g.strokeStyle = shade(b.ground, -0.25 + R() * 0.4); g.lineWidth = 1.8;
+        g.beginPath(); g.moveTo(x + j * 2, GROUND - 6); g.lineTo(x + j * 2 + (R() - 0.5) * 8, GROUND - 12 - R() * 10); g.stroke();
+      }
     }
     // trilha clara sob os lutadores
     const tr = g.createRadialGradient(W / 2 - 10, GROUND + 6, 10, W / 2 - 10, GROUND + 6, 340);
     tr.addColorStop(0, 'rgba(255,255,255,.12)'); tr.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = tr; g.fillRect(0, GROUND - 10, W, 60);
+    g.fillStyle = tr; g.fillRect(X0, GROUND - 10, SW, 60);
     if (b.lava) {
-      for (let i = 0; i < 5; i++) {
-        const lx = R() * W, ly = GROUND + 45 + R() * 20, rx = 40 + R() * 50;
+      const nl = Math.ceil(SW / 180);
+      for (let i = 0; i < nl; i++) {
+        const lx = X0 + R() * SW, ly = GROUND + 45 + R() * Math.max(20, Y1 - GROUND - 60), rx = 40 + R() * 50;
         const lg = g.createRadialGradient(lx, ly, 2, lx, ly, rx);
         lg.addColorStop(0, '#ffd06a'); lg.addColorStop(0.5, '#ff6a1a'); lg.addColorStop(1, 'rgba(163,32,10,0)');
         g.fillStyle = lg; g.beginPath(); g.ellipse(lx, ly, rx, 8, 0, 0, Math.PI * 2); g.fill();
       }
     }
-    bgCache.idx = idx; bgCache.canvas = c;
+    Object.assign(bgCache, { idx, key, canvas: c, x: X0, y: Y0, w: SW, h: Y1 - Y0 });
   }
 
   function drawAmbient(t, b) {
@@ -1819,13 +1877,17 @@
   function drawSkyShield(t) {
     if (S.sky.x === null) return;
     const x = S.sky.x, k = Math.min(1, skyFallT), e = k * k;
-    const y = (cam.oy - 80) + (SKY_Y - (cam.oy - 80)) * e;
+    const restY = SKY_Y - 24; // centro do escudo quando está fincado (só a ponta entra no chão)
+    const y = (cam.oy - 80) + (restY - (cam.oy - 80)) * e;
     ctx.save();
+    // sombra no chão, atrás do escudo (cresce enquanto ele cai)
+    ctx.fillStyle = `rgba(0,0,0,${0.12 + 0.25 * e})`;
+    ellipse(x + 4, SKY_Y + 2, 10 + 24 * e, 3 + 5 * e);
     if (k >= 1) { // brilho pulsando para chamar atenção
       const p = 0.6 + 0.4 * Math.sin(t * 3);
-      const g = ctx.createRadialGradient(x, SKY_Y - 34, 4, x, SKY_Y - 34, 64);
+      const g = ctx.createRadialGradient(x, restY, 4, x, restY, 64);
       g.addColorStop(0, `rgba(160,240,255,${0.45 * p})`); g.addColorStop(1, 'rgba(160,240,255,0)');
-      ctx.fillStyle = g; ctx.fillRect(x - 70, SKY_Y - 100, 140, 120);
+      ctx.fillStyle = g; ctx.fillRect(x - 70, restY - 66, 140, 120);
     }
     ctx.translate(x, y);
     ctx.rotate(k < 1 ? (1 - k) * 9 : S.sky.tilt);
@@ -1833,8 +1895,7 @@
     drawShield(11, 46, 56, t, false);
     outline(false);
     ctx.restore();
-    if (k >= 1) { // monte de terra na base e um brilho de vez em quando
-      ctx.fillStyle = shade(BIOMES[biomeIndex(S.zone)].dirt, -0.2); ellipse(x, SKY_Y + 6, 30, 8);
+    if (k >= 1) { // um brilho de vez em quando
       const tw = (t * 0.7) % 1;
       if (tw < 0.25) { ctx.save(); ctx.globalAlpha = Math.sin((tw / 0.25) * Math.PI); ctx.fillStyle = '#ffffff'; starPath(x + 12, SKY_Y - 50, 9); ctx.fill(); ctx.restore(); }
     }
@@ -1889,20 +1950,13 @@
     ctx.setTransform(cs, 0, 0, cs, -ox * cs, -oy * cs);
     if (shakeT > 0) ctx.translate((Math.random() - 0.5) * 14 * shakeT, (Math.random() - 0.5) * 10 * shakeT);
     const bi = biomeIndex(S.zone);
-    if (bgCache.idx !== bi) buildBg(bi);
-    // céu extra acima do cenário e paisagem esticada se a tela for mais larga que ele
-    if (oy < -10) { ctx.fillStyle = BIOMES[bi].sky[0]; ctx.fillRect(ox - 20, oy - 20, vw + 40, -oy + 30); }
-    const bx0 = Math.min(-10, ox - 12), bx1 = Math.max(W + 10, ox + vw + 12);
-    ctx.drawImage(bgCache.canvas, bx0, -10, bx1 - bx0, H + 20);
-    if (oy + vh > H + 6) { // terra extra abaixo do chão
-      const dg = ctx.createLinearGradient(0, H, 0, oy + vh);
-      dg.addColorStop(0, BIOMES[bi].dirt); dg.addColorStop(1, shade(BIOMES[bi].dirt, -0.55));
-      ctx.fillStyle = dg; ctx.fillRect(ox - 20, H, vw + 40, oy + vh - H + 20);
-    }
+    // cenário pré-desenhado no tamanho exato da tela (sem esticar); refeito ao mudar de região ou de tamanho
+    const bgKey = `${bi}|${Math.round(ox)}|${Math.round(oy)}|${Math.round(vw)}|${Math.round(vh)}|${cs.toFixed(3)}`;
+    if (bgCache.key !== bgKey) buildBg(bi, bgKey);
+    ctx.drawImage(bgCache.canvas, bgCache.x, bgCache.y, bgCache.w, bgCache.h);
     drawAmbient(t, BIOMES[bi]);
     if (skillActive('furia')) { ctx.fillStyle = 'rgba(255,80,40,.08)'; ctx.fillRect(ox, oy, vw, vh); }
     if (skillActive('ouro')) { ctx.fillStyle = 'rgba(255,210,74,.08)'; ctx.fillRect(ox, oy, vw, vh); }
-    drawSkyShield(t);
     for (const c of corpses) drawMonster(t, c);
     drawMonster(t, M);
     drawSquires(t);
@@ -1913,6 +1967,7 @@
     drawSkillFx(t, false);
     if (!vignette) buildVignette();
     ctx.drawImage(vignette, ox, oy, vw, vh);
+    drawSkyShield(t); // na frente de tudo, para ser fácil de ver e clicar
   }
 
   // ======================================================================
