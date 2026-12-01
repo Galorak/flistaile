@@ -1511,6 +1511,18 @@
     const wave = Math.sin(t * 4) * 5 + run * 16 + bash * 10;
     skinAura(t, true);
 
+    // Flistaile olha para a direita: o braço de trás é o ESQUERDO e o da frente é o DIREITO.
+    // braço e escudo de trás (mão esquerda): sempre atrás do corpo; na escudada avança por trás do tronco
+    {
+      const lx = -36 + bL * 112, ly = -82 - bR * 8 - bL * 14 + br;
+      limb(-4, -92 + br, -22 + bL * 86, -84 - bR * 6 - bL * 12, HP.sleeve, 11);
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(-0.16 - bR * 0.2 - run * 0.15 * (1 - bL) + bL * 0.38);
+      const ls = 1 + bL * 0.1; ctx.scale(ls, ls);
+      skinShield(S.shields.left, 48, 60, t, bL < 0.35);
+      ctx.restore();
+    }
+
+    // a capa (e o escudo das costas do Flistaile) ficam na frente do escudo esquerdo
     // capa
     const cg = ctx.createLinearGradient(-8, -104, -52, -24);
     cg.addColorStop(0, HP.cape1); cg.addColorStop(1, HP.cape2);
@@ -1522,17 +1534,6 @@
     ctx.quadraticCurveTo(-18, -60, -2, -96 + br); ctx.closePath(); fillOL();
     ctx.fillStyle = HP.cape3; noOL(() => { ctx.beginPath(); ctx.moveTo(-8, -100 + br); ctx.quadraticCurveTo(-26 - wave * 0.6, -70, -36 - wave, -30); ctx.lineTo(-30 - wave * 0.8, -30); ctx.quadraticCurveTo(-20 - wave * 0.4, -66, -6, -98 + br); ctx.fill(); });
     if (HSKIN === 'flistaile') { ctx.save(); ctx.translate(-12, -104 + br); ctx.rotate(-0.32); drawRoyalShield(80, 100, t, OL); ctx.restore(); }
-
-    // Flistaile olha para a direita: o braço de trás é o ESQUERDO e o da frente é o DIREITO.
-    // braço e escudo de trás (mão esquerda): sempre atrás do corpo; na escudada avança por trás do tronco
-    {
-      const lx = -36 + bL * 112, ly = -82 - bR * 8 - bL * 14 + br;
-      limb(-4, -92 + br, -22 + bL * 86, -84 - bR * 6 - bL * 12, HP.sleeve, 11);
-      ctx.save(); ctx.translate(lx, ly); ctx.rotate(-0.16 - bR * 0.2 - run * 0.15 * (1 - bL) + bL * 0.38);
-      const ls = 1 + bL * 0.1; ctx.scale(ls, ls);
-      skinShield(S.shields.left, 48, 60, t, bL < 0.35);
-      ctx.restore();
-    }
 
     // pernas (a de trás primeiro)
     drawLeg(-8, -0.55 * stride - bash * 0.35, Math.max(0, stride) * 0.7 + bash * 0.2);
