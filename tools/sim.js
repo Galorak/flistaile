@@ -146,12 +146,13 @@
       tryBuy('tesouro', 10, 0.03);
       tryBuy('marcha', 5, 0.25);
       tryBuy('atalho', 20, 0.05);
+      tryBuy('calice', 10, 0.1);
       // Égide Ancestral só quando vale mais que guardar as Égides (+10% cada)
       for (let g = 0; g < 1e6; g++) {
         const L = F.rl('egide'), c = L + 1;
         if (c > S.souls) break;
         const gain = (1 + 0.25 * (L + 1)) / (1 + 0.25 * L);
-        const loss = (1 + 0.1 * S.souls) / (1 + 0.1 * (S.souls - c));
+        const loss = (1 + F.SOUL_PER * S.souls) / (1 + F.SOUL_PER * (S.souls - c));
         if (gain <= loss) break;
         S.souls -= c; S.relics.egide = L + 1;
       }
