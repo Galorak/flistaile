@@ -1,6 +1,6 @@
 # Flistaile
 
-Jogo incremental (clicker/idle) no estilo Clicker Heroes / Taskbar Heroes. **Flistaile** é um guardião que luta com **dois escudos**, um em cada braço, e vai esmagando criaturas por nove regiões que se repetem cada vez mais fortes. A jornada não tem fim.
+Jogo incremental (clicker/idle). **Flistaile** é um guardião que luta com **dois escudos**, um em cada braço, e vai esmagando criaturas por nove regiões que se repetem cada vez mais fortes. A jornada não tem fim.
 
 Site: https://flistaile.galorakdev.com/
 
