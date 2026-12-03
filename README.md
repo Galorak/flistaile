@@ -11,7 +11,7 @@ Site: https://flistaile.galorakdev.com/
 - **Treinos**: aumentam o golpe e o DPS automático (escudos espectrais). No nível 10 o treino fica ×10 e, depois, a cada 25 níveis dobra de força. Cada treino é liberado quando você junta metade do preço base dele em ouro (não depende mais da zona), então quem tem mais relíquias libera tudo mais rápido.
 - **Atributos**: Precisão (crítico), Impacto Esmagador (dano crítico), Ganância (ouro) e Sinergia (golpe ganha parte do DPS).
 - **Contas claras**: cada compra mostra o valor final antes → depois (ex.: "DPS total: 1,2K → 1,5K (+300)"), já com a quantidade escolhida em ×1/×10/×25/Máx.
-- **Escudos**: forje o Escudo Esquerdo (multiplica o golpe) e o Escudo Direito (multiplica o DPS) de Madeira até Infinito. Manter os dois no mesmo nível dá o bônus de **Harmonia**. O **Ritmo do Arremesso** (1.000 de ouro, ×7 por nível, até 20) dá +10% de arremessos do escudo espectral (e de DPS) por nível. A **Vigília dos Escudos** (5.000 de ouro, ×10 por nível, até 12) soma +1h ao tempo que o jogo rende fechado (12h → 24h).
+- **Escudos**: forje o Escudo Esquerdo (multiplica o golpe) e o Escudo Direito (multiplica o DPS) de Madeira até Infinito: cada forja multiplica a força por ×6 e custa 10.000× a anterior. Manter os dois no mesmo nível dá o bônus de **Harmonia** (+40% de todo o dano por forja em comum). O **Ritmo do Arremesso** (1.000 de ouro, ×7 por nível, até 20) dá +10% de arremessos do escudo espectral (e de DPS) por nível. A **Vigília dos Escudos** (5.000 de ouro, ×10 por nível, até 12) soma +1h ao tempo que o jogo rende fechado (12h → 24h).
 - **10 habilidades** (teclas 1–9 e 0; passe o mouse para ver o que cada uma faz, e cada uma tem um efeito visual próprio). Elas são liberadas nas zonas 10, 25, 45, 70, 100, 140, 185, 240, 310 e 390.
 - **Renascer** (zona 50+): recomeça e ganha **Égides** — cada uma dá +3% de dano e compra **Relíquias** permanentes (compra de 1, 10, 25 ou no máximo). Antes da zona 50 o cartão aparece trancado ("Desbloqueado na zona 50").
   - **Cálice das Égides** (50 Égides, ×3 por nível, até 10): +5% de Égides ao renascer por nível.
@@ -30,7 +30,7 @@ Site: https://flistaile.galorakdev.com/
 
 ## Balanceamento
 
-Os parâmetros ficam em `BAL` no topo de `assets/game.js`. O simulador em `tools/sim.html` roda um jogador robô com as fórmulas reais do jogo e mede o tempo até cada zona; `tools/simworker.js` roda várias combinações em paralelo. Na configuração atual o robô (compras ótimas, 6 cliques/s) chega à zona 500 em ~66h, com o 1º Escudeiro em ~0,1h, o 5º em ~1,7h e os 10 antes da zona 500 (sem contar os escudos do céu) — um jogador humano deve levar bem mais.
+Os parâmetros ficam em `BAL` no topo de `assets/game.js`. O simulador em `tools/sim.html` roda um jogador robô com as fórmulas reais do jogo e mede o tempo até cada zona; `tools/simworker.js` roda várias combinações em paralelo. Na configuração atual o robô (compras ótimas, 6 cliques/s) passa da zona 100 em poucos minutos, renasce pela 1ª vez perto da zona 150 e chega à zona 500 em ~18h, com o 1º Escudeiro em ~0,1h e o 5º em ~1,7h — um jogador humano deve levar bem mais.
 
 O progresso fica salvo no navegador (localStorage) e pode ser exportado/importado em **Opções**.
 

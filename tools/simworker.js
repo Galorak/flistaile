@@ -7,5 +7,5 @@ self.onmessage = (e) => {
   const { name, opts } = e.data;
   const t0 = Date.now();
   const r = self.runSim(opts);
-  self.postMessage({ name, text: r.text, marks: r.marks, finalAt: r.finalAt, ms: Date.now() - t0 });
+  self.postMessage({ name, text: r.text, marks: r.marks, finalAt: r.finalAt, allAchAt: r.allAchAt, ms: Date.now() - t0 });
 };

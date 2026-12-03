@@ -10,6 +10,8 @@
     const MAX_T = (opts.hours ?? 140) * 3600;
     const STUCK = opts.stuck ?? 600; // segundos empacado antes de renascer
     F.setClock(() => 0);
+    for (const [id, o] of Object.entries(opts.tr || {})) Object.assign(F.TRAININGS.find((x) => x.id === id), o);
+    for (const [id, o] of Object.entries(opts.at || {})) Object.assign(F.ATTRS.find((x) => x.id === id), o);
     F.S = F.defaultState();
     let S = F.S;
     let t = 0, lastBurst = -1e9, stuckSince = null, runStart = 0, lastAdv = 0, firstAc = null, fifthAc = null;
@@ -81,7 +83,7 @@
         for (const c of candidates()) {
           if (c.cost > S.gold) continue;
           let dv;
-          if (c.id === 'ganancia') dv = e0 * 0.15 * 0.6;
+          if (c.id === 'ganancia') dv = e0 * F.BAL.greed * 0.6;
           else { apply(c, 1); dv = E() - e0; apply(c, -1); }
           const v = dv / c.cost;
           if (v > bestV) { bestV = v; best = c; }
@@ -99,8 +101,10 @@
       for (const a of F.ACH) {
         if (S.achievements[a.id] || !a.test()) continue;
         S.achievements[a.id] = true;
+        achLog.push(a.id + "@" + (t / 3600).toFixed(0) + "h");
         addGems(a.gems);
       }
+      if (allAchAt === null && F.ACH.every((a) => S.achievements[a.id])) allAchAt = t;
       while (S.gems >= F.acCost(S.ac.owned)) {
         S.gems -= F.acCost(S.ac.owned); S.ac.owned++; S.ac.assign.push('arena');
         if (S.ac.owned === 1 && firstAc === null) firstAc = t;
@@ -174,6 +178,8 @@
 
     // o jogo não tem final: o robô mede o tempo até a zona END (500 por padrão)
     const END = opts.end || 500;
+    let allAchAt = null;
+    const achLog = [];
     let finalAt = null, prestigeQueued = false, gemsAtFinal = null, acAtFinal = null;
     while (t < MAX_T) {
       if (prestigeQueued) prestige();
@@ -221,6 +227,8 @@
     lines.push(`Robô: ${CPS} cliques/s · BAL ${JSON.stringify(F.BAL)}`);
     lines.push(`Tempo simulado: ${h(t)} · renascimentos: ${runs.length} · escudeiros: ${S.ac.owned} (na zona ${END}: ${acAtFinal}) · gemas totais: ${S.stats.gemsTotal} (na zona ${END}: ${gemsAtFinal}) · Botas: ${F.rl('marcha')} · Bússola: ${F.rl('atalho')} · 1º Escudeiro: ${firstAc !== null ? h(firstAc) : '—'} · 5º: ${fifthAc !== null ? h(fifthAc) : '—'} · faltam: ${F.ACH.filter((a) => !S.achievements[a.id]).map((a) => a.id).join(",")} · conquistas: ${Object.keys(S.achievements).length}/${F.ACH.length}`);
     lines.push('Zona → tempo total: ' + MARKS.map((m) => `${m}: ${marks[m] !== undefined ? h(marks[m]) : '—'}`).join(' · '));
+    lines.push("Últimas conquistas: " + achLog.slice(-8).join(" "));
+    lines.push(`Todas as conquistas: ${allAchAt !== null ? h(allAchAt) : "não"}`);
     lines.push(`Zona ${END}: ${finalAt !== null ? h(finalAt) : 'não alcançada'}`);
     lines.push('Jornadas (início→fim, zona máx, Égides):');
     runs.slice(0, 8).forEach((r, i) => lines.push(`  #${i + 1}: ${h(r.start)}→${h(r.end)} z${r.maxZone} +${r.souls}`));

@@ -36,7 +36,7 @@
     // ---------- atributos ----------
     'Precisão': 'Precision', '+1% de chance de golpe crítico (máx. 50%).': '+1% critical strike chance (max 50%).',
     'Impacto Esmagador': 'Crushing Impact', '+50% de dano nos golpes críticos.': '+50% damage on critical strikes.',
-    'Ganância': 'Greed', '+15% de ouro por criatura (multiplicativo).': '+15% gold per creature (multiplicative).',
+    'Ganância': 'Greed', '+12% de ouro por criatura (multiplicativo).': '+12% gold per creature (multiplicative).',
     'Sinergia': 'Synergy', 'Cada golpe recebe +1% do seu DPS.': 'Each strike gains +1% of your DPS.',
 
     // ---------- forjas dos escudos ----------
@@ -125,7 +125,7 @@
     'O escudo de golpear. Multiplica o dano por clique.': 'The striking shield. Multiplies damage per click.',
     'O escudo espectral. Multiplica todo o DPS.': 'The spectral shield. Multiplies all DPS.',
     'Forjar': 'Forge', 'forjado em': 'forged into',
-    '<p><b>Harmonia dos Escudos</b> — Flistaile luta melhor quando os dois escudos estão equilibrados: +15% de todo o dano para cada forja que os dois têm em comum.</p>': '<p><b>Shield Harmony</b> — Flistaile fights better when both shields are balanced: +15% to all damage for each forge level both shields share.</p>',
+    '<p><b>Harmonia dos Escudos</b> — Flistaile luta melhor quando os dois escudos estão equilibrados: +40% de todo o dano para cada forja que os dois têm em comum.</p>': '<p><b>Shield Harmony</b> — Flistaile fights better when both shields are balanced: +40% to all damage for each forge level both shields share.</p>',
     'Bônus atual': 'Current bonus', 'em comum': 'shared',
     '<p>Relíquias são compradas com <span class="hl-soul">Égides</span>. Lembre-se: cada Égide guardada também dá <b>+3% de dano</b>, então gastar reduz esse bônus.</p>': '<p>Relics are bought with <span class="hl-soul">Aegises</span>. Remember: each Aegis you keep also gives <b>+3% damage</b>, so spending lowers that bonus.</p>',
     '<p><b>Renascer</b> — Flistaile recomeça na zona {start}, perdendo ouro, treinos e escudos, mas ganha Égides permanentes.</p><p>Você ganharia <span class="big">+{g}</span> <span class="hl-soul">Égides</span> (bônus total passaria a ×{m} de dano).</p><button class="btn soul" id="btnPrestige">Renascer agora</button>': '<p><b>Rebirth</b> — Flistaile starts over at zone {start}, losing gold, training and shields, but gains permanent Aegises.</p><p>You would gain <span class="big">+{g}</span> <span class="hl-soul">Aegises</span> (total bonus would become ×{m} damage).</p><button class="btn soul" id="btnPrestige">Be reborn now</button>',

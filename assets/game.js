@@ -57,31 +57,31 @@
   // Dados do jogo
   // ======================================================================
   const TRAININGS = [
-    { id: 'forca', icon: '💪', name: T('Força do Braço'), type: 'click', base: 5, growth: 1.07, per: 1, unlock: 1,
+    { id: 'forca', icon: '💪', name: T('Força do Braço'), type: 'click', base: 5, growth: 1.07, per: 0.5, unlock: 1,
       desc: T('Golpes de escudo mais pesados. Aumenta o dano por clique.') },
-    { id: 'arremesso', icon: '🛡️', name: T('Arremesso de Escudo'), type: 'dps', base: 25, growth: 1.07, per: 1.5, unlock: 1,
+    { id: 'arremesso', icon: '🛡️', name: T('Arremesso de Escudo'), type: 'dps', base: 25, growth: 1.07, per: 1, unlock: 1,
       desc: T('Um escudo espectral é arremessado sozinho contra o inimigo.') },
-    { id: 'giro', icon: '🌀', name: T('Escudo Giratório'), type: 'dps', base: 600, growth: 1.072, per: 10, unlock: 3,
+    { id: 'giro', icon: '🌀', name: T('Escudo Giratório'), type: 'dps', base: 600, growth: 1.0694, per: 13, unlock: 3,
       desc: T('Os escudos giram ao redor de Flistaile cortando tudo.') },
-    { id: 'eco', icon: '🔔', name: T('Eco do Impacto'), type: 'dps', base: 2.5e4, growth: 1.075, per: 90, unlock: 8,
+    { id: 'eco', icon: '🔔', name: T('Eco do Impacto'), type: 'dps', base: 2.5e4, growth: 1.0687, per: 200, unlock: 8,
       desc: T('Cada pancada ecoa e golpeia de novo.') },
-    { id: 'bastiao', icon: '🔥', name: T('Fúria do Bastião'), type: 'dps', base: 1.5e6, growth: 1.08, per: 800, unlock: 15,
+    { id: 'bastiao', icon: '🔥', name: T('Fúria do Bastião'), type: 'dps', base: 1.5e6, growth: 1.0681, per: 3800, unlock: 15,
       desc: T('A defesa vira ataque: os escudos ardem em chamas.') },
-    { id: 'tempestade', icon: '⛈️', name: T('Tempestade de Escudos'), type: 'dps', base: 2e8, growth: 1.085, per: 1e4, unlock: 25,
+    { id: 'tempestade', icon: '⛈️', name: T('Tempestade de Escudos'), type: 'dps', base: 2e8, growth: 1.0675, per: 1e5, unlock: 25,
       desc: T('Uma chuva de escudos de luz cai do céu.') },
-    { id: 'cometa', icon: '☄️', name: T('Cometa de Égide'), type: 'dps', base: 5e10, growth: 1.09, per: 1.5e5, unlock: 40,
+    { id: 'cometa', icon: '☄️', name: T('Cometa de Égide'), type: 'dps', base: 5e10, growth: 1.0668, per: 8.7e5, unlock: 40,
       desc: T('Flistaile lança o escudo como um cometa.') },
-    { id: 'eclipse', icon: '🌑', name: T('Eclipse Gêmeo'), type: 'dps', base: 2e13, growth: 1.095, per: 3e6, unlock: 60,
+    { id: 'eclipse', icon: '🌑', name: T('Eclipse Gêmeo'), type: 'dps', base: 2e13, growth: 1.0662, per: 9.3e6, unlock: 60,
       desc: T('Os dois escudos se unem e apagam o sol do inimigo.') },
-    { id: 'juramento', icon: '⚜️', name: T('Juramento Eterno'), type: 'dps', base: 1e19, growth: 1.1, per: 4e9, unlock: 100,
+    { id: 'juramento', icon: '⚜️', name: T('Juramento Eterno'), type: 'dps', base: 1e19, growth: 1.0655, per: 2.3e9, unlock: 100,
       desc: T('Flistaile jura proteger Égide, e cada escudo responde ao chamado.') },
-    { id: 'genese', icon: '🌌', name: T('Gênese da Égide'), type: 'dps', base: 1e27, growth: 1.105, per: 2e13, unlock: 160,
+    { id: 'genese', icon: '🌌', name: T('Gênese da Égide'), type: 'dps', base: 1e28, growth: 1.0649, per: 1.7e13, unlock: 160,
       desc: T('O poder que forjou o primeiro escudo do mundo desperta.') },
-    { id: 'aurora', icon: '🌅', name: T('Aurora dos Escudos'), type: 'dps', base: 1e35, growth: 1.11, per: 1e17, unlock: 220,
+    { id: 'aurora', icon: '🌅', name: T('Aurora dos Escudos'), type: 'dps', base: 1e38, growth: 1.0643, per: 1.5e18, unlock: 220,
       desc: T('Mil escudos de luz nascem no horizonte e marcham com Flistaile.') },
-    { id: 'coroa', icon: '👑', name: T('Coroa Celestial'), type: 'dps', base: 1e44, growth: 1.115, per: 5e21, unlock: 300,
+    { id: 'coroa', icon: '👑', name: T('Coroa Celestial'), type: 'dps', base: 1e50, growth: 1.0636, per: 1.2e24, unlock: 300,
       desc: T('Os céus coroam Flistaile, e cada estrela vira um escudo.') },
-    { id: 'infinita', icon: '♾️', name: T('Égide Infinita'), type: 'dps', base: 1e54, growth: 1.12, per: 3e26, unlock: 400,
+    { id: 'infinita', icon: '♾️', name: T('Égide Infinita'), type: 'dps', base: 1e64, growth: 1.063, per: 8.2e30, unlock: 400,
       desc: T('Um escudo sem fim, que protege tudo o que existe.') },
   ];
 
@@ -90,8 +90,8 @@
       desc: T('+1% de chance de golpe crítico (máx. 50%).') },
     { id: 'impacto', icon: '💥', name: T('Impacto Esmagador'), base: 400, growth: 1.6, unlock: 1,
       desc: T('+15% de dano nos golpes críticos.') },
-    { id: 'ganancia', icon: '💰', name: T('Ganância'), base: 80, growth: 2.2, unlock: 1,
-      desc: T('+15% de ouro por criatura (multiplicativo).') },
+    { id: 'ganancia', icon: '💰', name: T('Ganância'), base: 80, growth: 2.5, unlock: 1,
+      desc: T('+12% de ouro por criatura (multiplicativo).') },
     { id: 'sinergia', icon: '🔗', name: T('Sinergia'), base: 3000, growth: 2.2, max: 25, unlock: 6,
       desc: T('Cada golpe recebe +1% do seu DPS.') },
   ];
@@ -215,7 +215,7 @@
   // Parâmetros de balanceamento (ajustados com tools/sim.html)
   const BAL = {
     hpGrowth: 1.55, hpLateGrowth: 1.0, hpLateStart: 100, goldDiv: 5.5, bossHp: 7, finalHp: 10,
-    soulsBase: 22, soulsGrowth: 1.2155, soulsStep: 5, ms10: 10, ms25: 2, ms100: 1, shieldMult: 1.6, shieldCost: 10,
+    soulsBase: 22, soulsGrowth: 1.2155, soulsStep: 5, ms10: 10, ms25: 2, ms100: 1, shieldMult: 6, shieldCost: 1e4, greed: 0.12, harmony: 0.4,
   };
 
   // ======================================================================
@@ -223,7 +223,7 @@
   // ======================================================================
   function defaultState() {
     return {
-      v: 2,
+      v: 3,
       gold: 0,
       zone: 1,
       maxZone: 1,
@@ -285,6 +285,11 @@
     // saves antigos: gemas já ganhas contam no limite das grátis
     if (typeof S.stats.freeGems !== 'number') S.stats.freeGems = Math.min(FREE_GEM_CAP, num(S.stats.gemsTotal, 0));
     if (typeof S.stats.paidGems !== 'number') S.stats.paidGems = 0;
+    // saves v2: escudos rendiam ×1,6 por forja; agora rendem ×6 — converte para o nível de força equivalente
+    if (num(S.v, 2) < 3) {
+      for (const side of ['left', 'right']) S.shields[side] = Math.floor(Math.max(0, num(S.shields[side], 0)) * Math.log(1.6) / Math.log(6));
+      S.v = 3;
+    }
   }
   function save() {
     S.lastSave = Date.now();
@@ -311,7 +316,7 @@
   const milestone = (l) => (l >= 10 ? BAL.ms10 : 1) * Math.pow(BAL.ms25, Math.floor(l / 25)) * Math.pow(BAL.ms100, Math.floor(l / 100));
   const nextMilestone = (l) => (l < 10 ? 10 : (Math.floor(l / 25) + 1) * 25);
   const shieldMult = (l) => Math.pow(BAL.shieldMult, l);
-  const harmony = () => 1 + 0.15 * Math.min(S.shields.left, S.shields.right);
+  const harmony = () => 1 + BAL.harmony * Math.min(S.shields.left, S.shields.right);
   const achCount = () => { let n = 0; for (const k in S.achievements) if (S.achievements[k]) n++; return n; };
   const achMult = () => 1 + 0.01 * achCount();
   const SOUL_PER = 0.03; // cada Égide guardada: +3% de dano
@@ -344,7 +349,7 @@
   function clickDmg() { return baseClick() * (skillActive('grito') ? 3 : 1) * buffAll(); }
   function critChance() { return Math.min(0.5, 0.01 * lvl('precisao')) + (skillActive('falcao') ? 0.5 : 0); }
   function critMult() { return 2 + 0.15 * lvl('impacto'); }
-  function goldMult(withBuff = true) { return Math.pow(1.15, lvl('ganancia')) * (1 + 0.2 * rl('bolsa')) * (withBuff && skillActive('ouro') ? 3 : 1) * (perk('gold2') ? 2 : 1); }
+  function goldMult(withBuff = true) { return Math.pow(1 + BAL.greed, lvl('ganancia')) * (1 + 0.2 * rl('bolsa')) * (withBuff && skillActive('ouro') ? 3 : 1) * (perk('gold2') ? 2 : 1); }
   function autoClicks() { return skillActive('rajada') ? 10 : 0; }
   function acRate() { return 1 + rl('mao'); }
   function acOn(target) { let n = 0; for (let i = 0; i < S.ac.owned; i++) if (S.ac.assign[i] === target) n++; return n; }
@@ -2876,7 +2881,7 @@
     }
     // cartão de harmonia
     const L = S.shields.left, R = S.shields.right;
-    $('harmonyCard').innerHTML = `${T('<p><b>Harmonia dos Escudos</b> — Flistaile luta melhor quando os dois escudos estão equilibrados: +15% de todo o dano para cada forja que os dois têm em comum.</p>')}<p>${T('Bônus atual')}: <b class="hl-gold">×${fmt(harmony())}</b> (${Math.min(L, R)} ${T('em comum')})</p>`;
+    $('harmonyCard').innerHTML = `${T('<p><b>Harmonia dos Escudos</b> — Flistaile luta melhor quando os dois escudos estão equilibrados: +40% de todo o dano para cada forja que os dois têm em comum.</p>')}<p>${T('Bônus atual')}: <b class="hl-gold">×${fmt(harmony())}</b> (${Math.min(L, R)} ${T('em comum')})</p>`;
     // renascimento
     const gain = soulsFor(S.maxZone);
     const pc = $('prestigeCard');
