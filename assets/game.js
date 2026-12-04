@@ -326,7 +326,11 @@
   const trainPower = (t, l) => t.per * l * (t.type === 'click' ? 1 : milestone(l));
   // compras permanentes da loja de gemas
   const perk = (k) => !!(S.perks && S.perks[k]);
-  const buffAll = () => (skillActive('ascensao') ? 5 : 1) * (perk('dmg2') ? 2 : 1);
+  // Formação Tartaruga: com 9+ Escudeiros, a cada 10 min eles se fecham em testudo por 30 s (dano ×2)
+  const TESTUDO = { min: 9, every: 600, dur: 30, mult: 2 };
+  const testudo = { until: 0, next: 0 };
+  const testudoOn = () => testudo.until > clock();
+  const buffAll = () => (skillActive('ascensao') ? 5 : 1) * (perk('dmg2') ? 2 : 1) * (testudoOn() ? TESTUDO.mult : 1);
 
   function monsterHP(z) {
     return Math.ceil(10 * Math.pow(BAL.hpGrowth, z - 1) * (z > BAL.hpLateStart ? Math.pow(BAL.hpLateGrowth, z - BAL.hpLateStart) : 1));
@@ -2335,7 +2339,65 @@
     outline(false);
     ctx.restore();
   }
+  function updateTestudo() {
+    const now = clock();
+    if (S.ac.owned < TESTUDO.min) { testudo.next = 0; return; }
+    if (!testudo.next) testudo.next = now + TESTUDO.every * 1000;
+    if (now >= testudo.next) {
+      testudo.until = now + TESTUDO.dur * 1000;
+      testudo.next = now + TESTUDO.every * 1000;
+      toast(T('🐢 Formação Tartaruga! Os Escudeiros fecham os escudos: dano ×2 por 30s.'), 'gold');
+      shakeT = Math.max(shakeT, 0.3);
+    }
+  }
+  // um scutum romano visto de frente (vermelho, asas douradas e umbo de aço)
+  function drawScutum(x, y, w, h) {
+    ctx.save(); ctx.translate(x, y);
+    const g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+    g.addColorStop(0, '#7e1d14'); g.addColorStop(0.5, '#c8382a'); g.addColorStop(1, '#7e1d14');
+    ctx.fillStyle = g; rrect(-w / 2, -h, w, h, w * 0.22);
+    noOL(() => {
+      ctx.strokeStyle = '#e8b64a'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      for (const sx of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(sx * w * 0.08, -h * 0.5); ctx.quadraticCurveTo(sx * w * 0.42, -h * 0.62, sx * w * 0.3, -h * 0.9); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx * w * 0.08, -h * 0.5); ctx.quadraticCurveTo(sx * w * 0.42, -h * 0.38, sx * w * 0.3, -h * 0.1); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(232,182,74,.8)'; ctx.lineWidth = 1.2; ctx.strokeRect(-w / 2 + 3, -h + 3, w - 6, h - 6);
+      ctx.fillStyle = '#d9a640'; ctx.fillRect(-w * 0.2, -h * 0.62, w * 0.4, h * 0.24);
+    });
+    ctx.fillStyle = steel(-6, -h * 0.56, 6, -h * 0.44); ellipse(0, -h * 0.5, w * 0.15, w * 0.15);
+    ctx.restore();
+  }
+  // testudo: fileira de escudos na frente e um teto de escudos por cima, marchando contra o monstro
+  function drawTestudo(t) {
+    const left = (testudo.until - clock()) / 1000;
+    const k = Math.min(1, (TESTUDO.dur - left) / 1.2, left / 1.2); // entra e sai suave
+    const n = Math.min(14, S.ac.owned);
+    const cols = Math.ceil(n / 2), sw = 30, gap = 25;
+    const x0 = MX - 70 - (cols - 1) * gap + (1 - k) * -160;
+    const push = Math.max(0, Math.sin(t * 2.2)) * 6;
+    ctx.save(); ctx.globalAlpha = Math.max(0, k);
+    const cx = x0 + (cols - 1) * gap; // aumenta a formação a partir da ponta que encara o monstro
+    ctx.translate(cx, GROUND + 22); ctx.scale(1.35, 1.35); ctx.translate(-cx, -(GROUND + 22));
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ellipse(x0 + (cols - 1) * gap / 2 + push, GROUND + 26, (cols * gap) / 2 + 24, 8);
+    outline(true);
+    // teto (fileira de trás, inclinada)
+    for (let i = 0; i < n - cols; i++) {
+      const x = x0 + i * gap + 12 + push, y = GROUND - 44 + Math.sin(t * 4 + i) * 1.2;
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.45); drawScutum(0, 0, sw + 4, 56); ctx.restore();
+    }
+    // frente: escudos lado a lado, com pernas e capacetes aparecendo
+    for (let i = 0; i < cols; i++) {
+      const x = x0 + i * gap + push, y = GROUND + 22 + Math.abs(Math.sin(t * 4 + i * 0.9)) * 1.5;
+      ctx.fillStyle = '#4e3018'; rrect(x - 8, y - 8, 6, 9, 2); rrect(x + 2, y - 8, 6, 9, 2);
+      ctx.fillStyle = steel(x - 9, y - 72, x + 9, y - 58); ctx.beginPath(); ctx.arc(x, y - 60, 9, Math.PI, 0); ctx.closePath(); fillOL();
+      drawScutum(x, y - 6, sw, 58);
+    }
+    outline(false);
+    ctx.restore();
+  }
   function drawSquires(t) {
+    if (testudoOn()) { drawTestudo(t); return; }
     const n = Math.min(SQUIRE_SPOTS.length, acOn('arena'));
     if (!n) return;
     const rate = Math.min(3, acRate());
@@ -2439,6 +2501,7 @@
     for (const c of corpses) c.dying += dt;
     corpses = corpses.filter((c) => c.dying < DEATH_T);
     workAutoclickers(dt);
+    updateTestudo();
     achTimer += dt;
     if (achTimer > 1) { achTimer = 0; checkAchievements(); }
     dpsTimer += dt;
@@ -3005,7 +3068,7 @@
       <h3>🏺 Rebirth and relics</h3>
       <p>From zone ${p} you can be <b>reborn</b>: you start over, losing gold, training and shields, but you earn <b>Aegises</b>. Each Aegis you keep gives +3% damage, and they buy permanent <b>Relics</b> — such as the Marching Boots (fewer creatures per zone) and the Shortcut Compass (be reborn further ahead).</p>
       <h3>💎 Gems and Squires</h3>
-      <p><b>Achievements</b> give gems and +1% damage each. Every 10 to 30 minutes a <b>shield falls from the sky</b> and gets stuck in the ground: click it to get 1 to 3 extra gems — a new one only falls after you pick it up. If you close the game, it disappears and the timer restarts. With gems you hire <b>Squires</b> (auto clickers): drag each one onto the monster, a skill or a buy button. Gems can also be spent in the <b>Shop</b>.</p>
+      <p><b>Achievements</b> give gems and +1% damage each. Every 10 to 30 minutes a <b>shield falls from the sky</b> and gets stuck in the ground: click it to get 1 to 3 extra gems — a new one only falls after you pick it up. If you close the game, it disappears and the timer restarts. With gems you hire <b>Squires</b> (auto clickers): drag each one onto the monster, a skill or a buy button. With 9 or more Squires, every 10 minutes they form the <b>Tortoise Formation</b>: they lock their shields and damage doubles for 30 seconds. Gems can also be spent in the <b>Shop</b>.</p>
       <h3>💤 Offline</h3>
       <p>The game keeps earning gold while closed (12h, up to 24h with the Shield Vigil upgrade in Shields) and saves automatically. Use Export/Import in Options to move your save.</p>`;
     return `
@@ -3020,7 +3083,7 @@
       <h3>🏺 Renascer e relíquias</h3>
       <p>A partir da zona ${p} você pode <b>renascer</b>: recomeça perdendo ouro, treinos e escudos, mas ganha <b>Égides</b>. Cada Égide guardada dá +3% de dano, e elas compram <b>Relíquias</b> permanentes — como as Botas da Marcha (menos criaturas por zona) e a Bússola do Atalho (renascer mais à frente).</p>
       <h3>💎 Gemas e Escudeiros</h3>
-      <p>As <b>conquistas</b> dão gemas e +1% de dano cada. A cada 10 a 30 minutos <b>um escudo cai do céu</b> e fica preso no chão: clique nele para ganhar de 1 a 3 gemas extras — um novo só cai depois que você pegar o anterior. Se você fechar o jogo, ele some e o tempo recomeça. Com gemas você contrata <b>Escudeiros</b> (auto clickers): arraste cada um até o monstro, uma habilidade ou um botão de compra. As gemas também podem ser gastas na <b>Loja</b>.</p>
+      <p>As <b>conquistas</b> dão gemas e +1% de dano cada. A cada 10 a 30 minutos <b>um escudo cai do céu</b> e fica preso no chão: clique nele para ganhar de 1 a 3 gemas extras — um novo só cai depois que você pegar o anterior. Se você fechar o jogo, ele some e o tempo recomeça. Com gemas você contrata <b>Escudeiros</b> (auto clickers): arraste cada um até o monstro, uma habilidade ou um botão de compra. Com 9 ou mais Escudeiros, a cada 10 minutos eles fazem a <b>Formação Tartaruga</b>: fecham os escudos e o dano dobra por 30 segundos. As gemas também podem ser gastas na <b>Loja</b>.</p>
       <h3>💤 Fora do jogo</h3>
       <p>O jogo continua rendendo ouro fechado (12h, até 24h com a Vigília dos Escudos, na aba Escudos) e salva sozinho. Use Exportar/Importar nas Opções para levar seu save.</p>`;
   }
