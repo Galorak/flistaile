@@ -59,7 +59,7 @@
     // ---------- relíquias ----------
     'Égide Ancestral': 'Ancestral Aegis', '+25% de todo o dano por nível.': '+25% to all damage per level.',
     'Bolsa do Andarilho': 'Wanderer’s Pouch', '+20% de ouro por nível.': '+20% gold per level.',
-    'Luvas do Escudeiro': 'Squire’s Gloves', 'Escudeiros trabalham 20% mais rápido.': 'Squires work 20% faster.',
+    'Escudeiros trabalham 20% mais rápido.': 'Squires work 20% faster.',
     'Ampulheta de Bronze': 'Bronze Hourglass', '+3s para derrotar chefes.': '+3s to defeat bosses.',
     'Pergaminho da Pressa': 'Scroll of Haste', 'Habilidades recarregam 4% mais rápido.': 'Skills recharge 4% faster.',
     'Bênção do Ferreiro': 'Smith’s Blessing', 'Forjar escudos fica 4% mais barato.': 'Forging shields costs 4% less.',

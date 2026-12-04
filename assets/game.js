@@ -59,29 +59,29 @@
   const TRAININGS = [
     { id: 'forca', icon: '💪', name: T('Força do Braço'), type: 'click', base: 5, growth: 1.07, per: 0.5, unlock: 1,
       desc: T('Golpes de escudo mais pesados. Aumenta o dano por clique.') },
-    { id: 'arremesso', icon: '🛡️', name: T('Arremesso de Escudo'), type: 'dps', base: 25, growth: 1.07, per: 1, unlock: 1,
+    { id: 'arremesso', icon: '🛡️', name: T('Arremesso de Escudo'), type: 'dps', base: 25, growth: 1.08, per: 1, unlock: 1,
       desc: T('Um escudo espectral é arremessado sozinho contra o inimigo.') },
-    { id: 'giro', icon: '🌀', name: T('Escudo Giratório'), type: 'dps', base: 600, growth: 1.0694, per: 13, unlock: 3,
+    { id: 'giro', icon: '🌀', name: T('Escudo Giratório'), type: 'dps', base: 600, growth: 1.08, per: 28, unlock: 3,
       desc: T('Os escudos giram ao redor de Flistaile cortando tudo.') },
-    { id: 'eco', icon: '🔔', name: T('Eco do Impacto'), type: 'dps', base: 2.5e4, growth: 1.0687, per: 200, unlock: 8,
+    { id: 'eco', icon: '🔔', name: T('Eco do Impacto'), type: 'dps', base: 2.5e4, growth: 1.08, per: 940, unlock: 8,
       desc: T('Cada pancada ecoa e golpeia de novo.') },
-    { id: 'bastiao', icon: '🔥', name: T('Fúria do Bastião'), type: 'dps', base: 1.5e6, growth: 1.0681, per: 3800, unlock: 15,
+    { id: 'bastiao', icon: '🔥', name: T('Fúria do Bastião'), type: 'dps', base: 1.5e6, growth: 1.08, per: 3.6e4, unlock: 15,
       desc: T('A defesa vira ataque: os escudos ardem em chamas.') },
-    { id: 'tempestade', icon: '⛈️', name: T('Tempestade de Escudos'), type: 'dps', base: 2e8, growth: 1.0675, per: 1e5, unlock: 25,
+    { id: 'tempestade', icon: '⛈️', name: T('Tempestade de Escudos'), type: 'dps', base: 2e8, growth: 1.08, per: 1.9e6, unlock: 25,
       desc: T('Uma chuva de escudos de luz cai do céu.') },
-    { id: 'cometa', icon: '☄️', name: T('Cometa de Égide'), type: 'dps', base: 5e10, growth: 1.0668, per: 8.7e5, unlock: 40,
+    { id: 'cometa', icon: '☄️', name: T('Cometa de Égide'), type: 'dps', base: 5e10, growth: 1.08, per: 1.2e8, unlock: 40,
       desc: T('Flistaile lança o escudo como um cometa.') },
-    { id: 'eclipse', icon: '🌑', name: T('Eclipse Gêmeo'), type: 'dps', base: 2e13, growth: 1.0662, per: 9.3e6, unlock: 60,
+    { id: 'eclipse', icon: '🌑', name: T('Eclipse Gêmeo'), type: 'dps', base: 2e13, growth: 1.08, per: 9.1e9, unlock: 60,
       desc: T('Os dois escudos se unem e apagam o sol do inimigo.') },
-    { id: 'juramento', icon: '⚜️', name: T('Juramento Eterno'), type: 'dps', base: 1e19, growth: 1.0655, per: 2.3e9, unlock: 100,
+    { id: 'juramento', icon: '⚜️', name: T('Juramento Eterno'), type: 'dps', base: 1e19, growth: 1.08, per: 9.1e12, unlock: 100,
       desc: T('Flistaile jura proteger Égide, e cada escudo responde ao chamado.') },
-    { id: 'genese', icon: '🌌', name: T('Gênese da Égide'), type: 'dps', base: 1e28, growth: 1.0649, per: 1.7e13, unlock: 160,
+    { id: 'genese', icon: '🌌', name: T('Gênese da Égide'), type: 'dps', base: 1e28, growth: 1.08, per: 1.4e17, unlock: 160,
       desc: T('O poder que forjou o primeiro escudo do mundo desperta.') },
-    { id: 'aurora', icon: '🌅', name: T('Aurora dos Escudos'), type: 'dps', base: 1e38, growth: 1.0643, per: 1.5e18, unlock: 220,
+    { id: 'aurora', icon: '🌅', name: T('Aurora dos Escudos'), type: 'dps', base: 1e38, growth: 1.08, per: 4.9e21, unlock: 220,
       desc: T('Mil escudos de luz nascem no horizonte e marcham com Flistaile.') },
-    { id: 'coroa', icon: '👑', name: T('Coroa Celestial'), type: 'dps', base: 1e50, growth: 1.0636, per: 1.2e24, unlock: 300,
+    { id: 'coroa', icon: '👑', name: T('Coroa Celestial'), type: 'dps', base: 1e50, growth: 1.08, per: 9.1e26, unlock: 300,
       desc: T('Os céus coroam Flistaile, e cada estrela vira um escudo.') },
-    { id: 'infinita', icon: '♾️', name: T('Égide Infinita'), type: 'dps', base: 1e64, growth: 1.063, per: 8.2e30, unlock: 400,
+    { id: 'infinita', icon: '♾️', name: T('Égide Infinita'), type: 'dps', base: 1e64, growth: 1.08, per: 8.9e32, unlock: 400,
       desc: T('Um escudo sem fim, que protege tudo o que existe.') },
   ];
 
@@ -139,7 +139,6 @@
   const RELICS = [
     { id: 'egide', icon: '🏺', name: T('Égide Ancestral'), desc: T('+25% de todo o dano por nível.'), cost: (l) => l + 1 },
     { id: 'bolsa', icon: '👝', name: T('Bolsa do Andarilho'), desc: T('+20% de ouro por nível.'), cost: (l) => l + 1 },
-    { id: 'mao', icon: '🧤', name: T('Luvas do Escudeiro'), desc: T('Cada Escudeiro dá +1 toque por segundo.'), cost: (l) => (l + 1) * 2, max: 20 },
     { id: 'ampulheta', icon: '⏳', name: T('Ampulheta de Bronze'), desc: T('+3s para derrotar chefes.'), cost: (l) => Math.pow(2, l), max: 10 },
     { id: 'pressa', icon: '📜', name: T('Pergaminho da Pressa'), desc: T('Habilidades recarregam 5% mais rápido (máx. 50%).'), cost: (l) => 2 + l * 2, max: 10 },
     { id: 'ferreiro', icon: '🔨', name: T('Bênção do Ferreiro'), desc: T('Forjar escudos fica 3% mais barato (máx. 30%).'), cost: (l) => 2 + l * 2, max: 10 },
@@ -286,6 +285,8 @@
     if (typeof S.stats.freeGems !== 'number') S.stats.freeGems = Math.min(FREE_GEM_CAP, num(S.stats.gemsTotal, 0));
     if (typeof S.stats.paidGems !== 'number') S.stats.paidGems = 0;
     // saves v2: escudos rendiam ×1,6 por forja; agora rendem ×6 — converte para o nível de força equivalente
+    // Luvas do Escudeiro saíram do jogo: devolve as Égides gastas nelas
+    if (S.relics && S.relics.mao) { const L = Math.max(0, Math.floor(num(S.relics.mao, 0))); S.souls += L * (L + 1); delete S.relics.mao; }
     if (num(S.v, 2) < 3) {
       for (const side of ['left', 'right']) S.shields[side] = Math.floor(Math.max(0, num(S.shields[side], 0)) * Math.log(1.6) / Math.log(6));
       S.v = 3;
@@ -321,7 +322,8 @@
   const achMult = () => 1 + 0.01 * achCount();
   const SOUL_PER = 0.03; // cada Égide guardada: +3% de dano
   const globalMult = () => (1 + SOUL_PER * S.souls) * (1 + 0.25 * rl('egide')) * harmony() * achMult();
-  const trainPower = (t, l) => t.per * l * milestone(l);
+  // Força do Braço (clique) cresce em linha reta, sem os marcos de ×10 e ×2
+  const trainPower = (t, l) => t.per * l * (t.type === 'click' ? 1 : milestone(l));
   // compras permanentes da loja de gemas
   const perk = (k) => !!(S.perks && S.perks[k]);
   const buffAll = () => (skillActive('ascensao') ? 5 : 1) * (perk('dmg2') ? 2 : 1);
@@ -351,7 +353,7 @@
   function critMult() { return 2 + 0.15 * lvl('impacto'); }
   function goldMult(withBuff = true) { return Math.pow(1 + BAL.greed, lvl('ganancia')) * (1 + 0.2 * rl('bolsa')) * (withBuff && skillActive('ouro') ? 3 : 1) * (perk('gold2') ? 2 : 1); }
   function autoClicks() { return skillActive('rajada') ? 10 : 0; }
-  function acRate() { return 1 + rl('mao'); }
+  function acRate() { return 1; } // cada Escudeiro: 1 toque por segundo
   function acOn(target) { let n = 0; for (let i = 0; i < S.ac.owned; i++) if (S.ac.assign[i] === target) n++; return n; }
   // treinos e atributos: liberados ao juntar metade do preço base (ficam liberados até renascer)
   const unlockGold = (def) => def.base * 0.5;
@@ -2683,7 +2685,7 @@
         const n = inf && inf.n > 0 ? inf.n : 1;
         if (t.type === 'click') {
           const [a, b] = lvlPreview(t.id, n, baseClick);
-          return `${T('Golpe total')}: ${arrow(a, b)} <small>(+${fmt(b - a)})</small>` + msText(lvl(t.id));
+          return `${T('Golpe total')}: ${arrow(a, b)} <small>(+${fmt(b - a)})</small>`;
         }
         const [a, b] = lvlPreview(t.id, n, baseDps);
         return `${T('DPS total')}: ${arrow(a, b)} <small>(+${fmt(b - a)})</small>` + msText(lvl(t.id));
@@ -2754,7 +2756,6 @@
               return `${T('Dano total')} ×${arrow(a, b)}${b < a ? ` <small class="warn">(${T('gastar as Égides reduz o dano')})</small>` : ''}`;
             }
             case 'bolsa': return `${T('Ouro')} ×${arrow(...pv(() => goldMult(false)))}`;
-            case 'mao': return `${T('Cada Escudeiro')}: ${arrow(...pv(acRate))} ${T('toques/s')}`;
             case 'pressa': return `${T('Recarga')}: ${arrow(...pv(() => (1 - cdMult()) * 100), pctLess)} ${T('mais rápida')}`;
             case 'ampulheta': return `${T('Tempo contra chefes')}: ${arrow(...pv(bossTime))}s`;
             case 'ferreiro': return `${T('Forja')}: ${arrow(...pv(() => rl('ferreiro') * 3), pctLess)} ${T('mais barata')}`;
@@ -2998,7 +2999,7 @@
       <h3>🗺️ Zones and bosses</h3>
       <p>Defeat ${k} creatures to unlock the next zone. Every 5 zones a <b>boss</b> appears with a time limit; if time runs out you go back one zone to grow stronger. Turn on <b>Advance</b> to move forward automatically. Every 10 zones the region changes, and the regions repeat stronger and stronger — the journey never ends. Rare <b>Golden</b> creatures give ×3 gold and <b>Living Chests</b> give a lot of gold.</p>
       <h3>💰 Gold and upgrades</h3>
-      <p><b>Training</b> raises your strike and DPS and doubles in power every 25 levels; each one unlocks when you gather half of its base price in gold. <b>Attributes</b> improve critical hits, gold and synergy. In <b>Shields</b> you forge the left shield (strike) and the right shield (DPS) — keeping both at the same level gives the <b>Harmony</b> bonus — and improve the <b>Throw Rhythm</b>. Every purchase shows the final value before → after.</p>
+      <p><b>Training</b> raises your strike and DPS; DPS trainings double in power every 25 levels; each one unlocks when you gather half of its base price in gold. <b>Attributes</b> improve critical hits, gold and synergy. In <b>Shields</b> you forge the left shield (strike) and the right shield (DPS) — keeping both at the same level gives the <b>Harmony</b> bonus — and improve the <b>Throw Rhythm</b>. Every purchase shows the final value before → after.</p>
       <h3>✨ Skills</h3>
       <p>10 skills unlocked by zone, used with keys 1–9 and 0. Hover over one to see what it does, its cooldown and duration.</p>
       <h3>🏺 Rebirth and relics</h3>
@@ -3013,7 +3014,7 @@
       <h3>🗺️ Zonas e chefes</h3>
       <p>Derrote ${k} criaturas para liberar a próxima zona. A cada 5 zonas aparece um <b>chefe</b> com tempo limite; se o tempo acabar, você volta uma zona para ficar mais forte. Ligue <b>Avançar</b> para seguir sozinho. A cada 10 zonas a região muda, e as regiões se repetem cada vez mais fortes — a jornada não tem fim. Criaturas <b>Douradas</b> (raras) dão ouro ×3 e os <b>Baús Vivos</b> dão muito ouro.</p>
       <h3>💰 Ouro e melhorias</h3>
-      <p>Os <b>Treinos</b> aumentam o golpe e o DPS e dobram de força a cada 25 níveis; cada um é liberado quando você junta metade do preço base dele em ouro. Os <b>Atributos</b> melhoram crítico, ouro e sinergia. Em <b>Escudos</b> você forja o escudo esquerdo (golpe) e o direito (DPS) — manter os dois no mesmo nível dá o bônus de <b>Harmonia</b> — e melhora o <b>Ritmo do Arremesso</b>. Toda compra mostra o valor final antes → depois.</p>
+      <p>Os <b>Treinos</b> aumentam o golpe e o DPS; os de DPS dobram de força a cada 25 níveis; cada um é liberado quando você junta metade do preço base dele em ouro. Os <b>Atributos</b> melhoram crítico, ouro e sinergia. Em <b>Escudos</b> você forja o escudo esquerdo (golpe) e o direito (DPS) — manter os dois no mesmo nível dá o bônus de <b>Harmonia</b> — e melhora o <b>Ritmo do Arremesso</b>. Toda compra mostra o valor final antes → depois.</p>
       <h3>✨ Habilidades</h3>
       <p>10 habilidades liberadas por zona, usadas com as teclas 1 a 9 e 0. Passe o mouse sobre uma para ver o que ela faz, a recarga e a duração.</p>
       <h3>🏺 Renascer e relíquias</h3>

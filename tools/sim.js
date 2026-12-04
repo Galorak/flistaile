@@ -146,7 +146,6 @@
       tryBuy('ampulheta', 10, 0.05);
       tryBuy('pressa', 15, 0.05);
       tryBuy('ferreiro', 15, 0.05);
-      if (S.ac.owned) tryBuy('mao', 20, 0.05);
       tryBuy('tesouro', 10, 0.03);
       tryBuy('marcha', 5, 0.25);
       tryBuy('atalho', 20, 0.05);
@@ -159,6 +158,13 @@
         const loss = (1 + F.SOUL_PER * S.souls) / (1 + F.SOUL_PER * (S.souls - c));
         if (gain <= loss) break;
         S.souls -= c; S.relics.egide = L + 1;
+      }
+      // Bolsa do Andarilho (opcional): mantém o nível em opts.bolsa × o da Égide Ancestral
+      const br = opts.bolsa || 0;
+      while (br > 0 && F.rl('bolsa') < br * F.rl('egide')) {
+        const c = F.rl('bolsa') + 1;
+        if (c > S.souls) break;
+        S.souls -= c; S.relics.bolsa = c;
       }
     }
     function prestige() {
