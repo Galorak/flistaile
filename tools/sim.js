@@ -135,6 +135,7 @@
           S.souls -= c; S.relics[id] = F.rl(id) + 1;
         }
       };
+      const others = () => {
       tryBuy('ampulheta', 10, 0.05);
       tryBuy('pressa', 15, 0.05);
       tryBuy('ferreiro', 20, 0.05);
@@ -145,6 +146,8 @@
       tryBuy('pontofraco', 50, 0.1);
       tryBuy('sinergia', 50, 0.05);
       tryBuy('impacto', 1e9, 0.02);
+      };
+      const main = () => {
       // Égide Ancestral só quando vale mais que guardar as Égides (+10% cada)
       for (let g = 0; g < 1e6; g++) {
         const L = F.rl('egide'), c = L + 1;
@@ -161,6 +164,9 @@
         if (c > S.souls) break;
         S.souls -= c; S.relics.bolsa = c;
       }
+      };
+      // opts.egideFirst: gasta primeiro na Égide Ancestral e na Bolsa, e só o que sobra nas outras
+      if (opts.egideFirst) { main(); others(); } else { others(); main(); }
     }
     function prestige() {
       const gain = F.soulsFor(S.maxZone);
