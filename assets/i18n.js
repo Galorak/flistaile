@@ -167,7 +167,7 @@
     'Arraste um Escudeiro até o monstro, uma habilidade ou um botão de compra.': 'Drag a Squire onto the monster, a skill or a buy button.',
     'Arraste o Escudeiro até o monstro, uma habilidade ou um botão de compra.': 'Drag the Squire onto the monster, a skill or a buy button.',
     '🧤 Escudeiro de volta à reserva.': '🧤 Squire back in reserve.',
-    '🐢 Formação Tartaruga! Os Escudeiros fecham os escudos: dano ×2 por 30s.': '🐢 Tortoise Formation! The Squires lock their shields: damage ×2 for 30s.',
+    '🐢 Formação Tartaruga! Os Escudeiros fecham os escudos.': '🐢 Tortoise Formation! The Squires lock their shields.',
     '🧤 Novo Escudeiro! Arraste-o para o monstro, uma habilidade ou um botão de compra.': '🧤 New Squire! Drag it onto the monster, a skill or a buy button.',
 
     // ---------- loja de gemas ----------
