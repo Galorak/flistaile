@@ -37,7 +37,7 @@
     'Ponto Fraco': 'Weak Spot', '+1% de chance de golpe crítico (máx. 50%).': '+1% critical strike chance (max 50%).',
     'Impacto Esmagador': 'Crushing Impact', '+50% de dano nos golpes críticos.': '+50% damage on critical strikes.',
     'Ocultar máx.': 'Hide max', 'Ocultar o que já está no nível máximo': 'Hide what is already at max level',
-    'Sinergia': 'Synergy', 'Cada golpe recebe +1% do seu DPS (máx. 50%).': 'Each strike gains +1% of your DPS (max 50%).',
+    'Sinergia': 'Synergy', 'Cada golpe recebe +1% do seu DPS (máx. +50%), além dos 5% de base.': 'Each strike gains +1% of your DPS (max +50%), on top of the base 5%.',
 
     // ---------- forjas dos escudos ----------
     'Madeira': 'Wood', 'Couro Batido': 'Hardened Leather', 'Bronze': 'Bronze', 'Ferro': 'Iron', 'Aço': 'Steel', 'Prata': 'Silver',

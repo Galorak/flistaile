@@ -138,7 +138,7 @@
     // eram atributos (comprados com ouro); agora são relíquias e ficam após renascer
     { id: 'pontofraco', icon: '🎯', name: T('Ponto Fraco'), desc: T('+1% de chance de golpe crítico (máx. 50%).'), cost: (l) => Math.round(2 * Math.pow(1.15, l)), max: 50 },
     { id: 'impacto', icon: '💥', name: T('Impacto Esmagador'), desc: T('+15% de dano nos golpes críticos.'), cost: (l) => l + 1 },
-    { id: 'sinergia', icon: '🔗', name: T('Sinergia'), desc: T('Cada golpe recebe +1% do seu DPS (máx. 50%).'), cost: (l) => 2 + l * 2, max: 50 },
+    { id: 'sinergia', icon: '🔗', name: T('Sinergia'), desc: T('Cada golpe recebe +1% do seu DPS (máx. +50%), além dos 5% de base.'), cost: (l) => 2 + l * 2, max: 50 },
   ];
 
   // Escudeiros (auto clickers): comprados com gemas, ficam após renascer
@@ -353,7 +353,7 @@
   function baseDps() { return rawDps() * shieldMult(S.shields.right) * globalMult() * throwMult(); }
   function dps() { return baseDps() * (skillActive('furia') ? 2 : 1) * buffAll(); }
   function baseClick() {
-    return (1 + trainPower(TRAININGS[0], lvl('forca'))) * shieldMult(S.shields.left) * globalMult() + baseDps() * 0.01 * rl('sinergia');
+    return (1 + trainPower(TRAININGS[0], lvl('forca'))) * shieldMult(S.shields.left) * globalMult() + baseDps() * 0.01 * (5 + rl('sinergia'));
   }
   function clickDmg() { return baseClick() * (skillActive('grito') ? 3 : 1) * buffAll(); }
   function critChance() { return Math.min(0.5, 0.01 * rl('pontofraco')) + (skillActive('falcao') ? 0.5 : 0); }
@@ -2807,7 +2807,7 @@
             case 'atalho': return `${T('Renasce na zona')} ${arrow(...pv(headStartZone))}`;
             case 'pontofraco': return `${T('Chance de crítico')}: ${arrow(...pv(critChance), pct)} · ${T('golpe médio')} ${arrow(...pv(avgHit))}`;
             case 'impacto': return `${T('Dano crítico')}: ×${arrow(...pv(critMult))} · ${T('golpe médio')} ${arrow(...pv(avgHit))}`;
-            case 'sinergia': return `${T('Golpe total')}: ${arrow(...pv(baseClick))} <small>(+${l}% → +${l + n}% ${T('do DPS')})</small>`;
+            case 'sinergia': return `${T('Golpe total')}: ${arrow(...pv(baseClick))} <small>(+${l + 5}% → +${l + n + 5}% ${T('do DPS')})</small>`;
             case 'calice': return `${T('Égides ao renascer')}: ${arrow(...pv(() => 5 * rl('calice')), (x) => '+' + Math.round(x) + '%')}`;
           }
           return '';
@@ -3045,7 +3045,7 @@
     const k = KILLS_PER_ZONE, p = PRESTIGE_ZONE;
     if (LANG === 'en') return `
       <h3>⚔️ Combat</h3>
-      <p>Click the arena to strike. The <b>left mouse button</b> uses the left shield and the <b>right button</b> uses the right shield; on a <b>critical hit</b> Flistaile strikes with both. Meanwhile, spectral shields are thrown on their own and deal your <b>DPS</b> (damage per second).</p>
+      <p>Click the arena to strike. The <b>left mouse button</b> uses the left shield and the <b>right button</b> uses the right shield; on a <b>critical hit</b> Flistaile strikes with both. Meanwhile, spectral shields are thrown on their own and deal your <b>DPS</b> (damage per second). Each strike also adds 5% of your DPS.</p>
       <h3>🗺️ Zones and bosses</h3>
       <p>Defeat ${k} creatures to unlock the next zone. Every 5 zones a <b>boss</b> appears with a time limit; if time runs out you go back one zone to grow stronger. Turn on <b>Advance</b> to move forward automatically. Every 10 zones the region changes, and the regions repeat stronger and stronger — the journey never ends. Rare <b>Golden</b> creatures give ×3 gold and <b>Living Chests</b> give a lot of gold.</p>
       <h3>💰 Gold and upgrades</h3>
@@ -3060,7 +3060,7 @@
       <p>The game keeps earning gold while closed (12h, up to 24h with the Shield Vigil upgrade in Shields) and saves automatically. Use Export/Import in Options to move your save.</p>`;
     return `
       <h3>⚔️ Combate</h3>
-      <p>Clique na arena para golpear. O <b>botão esquerdo</b> do mouse usa o escudo esquerdo e o <b>direito</b> usa o escudo direito; no <b>crítico</b>, Flistaile golpeia com os dois. Enquanto isso, escudos espectrais são arremessados sozinhos e causam o seu <b>DPS</b> (dano por segundo).</p>
+      <p>Clique na arena para golpear. O <b>botão esquerdo</b> do mouse usa o escudo esquerdo e o <b>direito</b> usa o escudo direito; no <b>crítico</b>, Flistaile golpeia com os dois. Enquanto isso, escudos espectrais são arremessados sozinhos e causam o seu <b>DPS</b> (dano por segundo). Cada golpe também soma 5% do seu DPS.</p>
       <h3>🗺️ Zonas e chefes</h3>
       <p>Derrote ${k} criaturas para liberar a próxima zona. A cada 5 zonas aparece um <b>chefe</b> com tempo limite; se o tempo acabar, você volta uma zona para ficar mais forte. Ligue <b>Avançar</b> para seguir sozinho. A cada 10 zonas a região muda, e as regiões se repetem cada vez mais fortes — a jornada não tem fim. Criaturas <b>Douradas</b> (raras) dão ouro ×3 e os <b>Baús Vivos</b> dão muito ouro.</p>
       <h3>💰 Ouro e melhorias</h3>
