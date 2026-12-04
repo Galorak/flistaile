@@ -85,17 +85,6 @@
       desc: T('Um escudo sem fim, que protege tudo o que existe.') },
   ];
 
-  const ATTRS = [
-    { id: 'precisao', icon: '🎯', name: T('Precisão'), base: 150, growth: 1.55, max: 50, unlock: 1,
-      desc: T('+1% de chance de golpe crítico (máx. 50%).') },
-    { id: 'impacto', icon: '💥', name: T('Impacto Esmagador'), base: 400, growth: 1.6, unlock: 1,
-      desc: T('+15% de dano nos golpes críticos.') },
-    { id: 'ganancia', icon: '💰', name: T('Ganância'), base: 80, growth: 2.5, unlock: 1,
-      desc: T('+12% de ouro por criatura (multiplicativo).') },
-    { id: 'sinergia', icon: '🔗', name: T('Sinergia'), base: 3000, growth: 2.2, max: 25, unlock: 6,
-      desc: T('Cada golpe recebe +1% do seu DPS.') },
-  ];
-
   const TIERS = [
     { n: T('Madeira'), c: '#9a6532', r: '#5a3a1a' },
     { n: T('Couro Batido'), c: '#a8743e', r: '#6b4423' },
@@ -141,11 +130,15 @@
     { id: 'bolsa', icon: '👝', name: T('Bolsa do Andarilho'), desc: T('+20% de ouro por nível.'), cost: (l) => l + 1 },
     { id: 'ampulheta', icon: '⏳', name: T('Ampulheta de Bronze'), desc: T('+3s para derrotar chefes.'), cost: (l) => Math.pow(2, l), max: 10 },
     { id: 'pressa', icon: '📜', name: T('Pergaminho da Pressa'), desc: T('Habilidades recarregam 5% mais rápido (máx. 50%).'), cost: (l) => 2 + l * 2, max: 10 },
-    { id: 'ferreiro', icon: '🔨', name: T('Bênção do Ferreiro'), desc: T('Forjar escudos fica 3% mais barato (máx. 30%).'), cost: (l) => 2 + l * 2, max: 10 },
-    { id: 'tesouro', icon: '🗝️', name: T('Faro de Tesouro'), desc: T('+1% de chance de aparecer um Baú Vivo.'), cost: (l) => Math.round(5 * Math.pow(2.2, l)), max: 10 },
+    { id: 'ferreiro', icon: '🔨', name: T('Bênção do Ferreiro'), desc: T('Forjar escudos fica 2,5% mais barato (máx. 50%).'), cost: (l) => 2 + l * 2, max: 20 },
+    { id: 'tesouro', icon: '🗝️', name: T('Faro de Tesouro'), desc: T('+1,35% de chance de aparecer um Baú Vivo (chega a 15% no nível 10).'), cost: (l) => Math.round(5 * Math.pow(2.2, l)), max: 10 },
     { id: 'marcha', icon: '🥾', name: T('Botas da Marcha'), desc: T('Precisa derrotar 1 criatura a menos para liberar a próxima zona (mínimo 5).'), cost: (l) => 1000 * Math.pow(10, l), max: 5 },
-    { id: 'atalho', icon: '🧭', name: T('Bússola do Atalho'), desc: T('Ao renascer, começa 5 zonas mais à frente, já com o ouro que essas zonas dariam.'), cost: (l) => Math.round(100 * Math.pow(2.5, l)), max: 20 },
-    { id: 'calice', icon: '🏆', name: T('Cálice das Égides'), desc: T('+5% de Égides ao renascer por nível (máx. +50%).'), cost: (l) => Math.round(50 * Math.pow(3, l)), max: 10 },
+    { id: 'atalho', icon: '🧭', name: T('Bússola do Atalho'), desc: T('Ao renascer, começa 5 zonas mais à frente, já com o ouro que essas zonas dariam.'), cost: (l) => Math.round(100 * Math.pow(2.5, l)) },
+    { id: 'calice', icon: '🏆', name: T('Cálice das Égides'), desc: T('+5% de Égides ao renascer por nível.'), cost: (l) => Math.round(50 * Math.pow(3, l)) },
+    // eram atributos (comprados com ouro); agora são relíquias e ficam após renascer
+    { id: 'pontofraco', icon: '🎯', name: T('Ponto Fraco'), desc: T('+1% de chance de golpe crítico (máx. 50%).'), cost: (l) => Math.round(2 * Math.pow(1.15, l)), max: 50 },
+    { id: 'impacto', icon: '💥', name: T('Impacto Esmagador'), desc: T('+15% de dano nos golpes críticos.'), cost: (l) => l + 1 },
+    { id: 'sinergia', icon: '🔗', name: T('Sinergia'), desc: T('Cada golpe recebe +1% do seu DPS (máx. 50%).'), cost: (l) => 2 + l * 2, max: 50 },
   ];
 
   // Escudeiros (auto clickers): comprados com gemas, ficam após renascer
@@ -214,7 +207,7 @@
   // Parâmetros de balanceamento (ajustados com tools/sim.html)
   const BAL = {
     hpGrowth: 1.55, hpLateGrowth: 1.0, hpLateStart: 100, goldDiv: 5.5, bossHp: 7, finalHp: 10,
-    soulsBase: 22, soulsGrowth: 1.2155, soulsStep: 5, ms10: 10, ms25: 2, ms100: 1, shieldMult: 6, shieldCost: 1e4, greed: 0.12, harmony: 0.4,
+    soulsBase: 22, soulsGrowth: 1.2155, soulsStep: 5, ms: 2, shieldMult: 6, shieldCost: 1e4, harmony: 0.4,
   };
 
   // ======================================================================
@@ -241,8 +234,8 @@
       skins: { owned: {}, current: 'padrao' },
       unlocks: {},
       sky: { nextAt: Date.now() + skyDelay(), x: null, tilt: 0 },
-      buyMode: 1,
-      settings: { sound: true, numbers: true },
+      buyModes: { treinos: 1, reliquias: 1 }, // ×1/×10/×25/Máx separado por aba
+      settings: { sound: true, numbers: true, hideMaxed: false },
       stats: { clicks: 0, kills: 0, bosses: 0, goldTotal: 0, prestiges: 0, maxZoneEver: 1, playTime: 0, soulsTotal: 0, chests: 0, gemsTotal: 0, freeGems: 0, paidGems: 0, gemZone: 0, finalBeaten: false, skillUses: {}, startedAt: Date.now() },
       seenIntro: false,
       lastSave: Date.now(),
@@ -274,7 +267,13 @@
     if (!Array.isArray(S.ac.assign)) S.ac.assign = [];
     S.ac.assign.length = S.ac.owned;
     for (let i = 0; i < S.ac.owned; i++) if (typeof S.ac.assign[i] !== 'string') S.ac.assign[i] = null;
-    if (![1, 10, 25, 'max'].includes(S.buyMode)) S.buyMode = 1;
+    // modo de compra: cada aba guarda o seu (saves antigos tinham um só para todas)
+    if (S.buyMode !== undefined) S.buyModes = { treinos: S.buyMode, reliquias: S.buyMode };
+    if (!S.buyModes || typeof S.buyModes !== 'object') S.buyModes = { treinos: 1, reliquias: 1 };
+    delete S.buyMode;
+    for (const p of ['treinos', 'reliquias']) if (![1, 10, 25, 'max'].includes(S.buyModes[p])) S.buyModes[p] = 1;
+    // a aba de Atributos saiu do jogo: Precisão, Impacto e Sinergia viraram relíquias e Ganância foi removida
+    for (const id of ['precisao', 'impacto', 'ganancia', 'sinergia']) { if (S.trainings) delete S.trainings[id]; if (S.unlocks) delete S.unlocks[id]; }
     if (!S.boosts || typeof S.boosts !== 'object') S.boosts = { goldUntil: 0, dmgUntil: 0 };
     if (!S.perks || typeof S.perks !== 'object') S.perks = { dmg2: false, gold2: false };
     if (!S.skins || typeof S.skins !== 'object') S.skins = { owned: {}, current: 'padrao' };
@@ -314,8 +313,11 @@
   let clock = () => Date.now();
   const lvl = (id) => S.trainings[id] || 0;
   const rl = (id) => S.relics[id] || 0;
-  const milestone = (l) => (l >= 10 ? BAL.ms10 : 1) * Math.pow(BAL.ms25, Math.floor(l / 25)) * Math.pow(BAL.ms100, Math.floor(l / 100));
-  const nextMilestone = (l) => (l < 10 ? 10 : (Math.floor(l / 25) + 1) * 25);
+  // marcos dos treinos de DPS: ×2 nos níveis 10, 25 e 50, e depois a cada 50 níveis (100, 150, 200...)
+  const msCount = (l) => (l >= 10 ? 1 : 0) + (l >= 25 ? 1 : 0) + Math.floor(l / 50);
+  const milestone = (l) => Math.pow(BAL.ms, msCount(l));
+  const nextMilestone = (l) => (l < 10 ? 10 : l < 25 ? 25 : (Math.floor(l / 50) + 1) * 50);
+  const prevMilestone = (l) => (l < 10 ? 0 : l < 25 ? 10 : l < 50 ? 25 : Math.floor(l / 50) * 50);
   const shieldMult = (l) => Math.pow(BAL.shieldMult, l);
   const harmony = () => 1 + BAL.harmony * Math.min(S.shields.left, S.shields.right);
   const achCount = () => { let n = 0; for (const k in S.achievements) if (S.achievements[k]) n++; return n; };
@@ -326,6 +328,7 @@
   const trainPower = (t, l) => t.per * l * (t.type === 'click' ? 1 : milestone(l));
   // compras permanentes da loja de gemas
   const perk = (k) => !!(S.perks && S.perks[k]);
+  const bm = (panel) => S.buyModes[panel] || 1; // modo de compra da aba (×1/×10/×25/'max')
   // Formação Tartaruga: com 9+ Escudeiros golpeando o monstro, eles se fecham em testudo por 30 s, descansam 30 s e repetem (só visual, por enquanto)
   const TESTUDO = { min: 9, every: 30, dur: 30 };
   const testudo = { until: 0, next: 0 };
@@ -350,27 +353,30 @@
   function baseDps() { return rawDps() * shieldMult(S.shields.right) * globalMult() * throwMult(); }
   function dps() { return baseDps() * (skillActive('furia') ? 2 : 1) * buffAll(); }
   function baseClick() {
-    return (1 + trainPower(TRAININGS[0], lvl('forca'))) * shieldMult(S.shields.left) * globalMult() + baseDps() * 0.01 * lvl('sinergia');
+    return (1 + trainPower(TRAININGS[0], lvl('forca'))) * shieldMult(S.shields.left) * globalMult() + baseDps() * 0.01 * rl('sinergia');
   }
   function clickDmg() { return baseClick() * (skillActive('grito') ? 3 : 1) * buffAll(); }
-  function critChance() { return Math.min(0.5, 0.01 * lvl('precisao')) + (skillActive('falcao') ? 0.5 : 0); }
-  function critMult() { return 2 + 0.15 * lvl('impacto'); }
-  function goldMult(withBuff = true) { return Math.pow(1 + BAL.greed, lvl('ganancia')) * (1 + 0.2 * rl('bolsa')) * (withBuff && skillActive('ouro') ? 3 : 1) * (perk('gold2') ? 2 : 1); }
+  function critChance() { return Math.min(0.5, 0.01 * rl('pontofraco')) + (skillActive('falcao') ? 0.5 : 0); }
+  function critMult() { return 2 + 0.15 * rl('impacto'); }
+  function goldMult(withBuff = true) { return (1 + 0.2 * rl('bolsa')) * (withBuff && skillActive('ouro') ? 3 : 1) * (perk('gold2') ? 2 : 1); }
   function autoClicks() { return skillActive('rajada') ? 10 : 0; }
   function acRate() { return 1; } // cada Escudeiro: 1 toque por segundo
   function acOn(target) { let n = 0; for (let i = 0; i < S.ac.owned; i++) if (S.ac.assign[i] === target) n++; return n; }
-  // treinos e atributos: liberados ao juntar metade do preço base (ficam liberados até renascer)
+  // treinos: liberados ao juntar metade do preço base (ficam liberados até renascer)
   const unlockGold = (def) => def.base * 0.5;
   function itemUnlocked(def) {
     if (!def.unlock || def.unlock <= 1 || S.unlocks[def.id]) return true;
     if (S.gold < unlockGold(def)) return false;
     S.unlocks[def.id] = true;
-    if (!window.FL_SIM) toast(`${TRAININGS.includes(def) ? T('Novo treino') : T('Novo atributo')}: ${def.icon} ${def.name}`);
+    if (!window.FL_SIM) toast(`${T('Novo treino')}: ${def.icon} ${def.name}`);
     return true;
   }
   // Bússola do Atalho: renasce mais à frente, recebendo o ouro das zonas puladas
+  // sem limite de compra, mas nunca passa da maior zona já alcançada
+  const headStartZone = () => Math.max(1, Math.min(1 + 5 * rl('atalho'), S.stats.maxZoneEver));
   function applyHeadStart() {
-    const start = 1 + 5 * rl('atalho');
+    // sem limite de compra, mas nunca passa da maior zona já alcançada
+    const start = headStartZone();
     if (start <= 1) return;
     let g = 0;
     for (let z = 1; z < start; z++) g += baseGold(z) * (isBoss(z) ? 6 : killsPerZone());
@@ -381,11 +387,11 @@
   }
   function killsPerZone() { return Math.max(5, KILLS_PER_ZONE - rl('marcha')); }
   function bossTime() { return BOSS_TIME + 3 * rl('ampulheta'); }
-  function chestChance() { return Math.min(0.6, 0.015 + 0.01 * rl('tesouro') + (skillActive('ima') ? 0.3 : 0)); }
+  function chestChance() { return Math.min(0.6, 0.015 + 0.0135 * rl('tesouro') + (skillActive('ima') ? 0.3 : 0)); }
   function cdMult() { return 1 - 0.05 * rl('pressa'); }
   function shieldCost(side) {
     const l = S.shields[side];
-    return (side === 'left' ? 80 : 300) * Math.pow(BAL.shieldCost, l) * (1 - 0.03 * rl('ferreiro'));
+    return (side === 'left' ? 80 : 300) * Math.pow(BAL.shieldCost, l) * (1 - 0.025 * rl('ferreiro'));
   }
   function soulsFor(z) { return z < PRESTIGE_ZONE ? 0 : Math.floor(BAL.soulsBase * Math.pow(BAL.soulsGrowth, (z - PRESTIGE_ZONE) / BAL.soulsStep) * (1 + 0.05 * rl('calice'))); }
   function costBulk(base, g, l, n) { return base * Math.pow(g, l) * (Math.pow(g, n) - 1) / (g - 1); }
@@ -646,7 +652,7 @@
     const gain = soulsFor(S.maxZone);
     if (gain <= 0) return;
     const keep = {
-      souls: S.souls + gain, relics: S.relics, settings: S.settings, seenIntro: true, buyMode: S.buyMode,
+      souls: S.souls + gain, relics: S.relics, settings: S.settings, seenIntro: true, buyModes: S.buyModes,
       gems: S.gems, ac: S.ac, achievements: S.achievements, boosts: S.boosts, perks: S.perks, skins: S.skins, sky: S.sky,
       stats: Object.assign({}, S.stats, { prestiges: S.stats.prestiges + 1, soulsTotal: S.stats.soulsTotal + gain }),
     };
@@ -2704,14 +2710,15 @@
       info() {
         const l = lvl(def.id), room = (def.max || Infinity) - l;
         if (room <= 0) return { n: 0, cost: Infinity, maxed: true };
-        let n = S.buyMode === 'max' ? Math.min(room, maxAffordable(def.base, def.growth, l, S.gold)) : Math.min(room, S.buyMode);
+        const m = bm(panel);
+        let n = m === 'max' ? Math.min(room, maxAffordable(def.base, def.growth, l, S.gold)) : Math.min(room, m);
         if (n < 1) n = 1;
         return { n, cost: costBulk(def.base, def.growth, l, n) };
       },
       buy(n) { S.trainings[def.id] = lvl(def.id) + n; },
     };
   }
-  function msText(l) { const nm = nextMilestone(l); return ` · <span class="ms">${T('Nv')} ${nm}: ×${nm === 10 ? BAL.ms10 : BAL.ms25}</span>`; }
+  function msText(l) { const nm = nextMilestone(l); return ` · <span class="ms">${T('Nv')} ${nm}: ×${BAL.ms}</span>`; }
 
   // mostra o valor final antes → depois de comprar: aplica a compra de mentira, mede e desfaz
   function preview(apply, undo, measure) { const a = measure(); apply(); const b = measure(); undo(); return [a, b]; }
@@ -2734,13 +2741,6 @@
         return `${T('DPS total')}: ${arrow(a, b)} <small>(+${fmt(b - a)})</small>` + msText(lvl(t.id));
       }));
     }
-    const attrEffects = {
-      precisao: (inf) => { const [a, b] = lvlPreview('precisao', inf.n || 1, critChance); return `${T('Chance de crítico')}: ${arrow(a, b, pct)} · ${T('golpe médio')} ${arrow(...lvlPreview('precisao', inf.n || 1, avgHit))}`; },
-      impacto: (inf) => { const [a, b] = lvlPreview('impacto', inf.n || 1, critMult); return `${T('Dano crítico')}: ×${arrow(a, b)} · ${T('golpe médio')} ${arrow(...lvlPreview('impacto', inf.n || 1, avgHit))}`; },
-      ganancia: (inf) => { const [a, b] = lvlPreview('ganancia', inf.n || 1, () => goldMult(false)); return `${T('Ouro')}: ×${arrow(a, b)}`; },
-      sinergia: (inf) => { const [a, b] = lvlPreview('sinergia', inf.n || 1, baseClick); return `${T('Golpe total')}: ${arrow(a, b)} <small>(+${lvl('sinergia')}% → +${lvl('sinergia') + (inf.n || 1)}% ${T('do DPS')})</small>`; },
-    };
-    for (const a of ATTRS) ITEMS.push(bulkItem(a, 'atributos', attrEffects[a.id]));
 
     for (const side of ['left', 'right']) {
       ITEMS.push({
@@ -2801,10 +2801,13 @@
             case 'bolsa': return `${T('Ouro')} ×${arrow(...pv(() => goldMult(false)))}`;
             case 'pressa': return `${T('Recarga')}: ${arrow(...pv(() => (1 - cdMult()) * 100), pctLess)} ${T('mais rápida')}`;
             case 'ampulheta': return `${T('Tempo contra chefes')}: ${arrow(...pv(bossTime))}s`;
-            case 'ferreiro': return `${T('Forja')}: ${arrow(...pv(() => rl('ferreiro') * 3), pctLess)} ${T('mais barata')}`;
+            case 'ferreiro': return `${T('Forja')}: ${arrow(...pv(() => rl('ferreiro') * 2.5), pctLess)} ${T('mais barata')}`;
             case 'tesouro': return `${T('Chance de baú')}: ${arrow(...pv(chestChance), pct)}`;
             case 'marcha': return `${T('Criaturas por zona')}: ${arrow(...pv(killsPerZone))}`;
-            case 'atalho': return `${T('Renasce na zona')} ${arrow(...pv(() => 1 + 5 * rl('atalho')))}`;
+            case 'atalho': return `${T('Renasce na zona')} ${arrow(...pv(headStartZone))}`;
+            case 'pontofraco': return `${T('Chance de crítico')}: ${arrow(...pv(critChance), pct)} · ${T('golpe médio')} ${arrow(...pv(avgHit))}`;
+            case 'impacto': return `${T('Dano crítico')}: ×${arrow(...pv(critMult))} · ${T('golpe médio')} ${arrow(...pv(avgHit))}`;
+            case 'sinergia': return `${T('Golpe total')}: ${arrow(...pv(baseClick))} <small>(+${l}% → +${l + n}% ${T('do DPS')})</small>`;
             case 'calice': return `${T('Égides ao renascer')}: ${arrow(...pv(() => 5 * rl('calice')), (x) => '+' + Math.round(x) + '%')}`;
           }
           return '';
@@ -2814,16 +2817,17 @@
           const l = rl(r.id), room = (r.max || Infinity) - l;
           if (room <= 0) return { n: 0, cost: Infinity, maxed: true };
           let n = 0, cost = 0;
-          if (S.buyMode === 'max') {
+          const m = bm('reliquias');
+          if (m === 'max') {
             while (n < room && n < 1e5) { const c = r.cost(l + n); if (cost + c > S.souls) break; cost += c; n++; }
             if (n === 0) { n = 1; cost = r.cost(l); }
           } else {
-            n = Math.min(room, S.buyMode);
+            n = Math.min(room, m);
             for (let i = 0; i < n; i++) cost += r.cost(l + i);
           }
           return { n, cost };
         },
-        label: (inf) => (S.buyMode === 'max' ? `${T('Máx')} ×${inf.n}` : `${T('Comprar')} ×${inf.n}`),
+        label: (inf) => (bm('reliquias') === 'max' ? `${T('Máx')} ×${inf.n}` : `${T('Comprar')} ×${inf.n}`),
         buy(n) { S.relics[r.id] = rl(r.id) + n; },
       });
     }
@@ -2901,10 +2905,13 @@
       setText(e.desc, it.desc());
       if (e.prog) {
         const capped = it.max !== Infinity && l >= it.max;
-        const w = (capped ? 100 : ((l % 25) / 25) * 100).toFixed(0) + '%';
+        const a = prevMilestone(l), b = nextMilestone(l); // progresso até o próximo marco
+        const w = (capped ? 100 : ((l - a) / (b - a)) * 100).toFixed(0) + '%';
         if (e.prog.style.width !== w) e.prog.style.width = w;
       }
       const inf = it.info();
+      // botão "ocultar no máximo": some com o que já chegou ao nível máximo
+      if (inf.maxed && S.settings.hideMaxed) { e.root.hidden = true; continue; }
       const eff = it.effect(inf);
       if (e.effect.dataset.v !== eff) { e.effect.innerHTML = eff; e.effect.dataset.v = eff; }
       const wallet = it.currency === 'souls' ? S.souls : S.gold;
@@ -2918,7 +2925,7 @@
         // borda amarela: há um Escudeiro neste item e já dá para comprar
         e.root.classList.toggle('ac-ready', can && acOn('buy:' + it.key) > 0);
         if (can) affordable[it.panel] = true;
-        const label = it.label ? it.label(inf) :(S.buyMode === 'max' ? `${T('Máx')} ×${inf.n}` : `${T('Treinar')} ×${inf.n}`);
+        const label = it.label ? it.label(inf) : (bm(it.panel) === 'max' ? `${T('Máx')} ×${inf.n}` : `${T('Treinar')} ×${inf.n}`);
         setText(e.bl, label);
         setText(e.bc, fmt(inf.cost) + (it.currency === 'souls' ? ' ' + (inf.cost > 1 ? T('Égides') : T('Égide')) : ''));
       }
@@ -2930,8 +2937,8 @@
     const gain = soulsFor(S.maxZone);
     const pc = $('prestigeCard');
     const html = S.maxZone >= PRESTIGE_ZONE
-      ? T('<p><b>Renascer</b> — Flistaile recomeça na zona {start}, perdendo ouro, treinos e escudos, mas ganha Égides permanentes.</p><p>Você ganharia <span class="big">+{g}</span> <span class="hl-soul">Égides</span> (bônus total passaria a ×{m} de dano).</p><button class="btn soul" id="btnPrestige">Renascer agora</button>', { start: 1 + 5 * rl('atalho'), g: fmt(gain), m: fmt(1 + SOUL_PER * (S.souls + gain)) })
-      : T('<p><b>Renascer</b> — Flistaile recomeça na zona {start}, perdendo ouro, treinos e escudos, mas ganha Égides permanentes.</p><button class="btn soul" disabled>🔒 Desbloqueado na zona {p}</button>', { p: PRESTIGE_ZONE, start: 1 + 5 * rl('atalho') });
+      ? T('<p><b>Renascer</b> — Flistaile recomeça na zona {start}, perdendo ouro, treinos e escudos, mas ganha Égides permanentes.</p><p>Você ganharia <span class="big">+{g}</span> <span class="hl-soul">Égides</span> (bônus total passaria a ×{m} de dano).</p><button class="btn soul" id="btnPrestige">Renascer agora</button>', { start: headStartZone(), g: fmt(gain), m: fmt(1 + SOUL_PER * (S.souls + gain)) })
+      : T('<p><b>Renascer</b> — Flistaile recomeça na zona {start}, perdendo ouro, treinos e escudos, mas ganha Égides permanentes.</p><button class="btn soul" disabled>🔒 Desbloqueado na zona {p}</button>', { p: PRESTIGE_ZONE, start: headStartZone() });
     if (pc.dataset.v !== html) {
       pc.innerHTML = html; pc.dataset.v = html;
       const b = $('btnPrestige');
@@ -2944,7 +2951,7 @@
 
   function confirmPrestige() {
     const gain = soulsFor(S.maxZone);
-    modal(T('Renascer?'), T('<p>Flistaile voltará à zona {start}. Ouro, treinos, atributos e escudos serão perdidos.</p><p>Você mantém relíquias e estatísticas e recebe <span class="hl-soul">+{g} Égides</span>.</p>', { start: 1 + 5 * rl('atalho'), g: fmt(gain) }), [
+    modal(T('Renascer?'), T('<p>Flistaile voltará à zona {start}. Ouro, treinos e escudos serão perdidos.</p><p>Você mantém relíquias e estatísticas e recebe <span class="hl-soul">+{g} Égides</span>.</p>', { start: headStartZone(), g: fmt(gain) }), [
       { label: T('Cancelar') },
       { label: T('Renascer'), cls: 'soul', onClick: prestige },
     ]);
@@ -3042,11 +3049,11 @@
       <h3>🗺️ Zones and bosses</h3>
       <p>Defeat ${k} creatures to unlock the next zone. Every 5 zones a <b>boss</b> appears with a time limit; if time runs out you go back one zone to grow stronger. Turn on <b>Advance</b> to move forward automatically. Every 10 zones the region changes, and the regions repeat stronger and stronger — the journey never ends. Rare <b>Golden</b> creatures give ×3 gold and <b>Living Chests</b> give a lot of gold.</p>
       <h3>💰 Gold and upgrades</h3>
-      <p><b>Training</b> raises your strike and DPS; DPS trainings double in power every 25 levels; each one unlocks when you gather half of its base price in gold. <b>Attributes</b> improve critical hits, gold and synergy. In <b>Shields</b> you forge the left shield (strike) and the right shield (DPS) — keeping both at the same level gives the <b>Harmony</b> bonus — and improve the <b>Throw Rhythm</b>. Every purchase shows the final value before → after.</p>
+      <p><b>Training</b> raises your strike and DPS; DPS trainings double in power at levels 10, 25 and 50, then every 50 levels; each one unlocks when you gather half of its base price in gold. In <b>Shields</b> you forge the left shield (strike) and the right shield (DPS) — keeping both at the same level gives the <b>Harmony</b> bonus — and improve the <b>Throw Rhythm</b>. Every purchase shows the final value before → after.</p>
       <h3>✨ Skills</h3>
       <p>10 skills unlocked by zone, used with keys 1–9 and 0. Hover over one to see what it does, its cooldown and duration.</p>
       <h3>🏺 Rebirth and relics</h3>
-      <p>From zone ${p} you can be <b>reborn</b>: you start over, losing gold, training and shields, but you earn <b>Aegises</b>. Each Aegis you keep gives +3% damage, and they buy permanent <b>Relics</b> — such as the Marching Boots (fewer creatures per zone) and the Shortcut Compass (be reborn further ahead).</p>
+      <p>From zone ${p} you can be <b>reborn</b>: you start over, losing gold, training and shields, but you earn <b>Aegises</b>. Each Aegis you keep gives +3% damage, and they buy permanent <b>Relics</b> — such as the Marching Boots (fewer creatures per zone), the Shortcut Compass (be reborn further ahead), Weak Spot (critical chance), Crushing Impact (critical damage) and Synergy (strikes gain part of your DPS).</p>
       <h3>💎 Gems and Squires</h3>
       <p><b>Achievements</b> give gems and +1% damage each. Every 10 to 30 minutes a <b>shield falls from the sky</b> and gets stuck in the ground: click it to get 1 to 3 extra gems — a new one only falls after you pick it up. If you close the game, it disappears and the timer restarts. With gems you hire <b>Squires</b> (auto clickers): drag each one onto the monster, a skill or a buy button. With 9 or more Squires attacking the monster, they form the <b>Tortoise Formation</b>: every 30 seconds of fighting, they spend 30 seconds with their shields locked. Gems can also be spent in the <b>Shop</b>.</p>
       <h3>💤 Offline</h3>
@@ -3057,11 +3064,11 @@
       <h3>🗺️ Zonas e chefes</h3>
       <p>Derrote ${k} criaturas para liberar a próxima zona. A cada 5 zonas aparece um <b>chefe</b> com tempo limite; se o tempo acabar, você volta uma zona para ficar mais forte. Ligue <b>Avançar</b> para seguir sozinho. A cada 10 zonas a região muda, e as regiões se repetem cada vez mais fortes — a jornada não tem fim. Criaturas <b>Douradas</b> (raras) dão ouro ×3 e os <b>Baús Vivos</b> dão muito ouro.</p>
       <h3>💰 Ouro e melhorias</h3>
-      <p>Os <b>Treinos</b> aumentam o golpe e o DPS; os de DPS dobram de força a cada 25 níveis; cada um é liberado quando você junta metade do preço base dele em ouro. Os <b>Atributos</b> melhoram crítico, ouro e sinergia. Em <b>Escudos</b> você forja o escudo esquerdo (golpe) e o direito (DPS) — manter os dois no mesmo nível dá o bônus de <b>Harmonia</b> — e melhora o <b>Ritmo do Arremesso</b>. Toda compra mostra o valor final antes → depois.</p>
+      <p>Os <b>Treinos</b> aumentam o golpe e o DPS; os de DPS dobram de força nos níveis 10, 25 e 50 e depois a cada 50 níveis; cada um é liberado quando você junta metade do preço base dele em ouro. Em <b>Escudos</b> você forja o escudo esquerdo (golpe) e o direito (DPS) — manter os dois no mesmo nível dá o bônus de <b>Harmonia</b> — e melhora o <b>Ritmo do Arremesso</b>. Toda compra mostra o valor final antes → depois.</p>
       <h3>✨ Habilidades</h3>
       <p>10 habilidades liberadas por zona, usadas com as teclas 1 a 9 e 0. Passe o mouse sobre uma para ver o que ela faz, a recarga e a duração.</p>
       <h3>🏺 Renascer e relíquias</h3>
-      <p>A partir da zona ${p} você pode <b>renascer</b>: recomeça perdendo ouro, treinos e escudos, mas ganha <b>Égides</b>. Cada Égide guardada dá +3% de dano, e elas compram <b>Relíquias</b> permanentes — como as Botas da Marcha (menos criaturas por zona) e a Bússola do Atalho (renascer mais à frente).</p>
+      <p>A partir da zona ${p} você pode <b>renascer</b>: recomeça perdendo ouro, treinos e escudos, mas ganha <b>Égides</b>. Cada Égide guardada dá +3% de dano, e elas compram <b>Relíquias</b> permanentes — como as Botas da Marcha (menos criaturas por zona), a Bússola do Atalho (renascer mais à frente), o Ponto Fraco (chance de crítico), o Impacto Esmagador (dano crítico) e a Sinergia (golpe ganha parte do DPS).</p>
       <h3>💎 Gemas e Escudeiros</h3>
       <p>As <b>conquistas</b> dão gemas e +1% de dano cada. A cada 10 a 30 minutos <b>um escudo cai do céu</b> e fica preso no chão: clique nele para ganhar de 1 a 3 gemas extras — um novo só cai depois que você pegar o anterior. Se você fechar o jogo, ele some e o tempo recomeça. Com gemas você contrata <b>Escudeiros</b> (auto clickers): arraste cada um até o monstro, uma habilidade ou um botão de compra. Com 9 ou mais Escudeiros golpeando o monstro, eles fazem a <b>Formação Tartaruga</b>: a cada 30 segundos de luta, ficam 30 segundos com os escudos fechados. As gemas também podem ser gastas na <b>Loja</b>.</p>
       <h3>💤 Fora do jogo</h3>
@@ -3386,12 +3393,14 @@
     activeTab = tab;
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + tab));
-    $('buyMode').classList.toggle('hidden', !(tab === 'treinos' || tab === 'atributos' || tab === 'reliquias'));
+    $('buyMode').classList.toggle('hidden', !(tab === 'treinos' || tab === 'reliquias'));
+    syncBuyMode();
     if (tab === 'stats') renderStats();
     if (tab === 'conquistas') renderAch();
   }
   function syncBuyMode() {
-    document.querySelectorAll('#buyMode button').forEach((b) => b.classList.toggle('active', String(S.buyMode) === b.dataset.mode));
+    const panel = activeTab === 'reliquias' ? 'reliquias' : 'treinos';
+    document.querySelectorAll('#buyMode button[data-mode]').forEach((b) => b.classList.toggle('active', String(bm(panel)) === b.dataset.mode));
   }
 
   function bindUI() {
@@ -3418,8 +3427,10 @@
       zonesDirty = true;
     });
     document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
-    document.querySelectorAll('#buyMode button').forEach((b) => b.addEventListener('click', () => {
-      S.buyMode = b.dataset.mode === 'max' ? 'max' : Number(b.dataset.mode);
+    $('hideMaxed').checked = !!S.settings.hideMaxed;
+    $('hideMaxed').addEventListener('change', (e) => { S.settings.hideMaxed = e.target.checked; save(); refreshShop(); });
+    document.querySelectorAll('#buyMode button[data-mode]').forEach((b) => b.addEventListener('click', () => {
+      S.buyModes[activeTab === 'reliquias' ? 'reliquias' : 'treinos'] = b.dataset.mode === 'max' ? 'max' : Number(b.dataset.mode);
       syncBuyMode(); refreshShop();
     }));
     document.addEventListener('keydown', (e) => {
@@ -3472,6 +3483,7 @@
     buildSkills();
     buildOptions();
     bindUI();
+    $('hideMaxed').checked = !!S.settings.hideMaxed;
     syncBuyMode();
     setTab('treinos');
     resize();
@@ -3511,7 +3523,7 @@
   if (window.FL_SIM) {
     // Ganchos para o simulador de balanceamento (tools/sim.html)
     window.FL = {
-      BAL, TRAININGS, ATTRS, RELICS, SKILLS, ACH, AC_COSTS, FREE_GEM_CAP, AC_BASE_RATE, PRESTIGE_ZONE, KILLS_PER_ZONE,
+      BAL, TRAININGS, RELICS, nextMilestone, SKILLS, ACH, AC_COSTS, FREE_GEM_CAP, AC_BASE_RATE, PRESTIGE_ZONE, KILLS_PER_ZONE,
       defaultState, get S() { return S; }, set S(v) { S = v; }, setClock(f) { clock = f; },
       monsterHP, baseGold, isBoss, baseDps, baseClick, critChance, critMult, goldMult, shieldCost, soulsFor, costBulk,
       maxAffordable, throwCost, THROW, SOUL_PER, bossTime, killsPerZone, itemUnlocked, applyHeadStart, acCost, acRate, achMult, cdMult, lvl, rl, trainPower, milestone, shieldMult, globalMult, harmony, chestChance,

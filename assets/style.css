@@ -661,3 +661,6 @@ body { overflow: hidden; min-height: 0; }
 .skin-prev { width: 130px; height: 130px; }
 .skin-name { font-size: 13px; text-align: center; color: #fff; }
 .skin-btn { width: 100%; font-size: 12.5px; padding: 6px 8px; flex-direction: row; justify-content: center; min-width: 0; }
+.buy-mode { flex-wrap: wrap; row-gap: 6px; }
+.buy-mode .hide-max { margin-left: auto; font-size: 12px; gap: 6px; white-space: nowrap; }
+.buy-mode .hide-max span:last-child { margin: 0; }

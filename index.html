@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=22">
+  <link rel="stylesheet" href="assets/style.css?v=29">
 </head>
 <body>
   <div class="game">
@@ -82,7 +82,6 @@
       <div class="shop framed">
         <nav class="tabs" id="tabs">
           <button data-tab="treinos" class="active">Treinos<i class="dot"></i></button>
-          <button data-tab="atributos">Atributos<i class="dot"></i></button>
           <button data-tab="escudos">Escudos<i class="dot"></i></button>
           <button data-tab="reliquias">Relíquias<i class="dot"></i></button>
           <button data-tab="conquistas">Conquistas</button>
@@ -96,10 +95,10 @@
           <button data-mode="10">×10</button>
           <button data-mode="25">×25</button>
           <button data-mode="max">Máx</button>
+          <label class="toggle hide-max" title="Ocultar o que já está no nível máximo"><input type="checkbox" id="hideMaxed"><span class="track"><span class="thumb"></span></span><span>Ocultar máx.</span></label>
         </div>
         <div class="panels">
           <div class="panel active" id="panel-treinos"></div>
-          <div class="panel" id="panel-atributos"></div>
           <div class="panel" id="panel-escudos"></div>
           <div class="panel" id="panel-reliquias"></div>
           <div class="panel" id="panel-conquistas"></div>
@@ -120,7 +119,7 @@
     </div>
   </div>
 
-  <script src="assets/i18n.js?v=28"></script>
-  <script src="assets/game.js?v=28"></script>
+  <script src="assets/i18n.js?v=29"></script>
+  <script src="assets/game.js?v=29"></script>
 </body>
 </html>

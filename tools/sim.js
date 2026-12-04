@@ -11,7 +11,6 @@
     const STUCK = opts.stuck ?? 600; // segundos empacado antes de renascer
     F.setClock(() => 0);
     for (const [id, o] of Object.entries(opts.tr || {})) Object.assign(F.TRAININGS.find((x) => x.id === id), o);
-    for (const [id, o] of Object.entries(opts.at || {})) Object.assign(F.ATTRS.find((x) => x.id === id), o);
     F.S = F.defaultState();
     let S = F.S;
     let t = 0, lastBurst = -1e9, stuckSince = null, runStart = 0, lastAdv = 0, firstAc = null, fifthAc = null;
@@ -58,14 +57,8 @@
         if (!F.itemUnlocked(tr)) continue;
         const l = F.lvl(tr.id);
         list.push({ kind: 't', id: tr.id, n: 1, cost: F.costBulk(tr.base, tr.growth, l, 1) });
-        const toMs = 25 - (l % 25);
+        const toMs = F.nextMilestone(l) - l; // compra até o próximo marco de ×2
         if (toMs > 1) list.push({ kind: 't', id: tr.id, n: toMs, cost: F.costBulk(tr.base, tr.growth, l, toMs) });
-      }
-      for (const a of F.ATTRS) {
-        if (!F.itemUnlocked(a)) continue;
-        const l = F.lvl(a.id);
-        if (a.max && l >= a.max) continue;
-        list.push({ kind: 'a', id: a.id, n: 1, cost: F.costBulk(a.base, a.growth, l, 1) });
       }
       list.push({ kind: 's', id: 'left', cost: F.shieldCost('left') });
       list.push({ kind: 's', id: 'right', cost: F.shieldCost('right') });
@@ -83,8 +76,7 @@
         for (const c of candidates()) {
           if (c.cost > S.gold) continue;
           let dv;
-          if (c.id === 'ganancia') dv = e0 * F.BAL.greed * 0.6;
-          else { apply(c, 1); dv = E() - e0; apply(c, -1); }
+          apply(c, 1); dv = E() - e0; apply(c, -1);
           const v = dv / c.cost;
           if (v > bestV) { bestV = v; best = c; }
         }
@@ -145,11 +137,14 @@
       };
       tryBuy('ampulheta', 10, 0.05);
       tryBuy('pressa', 15, 0.05);
-      tryBuy('ferreiro', 15, 0.05);
+      tryBuy('ferreiro', 20, 0.05);
       tryBuy('tesouro', 10, 0.03);
       tryBuy('marcha', 5, 0.25);
-      tryBuy('atalho', 20, 0.05);
-      tryBuy('calice', 10, 0.1);
+      tryBuy('atalho', 60, 0.05);
+      tryBuy('calice', 30, 0.1);
+      tryBuy('pontofraco', 50, 0.1);
+      tryBuy('sinergia', 50, 0.05);
+      tryBuy('impacto', 1e9, 0.02);
       // Égide Ancestral só quando vale mais que guardar as Égides (+10% cada)
       for (let g = 0; g < 1e6; g++) {
         const L = F.rl('egide'), c = L + 1;

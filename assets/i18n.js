@@ -18,7 +18,7 @@
     'Dano de cada golpe de escudo (clique)': 'Damage of each shield strike (click)',
     'Égides: cada uma dá +3% de dano': 'Aegises: each one gives +3% damage',
     'Gemas: vêm das conquistas; contratam Escudeiros': 'Gems: earned from achievements; hire Squires',
-    'Escudeiros': 'Squires', 'Treinos': 'Training', 'Atributos': 'Attributes', 'Escudos': 'Shields', 'Relíquias': 'Relics',
+    'Escudeiros': 'Squires', 'Treinos': 'Training', 'Escudos': 'Shields', 'Relíquias': 'Relics',
     'Conquistas': 'Achievements', '💎 Loja': '💎 Shop', 'Estatísticas': 'Stats', 'Opções': 'Options', 'Comprar:': 'Buy:',
 
     // ---------- treinos ----------
@@ -34,10 +34,10 @@
     'Gênese da Égide': 'Aegis Genesis', 'O poder que forjou o primeiro escudo do mundo desperta.': 'The power that forged the world’s first shield awakens.',
 
     // ---------- atributos ----------
-    'Precisão': 'Precision', '+1% de chance de golpe crítico (máx. 50%).': '+1% critical strike chance (max 50%).',
+    'Ponto Fraco': 'Weak Spot', '+1% de chance de golpe crítico (máx. 50%).': '+1% critical strike chance (max 50%).',
     'Impacto Esmagador': 'Crushing Impact', '+50% de dano nos golpes críticos.': '+50% damage on critical strikes.',
-    'Ganância': 'Greed', '+12% de ouro por criatura (multiplicativo).': '+12% gold per creature (multiplicative).',
-    'Sinergia': 'Synergy', 'Cada golpe recebe +1% do seu DPS.': 'Each strike gains +1% of your DPS.',
+    'Ocultar máx.': 'Hide max', 'Ocultar o que já está no nível máximo': 'Hide what is already at max level',
+    'Sinergia': 'Synergy', 'Cada golpe recebe +1% do seu DPS (máx. 50%).': 'Each strike gains +1% of your DPS (max 50%).',
 
     // ---------- forjas dos escudos ----------
     'Madeira': 'Wood', 'Couro Batido': 'Hardened Leather', 'Bronze': 'Bronze', 'Ferro': 'Iron', 'Aço': 'Steel', 'Prata': 'Silver',
@@ -63,7 +63,7 @@
     'Ampulheta de Bronze': 'Bronze Hourglass', '+3s para derrotar chefes.': '+3s to defeat bosses.',
     'Pergaminho da Pressa': 'Scroll of Haste', 'Habilidades recarregam 4% mais rápido.': 'Skills recharge 4% faster.',
     'Bênção do Ferreiro': 'Smith’s Blessing', 'Forjar escudos fica 4% mais barato.': 'Forging shields costs 4% less.',
-    'Faro de Tesouro': 'Treasure Sense', '+1% de chance de aparecer um Baú Vivo.': '+1% chance for a Living Chest to appear.',
+    'Faro de Tesouro': 'Treasure Sense', '+1,35% de chance de aparecer um Baú Vivo (chega a 15% no nível 10).': '+1.35% chance for a Living Chest to appear (reaches 15% at level 10).',
     'Botas da Marcha': 'Marching Boots', 'Precisa derrotar 1 criatura a menos para liberar a próxima zona (mínimo 5).': 'Defeat 1 fewer creature to unlock the next zone (minimum 5).',
     'Bússola do Atalho': 'Shortcut Compass', 'Ao renascer, começa 5 zonas mais à frente, já com o ouro que essas zonas dariam.': 'When you are reborn, start 5 zones further ahead, with the gold those zones would have given.',
 
@@ -131,7 +131,7 @@
     '<p><b>Renascer</b> — Flistaile recomeça na zona {start}, perdendo ouro, treinos e escudos, mas ganha Égides permanentes.</p><p>Você ganharia <span class="big">+{g}</span> <span class="hl-soul">Égides</span> (bônus total passaria a ×{m} de dano).</p><button class="btn soul" id="btnPrestige">Renascer agora</button>': '<p><b>Rebirth</b> — Flistaile starts over at zone {start}, losing gold, training and shields, but gains permanent Aegises.</p><p>You would gain <span class="big">+{g}</span> <span class="hl-soul">Aegises</span> (total bonus would become ×{m} damage).</p><button class="btn soul" id="btnPrestige">Be reborn now</button>',
     '<p><b>Renascer</b> — alcance a <b>zona {p}</b> para renascer e ganhar <span class="hl-soul">Égides</span>, que dão +3% de dano cada e compram relíquias.</p><p>Zona máxima desta jornada: <b>{z}</b> / {p}</p>': '<p><b>Rebirth</b> — reach <b>zone {p}</b> to be reborn and gain <span class="hl-soul">Aegises</span>, which give +3% damage each and buy relics.</p><p>Highest zone this journey: <b>{z}</b> / {p}</p>',
     'Renascer?': 'Be reborn?', 'Renascer': 'Be reborn', 'Cancelar': 'Cancel',
-    '<p>Flistaile voltará à zona {start}. Ouro, treinos, atributos e escudos serão perdidos.</p><p>Você mantém relíquias e estatísticas e recebe <span class="hl-soul">+{g} Égides</span>.</p>': '<p>Flistaile will return to zone {start}. Gold, training, attributes and shields will be lost.</p><p>You keep relics and stats and receive <span class="hl-soul">+{g} Aegises</span>.</p>',
+    '<p>Flistaile voltará à zona {start}. Ouro, treinos e escudos serão perdidos.</p><p>Você mantém relíquias e estatísticas e recebe <span class="hl-soul">+{g} Égides</span>.</p>': '<p>Flistaile will return to zone {start}. Gold, training and shields will be lost.</p><p>You keep relics and stats and receive <span class="hl-soul">+{g} Aegises</span>.</p>',
 
     // ---------- estatísticas ----------
     'Tempo de jogo': 'Play time', 'Zona atual': 'Current zone', 'Zona máxima (jornada)': 'Highest zone (journey)', 'Zona máxima (de todas)': 'Highest zone (ever)',
@@ -190,7 +190,7 @@
     '💎 Você juntou todas as gemas do jogo — o bastante para 10 Escudeiros!': '💎 You collected all the game’s gems — enough for 10 Squires!',
 
     // ---------- avisos e janelas ----------
-    'Novo treino': 'New training', 'Novo atributo': 'New attribute', 'Nova habilidade': 'New skill',
+    'Novo treino': 'New training', 'Nova habilidade': 'New skill',
     '🗝️ Baú Vivo! +{g} de ouro': '🗝️ Living Chest! +{g} gold',
     '✨ Renascimento liberado na aba Relíquias!': '✨ Rebirth unlocked in the Relics tab!',
     'Você chegou a': 'You arrived at', '{m} resistiu! Fortaleça Flistaile e tente de novo.': '{m} held out! Make Flistaile stronger and try again.',
@@ -218,13 +218,13 @@
     '🎨 Nova skin: {s}!': '🎨 New skin: {s}!', '🎨 Skins': '🎨 Skins', 'Skins': 'Skins', 'Skin do herói': 'Hero skin', 'Escolher': 'Choose',
     '👑 Todas as conquistas! Skin Lenda Dourada liberada nas Opções.': '👑 Every achievement! Golden Legend skin unlocked in Options.',
     'Chama Flistinho': 'Volcanic Knight', 'O Último Flistólico': 'Flistaile', 'Flistercúrio': 'Silver Legend', 'Complete {n} conquistas para liberar.': 'Complete {n} achievements to unlock.', '🎨 Skin {s} liberada nas Opções!': '🎨 Skin {s} unlocked in Options!',
-    '+15% de dano nos golpes críticos.': '+15% damage on critical strikes.', '+5% de Égides ao renascer por nível (máx. +50%).': '+5% Aegises on rebirth per level (max +50%).',
+    '+15% de dano nos golpes críticos.': '+15% damage on critical strikes.', '+5% de Égides ao renascer por nível.': '+5% Aegises on rebirth per level.',
     '<p><b>Renascer</b> — Flistaile recomeça na zona {start}, perdendo ouro, treinos e escudos, mas ganha Égides permanentes.</p><button class="btn soul" disabled>🔒 Desbloqueado na zona {p}</button>': '<p><b>Rebirth</b> — Flistaile starts over at zone {start}, losing gold, training and shields, but gains permanent Aegises.</p><button class="btn soul" disabled>🔒 Unlocked at zone {p}</button>',
     'Aurora dos Escudos': 'Shield Dawn', 'Mil escudos de luz nascem no horizonte e marcham com Flistaile.': 'A thousand shields of light rise on the horizon and march with Flistaile.',
     'Coroa Celestial': 'Celestial Crown', 'Os céus coroam Flistaile, e cada estrela vira um escudo.': 'The heavens crown Flistaile, and every star becomes a shield.',
     'Égide Infinita': 'Infinite Aegis', 'Um escudo sem fim, que protege tudo o que existe.': 'An endless shield that protects all that exists.',
     'Cada Escudeiro dá +1 toque por segundo.': 'Each Squire gets +1 tap per second.', 'Cálice das Égides': 'Chalice of Aegises', 'Égides ao renascer': 'Aegises on rebirth',
-    'Forjar escudos fica 3% mais barato (máx. 30%).': 'Forging shields costs 3% less (max 30%).', 'Habilidades recarregam 5% mais rápido (máx. 50%).': 'Skills recharge 5% faster (max 50%).',
+    'Forjar escudos fica 2,5% mais barato (máx. 50%).': 'Forging shields costs 2.5% less (max 50%).', 'Habilidades recarregam 5% mais rápido (máx. 50%).': 'Skills recharge 5% faster (max 50%).',
     'Estelar': 'Stellar', 'Solar': 'Solar', 'Lunar': 'Lunar', 'Primordial': 'Primordial', 'Divino': 'Divine', 'Cósmico': 'Cosmic', 'Infinito': 'Infinite',
     'Colheita de Égides': 'Aegis Harvest', 'Recebe agora as Égides que você ganharia ao renascer, sem recomeçar a jornada.': 'Receive now the Aegises you would earn by being reborn, without restarting your journey.',
     '+{n} Égides agora': '+{n} Aegises now', 'Disponível a partir da zona {p}': 'Available from zone {p}', '🏺 +{n} Égides colhidas!': '🏺 +{n} Aegises harvested!',
