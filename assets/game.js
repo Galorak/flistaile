@@ -326,8 +326,8 @@
   const trainPower = (t, l) => t.per * l * (t.type === 'click' ? 1 : milestone(l));
   // compras permanentes da loja de gemas
   const perk = (k) => !!(S.perks && S.perks[k]);
-  // Formação Tartaruga: com 9+ Escudeiros, a cada 10 min eles se fecham em testudo por 30 s (dano ×2)
-  const TESTUDO = { min: 9, every: 600, dur: 30, mult: 2 };
+  // Formação Tartaruga: com 9+ Escudeiros, eles se fecham em testudo por 30 s, descansam 30 s e repetem (dano ×2)
+  const TESTUDO = { min: 9, every: 30, dur: 30, mult: 2 };
   const testudo = { until: 0, next: 0 };
   const testudoOn = () => testudo.until > clock();
   const buffAll = () => (skillActive('ascensao') ? 5 : 1) * (perk('dmg2') ? 2 : 1) * (testudoOn() ? TESTUDO.mult : 1);
@@ -2345,8 +2345,8 @@
     if (!testudo.next) testudo.next = now + TESTUDO.every * 1000;
     if (now >= testudo.next) {
       testudo.until = now + TESTUDO.dur * 1000;
-      testudo.next = now + TESTUDO.every * 1000;
-      toast(T('🐢 Formação Tartaruga! Os Escudeiros fecham os escudos: dano ×2 por 30s.'), 'gold');
+      testudo.next = testudo.until + TESTUDO.every * 1000; // a pausa conta a partir do fim da formação
+      if (!testudo.told) { testudo.told = true; toast(T('🐢 Formação Tartaruga! Os Escudeiros fecham os escudos: dano ×2 por 30s.'), 'gold'); } // aviso só na 1ª vez da sessão
       shakeT = Math.max(shakeT, 0.3);
     }
   }
@@ -3068,7 +3068,7 @@
       <h3>🏺 Rebirth and relics</h3>
       <p>From zone ${p} you can be <b>reborn</b>: you start over, losing gold, training and shields, but you earn <b>Aegises</b>. Each Aegis you keep gives +3% damage, and they buy permanent <b>Relics</b> — such as the Marching Boots (fewer creatures per zone) and the Shortcut Compass (be reborn further ahead).</p>
       <h3>💎 Gems and Squires</h3>
-      <p><b>Achievements</b> give gems and +1% damage each. Every 10 to 30 minutes a <b>shield falls from the sky</b> and gets stuck in the ground: click it to get 1 to 3 extra gems — a new one only falls after you pick it up. If you close the game, it disappears and the timer restarts. With gems you hire <b>Squires</b> (auto clickers): drag each one onto the monster, a skill or a buy button. With 9 or more Squires, every 10 minutes they form the <b>Tortoise Formation</b>: they lock their shields and damage doubles for 30 seconds. Gems can also be spent in the <b>Shop</b>.</p>
+      <p><b>Achievements</b> give gems and +1% damage each. Every 10 to 30 minutes a <b>shield falls from the sky</b> and gets stuck in the ground: click it to get 1 to 3 extra gems — a new one only falls after you pick it up. If you close the game, it disappears and the timer restarts. With gems you hire <b>Squires</b> (auto clickers): drag each one onto the monster, a skill or a buy button. With 9 or more Squires, they form the <b>Tortoise Formation</b>: after 30 seconds of fighting, they lock their shields and damage doubles for 30 seconds, over and over. Gems can also be spent in the <b>Shop</b>.</p>
       <h3>💤 Offline</h3>
       <p>The game keeps earning gold while closed (12h, up to 24h with the Shield Vigil upgrade in Shields) and saves automatically. Use Export/Import in Options to move your save.</p>`;
     return `
@@ -3083,7 +3083,7 @@
       <h3>🏺 Renascer e relíquias</h3>
       <p>A partir da zona ${p} você pode <b>renascer</b>: recomeça perdendo ouro, treinos e escudos, mas ganha <b>Égides</b>. Cada Égide guardada dá +3% de dano, e elas compram <b>Relíquias</b> permanentes — como as Botas da Marcha (menos criaturas por zona) e a Bússola do Atalho (renascer mais à frente).</p>
       <h3>💎 Gemas e Escudeiros</h3>
-      <p>As <b>conquistas</b> dão gemas e +1% de dano cada. A cada 10 a 30 minutos <b>um escudo cai do céu</b> e fica preso no chão: clique nele para ganhar de 1 a 3 gemas extras — um novo só cai depois que você pegar o anterior. Se você fechar o jogo, ele some e o tempo recomeça. Com gemas você contrata <b>Escudeiros</b> (auto clickers): arraste cada um até o monstro, uma habilidade ou um botão de compra. Com 9 ou mais Escudeiros, a cada 10 minutos eles fazem a <b>Formação Tartaruga</b>: fecham os escudos e o dano dobra por 30 segundos. As gemas também podem ser gastas na <b>Loja</b>.</p>
+      <p>As <b>conquistas</b> dão gemas e +1% de dano cada. A cada 10 a 30 minutos <b>um escudo cai do céu</b> e fica preso no chão: clique nele para ganhar de 1 a 3 gemas extras — um novo só cai depois que você pegar o anterior. Se você fechar o jogo, ele some e o tempo recomeça. Com gemas você contrata <b>Escudeiros</b> (auto clickers): arraste cada um até o monstro, uma habilidade ou um botão de compra. Com 9 ou mais Escudeiros, eles fazem a <b>Formação Tartaruga</b>: depois de 30 segundos de luta, fecham os escudos e o dano dobra por 30 segundos, e assim por diante. As gemas também podem ser gastas na <b>Loja</b>.</p>
       <h3>💤 Fora do jogo</h3>
       <p>O jogo continua rendendo ouro fechado (12h, até 24h com a Vigília dos Escudos, na aba Escudos) e salva sozinho. Use Exportar/Importar nas Opções para levar seu save.</p>`;
   }
